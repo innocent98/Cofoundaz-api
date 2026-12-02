@@ -56,10 +56,14 @@ Rejected: a new "idea clarity" mode or agent (a separate session designs that co
 
 - `black --check`, `isort --check-only`, `ruff check`, `mypy app`: clean (project venv, CI commands).
 - `pytest tests/services/ai_cofounder/`: 58 passed, on throwaway Postgres + Redis containers.
-- **Not verified: real-model behaviour.** No sample conversations were run: the Mac had no DNS
-  at the time (LLM host unreachable) and the local stack was down. Check on staging after merge:
-  send a vague idea ("I want to build something for market traders") and a follow-up, and confirm
-  the reply plays back, asks a question and stays on topic.
+- **Real model, prompt level (2026-12-02):** two 2-turn conversations (Strategist with a vague
+  "help market traders" idea; Mentor with "I keep jumping between ideas") sent through the v2
+  `build_agent_messages` and the app's real LLM client. In all four replies the model played back
+  what the founder said, asked one focused question and stayed on the topic; no unprompted next
+  step. Transcripts are in the PR body.
+- **Not verified:** the full path (router, orchestrator, DB context, disclaimers) with a real model;
+  the check used a synthetic profile context and called the agent prompt directly. Re-check on
+  staging after merge with a real workspace.
 
 ## Operate / roll back
 
@@ -68,7 +72,7 @@ return and the version on new route rows shows it.
 
 ## Follow-ups
 
-- Real-model check on staging (above), then decide if the Strategist needs more tuning.
+- Full-path check on staging with a real workspace, then decide if the Strategist needs more tuning.
 - The bigger "Idea Clarity" coach is being designed in a separate session.
 - The router can still switch specialist on a clear keyword mid-thread (e.g. "runway" → Finance);
   ambiguous follow-ups already stay with the last agent. Watch whether that feels like "jumping".

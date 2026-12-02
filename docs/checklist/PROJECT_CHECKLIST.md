@@ -4210,7 +4210,7 @@ Design decisions D-AI-1..6 accepted 2026-11-05 (MVP slice, polling + Cancel, agg
 - [x] Live-verified with the stub / scripted model; FE walked 2026-11-12 (FE repo `ai-cofounder-rewalk.md`)
 - [ ] Real-model run (router accuracy, action proposals, token cost): not verified; waits for the OpenAI top-up
 - [ ] **Deferred 2026-11-13:** memory ("What I remember"), attachments, slash commands
-- [ ] **Clarify-first chat (2026-12-02, user feedback):** agents stay on the founder's thread, play back and ask 1-2 questions when the idea is vague, give a next step only once it is clear; prompts `@v2`; profile context now carries the one-liner (up to 1000 chars) and onboarding notes (up to 1500) — branch `fix/ai-chat-clarify-first`, SOP `docs/sop/2026-12-02-ai-chat-clarify-first.md`. Unit-tested; **real-model behaviour NOT verified**; PR open, not merged
+- [ ] **Clarify-first chat (2026-12-02, user feedback):** agents stay on the founder's thread, play back and ask 1-2 questions when the idea is vague, give a next step only once it is clear; prompts `@v2`; profile context now carries the one-liner (up to 1000 chars) and onboarding notes (up to 1500) — branch `fix/ai-chat-clarify-first`, SOP `docs/sop/2026-12-02-ai-chat-clarify-first.md`. Unit-tested; real model checked at prompt level (plays back, asks, stays on thread); **full path on staging NOT verified**; PR open, not merged
 
 ---
 
