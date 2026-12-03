@@ -44,7 +44,7 @@
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
 | 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests with Victoria (D-LEG-9..15 accepted 2026-11-18); slice 3 Backlog |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251; FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
-| Production API launch | ⬜ planned | not started; date is Adebayo's (Backlog) |
+| Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (not executed). Testers re-register, prod starts empty (decided 2026-12-03). Blocked on: prod env PR, sync PR so `main` can fast-forward. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
 
 **Migration head:** `0109_analytics_exports`. Numbering is no longer sequential (e.g. `0105` chains on `0101`): re-chain against `alembic heads`, never the highest number.
 
