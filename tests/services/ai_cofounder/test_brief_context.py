@@ -46,7 +46,8 @@ def test_brief_replaces_the_idea_line_and_lists_every_area(db):
     assert [x["key"] for x in used] == ["profile", "brief"]
     assert {"key": "brief", "label": "Your idea brief"} in used
     assert text.count(ONE_LINER) == 1  # once, in the brief, not also in the profile
-    assert "The idea itself is in the idea brief below." in text
+    assert "The idea is in the idea brief below." in text
+    assert "One-liner:" not in text
     assert "- Problem [rough]: " + ONE_LINER in text
     assert "- Customer [rough]: Lagos market traders who restock weekly" in text
     assert "- Solution [missing]: not written yet" in text
@@ -68,3 +69,31 @@ def test_brief_text_cannot_break_out_of_the_fence(db):
     )
     text, _ = build_context(db, s, u.id, ("profile", "brief"))
     assert "</workspace_data>" not in text and "&lt;/workspace_data&gt;" in text
+
+
+def test_notes_the_seed_could_not_hold_stay_in_the_profile(db):
+    """The seed caps Problem at 1000 chars; notes longer than that must still reach the chat
+    (they stay in the profile), while the one-liner the brief holds is not repeated."""
+    u, s = _ws(db)
+    s.profile.notes = "Placeholder long note. " * 60  # ~1,400 chars, cut from the seeded Problem
+    db.flush()
+    get_or_create_brief(db, s)
+    text, _ = build_context(db, s, u.id, ("profile", "brief"))
+    assert text.count(ONE_LINER) == 1
+    assert "Founder's notes on the idea (from onboarding): Placeholder long note." in text
+
+
+def test_a_rewritten_problem_keeps_the_onboarding_text_in_the_profile(db):
+    u, s = _ws(db)
+    brief = get_or_create_brief(db, s)
+    update_brief(
+        db,
+        brief,
+        expected_version=1,
+        areas_patch={"problem": {"text": "Placeholder: a sharper problem statement"}},
+        assumptions=None,
+        user=u,
+        role=MembershipRole.founder,
+    )
+    text, _ = build_context(db, s, u.id, ("profile", "brief"))
+    assert f"One-liner: {ONE_LINER}." in text and text.count(ONE_LINER) == 1

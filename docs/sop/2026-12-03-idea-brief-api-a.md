@@ -25,7 +25,7 @@ its own: a saved, editable statement of the idea that every chat agent reads, in
 | History | Snapshot per write, cap 50, restore = a new version (`actor_kind=restore`) | Same as canvas versions (D-BB-1) |
 | Concurrency | `version` on PATCH/restore → 409 `BRIEF_VERSION_CONFLICT` | Same as canvases |
 | Roles | `IDEA_BRIEF_READ_ROLES` = every member, `IDEA_BRIEF_WRITE_ROLES` = founder + team member | D-IDEA-2 (canvas rule); author names never e-mails (`person()` → "A team member") |
-| Chat context | New `brief` section (label "Your idea brief") in all 4 agents; each area clipped to 400 chars and escaped; profile switches to `_profile_core` (no one-liner/notes) once the brief has text | Lead's ask: the brief replaces the full idea line that API #257 adds, so the idea is never in the prompt twice. Done by swapping the `profile` section's builder (`_profile_section`), not by editing `_profile`, so #257's hunk merges cleanly |
+| Chat context | New `brief` section (label "Your idea brief") in all 4 agents; each area goes in whole (areas are capped at 1000 on write), escaped and fenced. Once the brief has text, the profile section (`_profile_with_brief`) leaves out the one-liner and the onboarding notes **only when the brief holds them in full**, so the idea is never in the prompt twice and nothing is lost (notes longer than the 1000-char seed, or a Problem the founder rewrote, keep the onboarding text in the profile) | Lead's ask after #257 (full one-liner 1000 + notes 1500). Done by swapping the `profile` section's builder, not by editing `_profile`; #257 merged in from develop without conflict |
 | No-op writes | Same text → 200, same version, no event | So the FE can send the whole form |
 
 ## What's involved
@@ -37,7 +37,7 @@ its own: a saved, editable statement of the idea that every chat agent reads, in
 | Roles / errors | `app/db/models/enums.py` (`IDEA_BRIEF_READ_ROLES`, `IDEA_BRIEF_WRITE_ROLES`); `app/core/errors.py` (`BriefVersionConflict`) |
 | Service | `app/services/idea_brief/areas.py` (registry, floors, `effective_level`), `service.py` (seed, CRUD, versions, serializers, `clarity_summary`) |
 | API | `app/api/v1/endpoints/idea_brief.py`, `app/schemas/idea_brief.py`, mounted at `/idea-brief` in `app/api/v1/api.py` |
-| Chat | `app/services/ai_cofounder/context.py` (`_brief`, `_profile_core`, `_profile_section`, `SECTIONS`), `agents.py` (`brief` in 4 agents) |
+| Chat | `app/services/ai_cofounder/context.py` (`_brief`, `_in_brief`, `_profile_with_brief`, `_profile_section`, `SECTIONS`), `agents.py` (`brief` in 4 agents) |
 | Summaries | `app/services/dashboard/service.py` (`idea_clarity`), `app/services/validation/service.py` (`overview` → `idea_clarity`) |
 | Event | `idea_brief.updated` `{startup_id, version, changed, assumptions_changed, actor_kind, clear_count}`; no consumer yet (Analytics later) |
 
@@ -65,6 +65,4 @@ its own: a saved, editable statement of the idea that every chat agent reads, in
 - **Slice B:** the `idea_coach` pinned agent writes areas (levels, hints, suggestions), Re-check job,
   coach credit allowance (D-IDEA-7). Until then `clear_count` is always 0.
 - **Slice C:** push to canvas / Validation assumptions, stage suggestion, `idea_brief.all_clear`.
-- When API #257 merges: re-check the merge of `context.py` (this PR swaps the `profile` section builder;
-  #257 edits `_profile` itself, both should merge cleanly).
 - Migration numbering: whichever of #254 / this PR merges second re-chains its `down_revision`.

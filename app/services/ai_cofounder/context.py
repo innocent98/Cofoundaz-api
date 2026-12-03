@@ -179,9 +179,10 @@ def _assessment(db: Session, s: Startup) -> str | None:
     return f"Latest assessment: overall {res.overall_provisional}/100; dimensions: {dims}."
 
 
-# The Idea Brief (Idea Clarity slice A). Each area is clipped and escaped like every other
-# user-authored string; the whole context is fenced as untrusted data by the prompt builder.
-_BRIEF_AREA_CAP = 400
+# The Idea Brief (Idea Clarity slice A). Areas are capped at 1000 chars when written, so each one
+# goes in whole (like the one-liner since #257); still escaped, and the whole context is fenced as
+# untrusted data by the prompt builder.
+_BRIEF_AREA_CAP = 1000
 
 
 def _brief_has_text(db: Session, s: Startup) -> bool:
@@ -214,22 +215,38 @@ def _brief(db: Session, s: Startup) -> str | None:
     )
 
 
-def _profile_core(db: Session, s: Startup) -> str:
-    """The profile without the idea text, used once the brief carries the idea (so it is not in
-    the prompt twice)."""
+def _in_brief(value: str | None, brief_text: str) -> bool:
+    """True when the brief already holds this onboarding text in full (whitespace-insensitive)."""
+    flat = " ".join((value or "").split())
+    return bool(flat) and flat in " ".join(brief_text.split())
+
+
+def _profile_with_brief(db: Session, s: Startup) -> str:
+    """The profile once the brief carries the idea: the one-liner and the onboarding notes are left
+    out only when the brief holds them in full (as the seed does), so the idea is never in the
+    prompt twice and nothing the brief dropped is lost."""
     p = s.profile
+    brief = find_brief(db, s.id)
+    brief_text = "\n".join(
+        (a or {}).get("text") or "" for a in ((brief.areas or {}).values() if brief else ())
+    )
     goals = "; ".join(_clip(g) for g in (p.goals if p and p.goals else [])[:_MAX_ITEMS])
-    return (
+    text = (
         f"Startup: {_clip(s.name or 'unspecified', 80)}. Industry: {_clip(s.industry or 'unspecified', 60)}. "
         f"Stage: {s.stage.value if s.stage else 'unspecified'}. "
-        f"Current goals: {goals or 'not specified'}. The idea itself is in the idea brief below."
     )
+    if s.description and not _in_brief(s.description, brief_text):
+        text += f"One-liner: {_clip(s.description, _ONE_LINER_CAP)}. "
+    text += f"Current goals: {goals or 'not specified'}. The idea is in the idea brief below."
+    if p and p.notes and not _in_brief(p.notes, brief_text):
+        text += f"\nFounder's notes on the idea (from onboarding): {_clip(p.notes, _NOTES_CAP)}"
+    return text
 
 
 def _profile_section(db: Session, s: Startup) -> str | None:
     """The full profile (with the one-liner and notes) until the workspace has an idea brief with
     text; from then on the brief section carries the idea instead."""
-    return _profile_core(db, s) if _brief_has_text(db, s) else _profile(db, s)
+    return _profile_with_brief(db, s) if _brief_has_text(db, s) else _profile(db, s)
 
 
 def _canvas(db: Session, s: Startup) -> str | None:
