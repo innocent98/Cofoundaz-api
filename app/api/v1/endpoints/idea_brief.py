@@ -19,6 +19,7 @@ from app.services.idea_brief.service import (
     get_or_create_brief,
     get_version,
     list_versions,
+    lock_brief_for_write,
     restore_version,
     serialize_brief,
     serialize_version,
@@ -52,7 +53,7 @@ def patch_brief(
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
-    brief = get_or_create_brief(db, _startup(db, membership))
+    brief = lock_brief_for_write(db, _startup(db, membership))
     saved = update_brief(
         db,
         brief,
@@ -101,7 +102,7 @@ def restore(
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
-    brief = get_or_create_brief(db, _startup(db, membership))
+    brief = lock_brief_for_write(db, _startup(db, membership))
     saved = restore_version(db, brief, version, expected_version=body.version, user=user)
     db.commit()
     return success_response(serialize_brief(db, saved))

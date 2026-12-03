@@ -191,6 +191,20 @@ def _actor_kind(role: MembershipRole) -> str:
     return "founder" if role == MembershipRole.founder else "team_member"
 
 
+def lock_brief_for_write(db: Session, startup: Startup) -> IdeaBrief:
+    """The brief, created if needed, re-read under a row lock (`SELECT ... FOR UPDATE`) with fresh
+    column values. Two concurrent writes on the same `version` then run one after the other: the
+    second sees the bumped version and gets 409 instead of racing to the same snapshot number."""
+    row = get_or_create_brief(db, startup)
+    return (
+        db.query(IdeaBrief)
+        .filter(IdeaBrief.id == row.id)
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
+
+
 def _commit_write(
     db: Session,
     brief: IdeaBrief,
@@ -202,13 +216,19 @@ def _commit_write(
     changed: list[str],
     assumptions_changed: bool,
 ) -> IdeaBrief:
-    brief.areas = areas  # a new object, so the JSONB change is tracked
-    brief.assumptions = assumptions
-    brief.version += 1
-    brief.clear_count = clarity(areas)["clear_count"]
-    brief.updated_by_id = user_id
-    db.flush()
-    _snapshot(db, brief, actor_kind=actor_kind, user_id=user_id)
+    try:
+        with db.begin_nested():
+            brief.areas = areas  # a new object, so the JSONB change is tracked
+            brief.assumptions = assumptions
+            brief.version += 1
+            brief.clear_count = clarity(areas)["clear_count"]
+            brief.updated_by_id = user_id
+            db.flush()
+            _snapshot(db, brief, actor_kind=actor_kind, user_id=user_id)
+    except IntegrityError:
+        # Safety net behind the row lock: a concurrent write already took this version number
+        # (`uq_idea_brief_version`). Report it as the conflict it is, never as a 500.
+        raise BriefVersionConflict() from None
     event_bus.publish(
         db,
         "idea_brief.updated",

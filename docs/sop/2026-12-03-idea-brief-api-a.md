@@ -23,7 +23,7 @@ its own: a saved, editable statement of the idea that every chat agent reads, in
 | Seeding | Lazily on first `GET`, from `startup.description` + `profile.notes` into `problem`; version 1 `actor_kind=onboarding` | No model call; existing workspaces get a brief the first time anyone opens it |
 | Summaries | `clarity_summary` is a pure read: with no row it reports what the seed would be (`has_brief: false`) | The dashboard/Validation must not create rows as a side effect |
 | History | Snapshot per write, cap 50, restore = a new version (`actor_kind=restore`) | Same as canvas versions (D-BB-1) |
-| Concurrency | `version` on PATCH/restore → 409 `BRIEF_VERSION_CONFLICT` | Same as canvases |
+| Concurrency | `version` on PATCH/restore → 409 `BRIEF_VERSION_CONFLICT`. Writes read the brief under a row lock (`lock_brief_for_write`: `SELECT … FOR UPDATE` + fresh values), so two writes on the same version run in turn and the second gets 409; an `IntegrityError` on `uq_idea_brief_version` in `_commit_write` is also mapped to 409, never a 500 (lead review M1) | Same contract as canvases, made race-safe |
 | Roles | `IDEA_BRIEF_READ_ROLES` = every member, `IDEA_BRIEF_WRITE_ROLES` = founder + team member | D-IDEA-2 (canvas rule); author names never e-mails (`person()` → "A team member") |
 | Chat context | New `brief` section (label "Your idea brief") in all 4 agents; each area goes in whole (areas are capped at 1000 on write), escaped and fenced. Once the brief has text, the profile section (`_profile_with_brief`) leaves out the one-liner and the onboarding notes **only when the brief holds them in full**, so the idea is never in the prompt twice and nothing is lost (notes longer than the 1000-char seed, or a Problem the founder rewrote, keep the onboarding text in the profile) | Lead's ask after #257 (full one-liner 1000 + notes 1500). Done by swapping the `profile` section's builder, not by editing `_profile`; #257 merged in from develop without conflict |
 | No-op writes | Same text → 200, same version, no event | So the FE can send the whole form |
@@ -61,6 +61,11 @@ its own: a saved, editable statement of the idea that every chat agent reads, in
   whichever revision this one was re-chained onto.
 
 ## Follow-ups
+
+- **Slice B decides (review L2):** whether a restore resets `assessed_level` / `checked_at` / `hint` on the restored
+  areas. Today a restore brings back the snapshot's area metadata as it was, so an old assessment comes back with
+  its text; that is only correct while the text is identical to what was assessed. Slice B, which writes
+  assessments, should either clear them on restore or keep them when the text matches.
 
 - **Slice B:** the `idea_coach` pinned agent writes areas (levels, hints, suggestions), Re-check job,
   coach credit allowance (D-IDEA-7). Until then `clear_count` is always 0.

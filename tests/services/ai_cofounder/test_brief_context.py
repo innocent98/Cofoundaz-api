@@ -97,3 +97,10 @@ def test_a_rewritten_problem_keeps_the_onboarding_text_in_the_profile(db):
     )
     text, _ = build_context(db, s, u.id, ("profile", "brief"))
     assert f"One-liner: {ONE_LINER}." in text and text.count(ONE_LINER) == 1
+
+
+def test_clip_cuts_before_escaping():
+    from app.services.ai_cofounder.context import _clip
+
+    assert _clip("ab<cd", 3) == "ab&lt;"  # whole entity, never a half "&l"
+    assert _clip("<<<<", 2) == "&lt;&lt;"

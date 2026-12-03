@@ -374,3 +374,62 @@ def test_dashboard_idea_clarity_for_every_role(client, db, role):
     r = client.get("/api/v1/dashboard/summary", headers=h)
     assert r.status_code == 200
     assert r.json()["data"]["idea_clarity"]["total"] == 6
+
+
+# --- concurrency (lead review M1) -------------------------------------------------------------
+
+
+def test_two_patches_on_the_same_version_second_is_409(client, db):
+    _u, _s, h = _workspace(db)
+    client.get(URL, headers=h)
+    first = client.patch(URL, headers=h, json={"version": 1, "areas": {"customer": {"text": "A"}}})
+    second = client.patch(URL, headers=h, json={"version": 1, "areas": {"solution": {"text": "B"}}})
+    assert first.status_code == 200 and first.json()["data"]["version"] == 2
+    assert second.status_code == 409
+    assert second.json()["error"]["code"] == "BRIEF_VERSION_CONFLICT"
+    data = client.get(URL, headers=h).json()["data"]
+    assert data["version"] == 2 and _area(data, "solution")["text"] == ""  # B wrote nothing
+
+
+def test_stale_restore_is_409_and_writes_nothing(client, db):
+    _u, s, h = _workspace(db)
+    client.get(URL, headers=h)
+    client.patch(URL, headers=h, json={"version": 1, "areas": {"customer": {"text": "A"}}})
+    r = client.post(f"{URL}/versions/1/restore", headers=h, json={"version": 1})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "BRIEF_VERSION_CONFLICT"
+    brief = db.query(IdeaBrief).filter_by(startup_id=s.id).one()
+    assert db.query(IdeaBriefVersion).filter_by(brief_id=brief.id).count() == 2
+
+
+@pytest.mark.parametrize("path", ["patch", "restore"])
+def test_a_lost_race_on_the_snapshot_number_is_409_not_500(client, db, path):
+    """Simulates the race the row lock prevents: another writer already took snapshot number 2
+    (`uq_idea_brief_version`) while this request still sees version 1. The IntegrityError must come
+    back as 409 BRIEF_VERSION_CONFLICT, and the brief must be left as it was."""
+    _u, s, h = _workspace(db)
+    client.get(URL, headers=h)
+    brief = db.query(IdeaBrief).filter_by(startup_id=s.id).one()
+    db.add(
+        IdeaBriefVersion(
+            brief_id=brief.id, version=2, areas={}, assumptions=[], actor_kind="founder"
+        )
+    )
+    db.flush()
+    if path == "patch":
+        r = client.patch(URL, headers=h, json={"version": 1, "areas": {"customer": {"text": "A"}}})
+    else:
+        r = client.post(f"{URL}/versions/1/restore", headers=h, json={"version": 1})
+    assert r.status_code == 409, r.text
+    assert r.json()["error"]["code"] == "BRIEF_VERSION_CONFLICT"
+    db.expire_all()
+    assert db.query(IdeaBrief).filter_by(startup_id=s.id).one().version == 1
+
+
+def test_writes_read_the_brief_under_a_row_lock(db):
+    from app.services.idea_brief.service import lock_brief_for_write
+
+    _u, s, _h = _workspace(db)
+    stale = brief_service.get_or_create_brief(db, s)
+    db.query(IdeaBrief).filter_by(id=stale.id).update({"version": 7})  # changed underneath
+    locked = lock_brief_for_write(db, s)
+    assert locked.version == 7  # populate_existing: fresh values, not the stale identity map
