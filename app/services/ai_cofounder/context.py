@@ -43,6 +43,11 @@ from app.services.business.canvas_defs import CANVAS_BLOCKS
 from app.services.health_score.service import latest_completed_result
 
 _CAP = 160  # characters kept from any one user-authored string
+# The founder's own description of the idea is the one thing worth sending in full, so the chat
+# can discuss it instead of guessing. Bounded to the onboarding field limits (1000 / 2000) and
+# kept well inside the history budget; still escaped and fenced like every other string.
+_ONE_LINER_CAP = 1000
+_NOTES_CAP = 1500
 _MAX_ITEMS = 5
 
 
@@ -64,11 +69,15 @@ class Section:
 def _profile(db: Session, s: Startup) -> str | None:
     p = s.profile
     goals = "; ".join(_clip(g) for g in (p.goals if p and p.goals else [])[:_MAX_ITEMS])
-    return (
+    text = (
         f"Startup: {_clip(s.name or 'unspecified', 80)}. Industry: {_clip(s.industry or 'unspecified', 60)}. "
         f"Stage: {s.stage.value if s.stage else 'unspecified'}. "
-        f"One-liner: {_clip(s.description or 'unspecified')}. Current goals: {goals or 'not specified'}."
+        f"One-liner: {_clip(s.description or 'unspecified', _ONE_LINER_CAP)}. "
+        f"Current goals: {goals or 'not specified'}."
     )
+    if p and p.notes:
+        text += f"\nFounder's notes on the idea (from onboarding): {_clip(p.notes, _NOTES_CAP)}"
+    return text
 
 
 def _open_milestones(db: Session, s: Startup) -> tuple[Roadmap, int, list[RoadmapMilestone]] | None:
