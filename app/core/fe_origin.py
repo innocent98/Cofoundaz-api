@@ -17,6 +17,8 @@ Rules, so this can never become an open redirect:
 
 from __future__ import annotations
 
+import ipaddress
+import socket
 from urllib.parse import urlsplit
 
 from app.core.config import settings
@@ -48,20 +50,30 @@ def _normalise(value: str | None) -> str | None:
     return f"{parts.scheme}://{parts.netloc}".lower()
 
 
-_LOOPBACK = frozenset({"localhost", "127.0.0.1", "::1"})
-_LOCAL_ENVIRONMENTS = frozenset({"development", "test"})
-
-
 def _is_loopback(origin: str) -> bool:
-    host = urlsplit(origin).hostname or ""
-    return host in _LOOPBACK or host.endswith(".localhost")
+    """localhost, *.localhost, and any loopback or unspecified IP in any spelling (127.0.0.2,
+    127.1, 0.0.0.0, the long form of ::1)."""
+    host = (urlsplit(origin).hostname or "").rstrip(".")
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        try:  # legacy IPv4 shorthand the browser also accepts, e.g. 127.1
+            ip = ipaddress.IPv4Address(socket.inet_aton(host))
+        except OSError:
+            return False
+    return ip.is_loopback or ip.is_unspecified
 
 
 def allowed_origins() -> frozenset[str]:
-    """CORS origins + APP_BASE_URL. Loopback origins count only in a local environment: a
-    `http://localhost:3000` left in a deployed CORS list must not become a redirect target that a
-    crafted consent link could send someone else's browser to."""
-    local = settings.ENVIRONMENT in _LOCAL_ENVIRONMENTS
+    """CORS origins + APP_BASE_URL. Loopback origins count only when the default FE is itself on
+    loopback (a developer's machine): a `http://localhost:3000` left in a deployed CORS list must
+    not become a redirect target that a crafted consent link sends someone else's browser to.
+    Keyed on APP_BASE_URL, not ENVIRONMENT, because ENVIRONMENT defaults to "development" and a
+    deployed .env may not set it."""
+    base = _normalise(default_base())
+    local = base is not None and _is_loopback(base)
     candidates = [*settings.BACKEND_CORS_ORIGINS, default_base()]
     return frozenset(
         o for o in (_normalise(c) for c in candidates) if o and (local or not _is_loopback(o))

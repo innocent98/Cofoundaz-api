@@ -11,7 +11,6 @@ STAGE = "https://stage.example.test"
 
 @pytest.fixture(autouse=True)
 def _origins(monkeypatch):
-    monkeypatch.setattr(settings, "ENVIRONMENT", "development")
     monkeypatch.setattr(settings, "APP_BASE_URL", WWW + "/")
     monkeypatch.setattr(settings, "BACKEND_CORS_ORIGINS", [WWW, STAGE, "http://localhost:3000"])
 
@@ -22,7 +21,6 @@ def _origins(monkeypatch):
         (STAGE, STAGE),
         (STAGE + "/", STAGE),
         ("HTTPS://Stage.Example.Test", STAGE),
-        ("http://localhost:3000", "http://localhost:3000"),
         (WWW, WWW),  # APP_BASE_URL is always allowed
     ],
 )
@@ -76,15 +74,43 @@ def test_default_base_falls_back_to_server_host(monkeypatch):
     assert fe_origin.fe_base(None) == "http://localhost"
 
 
-@pytest.mark.parametrize("env", ["staging", "production"])
-@pytest.mark.parametrize(
-    "local",
-    ["http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000", "http://a.localhost"],
-)
-def test_loopback_is_only_a_target_in_local_environments(monkeypatch, env, local):
-    monkeypatch.setattr(settings, "BACKEND_CORS_ORIGINS", [WWW, STAGE, local])
-    assert fe_origin.trusted_origin(local) == local  # development
+LOOPBACKS = [
+    "http://localhost:3000",
+    "http://LOCALHOST:3000",
+    "http://localhost.:3000",
+    "http://a.localhost",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.2:3000",
+    "http://127.1:3000",
+    "http://0.0.0.0:3000",
+    "http://[::1]:3000",
+    "http://[0:0:0:0:0:0:0:1]:3000",
+]
+
+
+@pytest.mark.parametrize("env", ["development", "staging", "production", "Development"])
+@pytest.mark.parametrize("local", LOOPBACKS)
+def test_loopback_is_never_a_target_on_a_deployed_api(monkeypatch, env, local):
+    """Deployed = APP_BASE_URL is a real host. ENVIRONMENT is ignored: it defaults to
+    "development", so an .env that leaves it unset must not reopen localhost."""
     monkeypatch.setattr(settings, "ENVIRONMENT", env)
+    monkeypatch.setattr(settings, "BACKEND_CORS_ORIGINS", [WWW, STAGE, local])
     assert fe_origin.trusted_origin(local) is None
     assert fe_origin.fe_base(local) == WWW
     assert fe_origin.trusted_origin(STAGE) == STAGE
+
+
+@pytest.mark.parametrize("base", ["http://localhost:3000", "http://127.0.0.1:3000", ""])
+def test_loopback_is_a_target_when_the_default_fe_is_local(monkeypatch, base):
+    monkeypatch.setattr(settings, "APP_BASE_URL", base)
+    monkeypatch.setattr(settings, "SERVER_HOST", "http://localhost")
+    monkeypatch.setattr(settings, "BACKEND_CORS_ORIGINS", ["http://localhost:3000", STAGE])
+    assert fe_origin.trusted_origin("http://localhost:3000") == "http://localhost:3000"
+    assert fe_origin.trusted_origin(STAGE) == STAGE
+
+
+@pytest.mark.parametrize("host", ["localhost.example.test", "mylocalhost.test", "127.example.test"])
+def test_names_that_merely_look_local_are_kept(monkeypatch, host):
+    origin = f"https://{host}"
+    monkeypatch.setattr(settings, "BACKEND_CORS_ORIGINS", [WWW, origin])
+    assert fe_origin.trusted_origin(origin) == origin

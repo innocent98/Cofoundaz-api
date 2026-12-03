@@ -37,9 +37,11 @@ Key decisions:
   is refused. A `*` in CORS config does not open the list.
 - **Origin header, not a body field.** The browser sets `Origin` on the cross-origin `fetch`; page
   script cannot forge it, while a body field would be caller-controlled.
-- **Loopback origins (`localhost`, `127.0.0.1`, `::1`, `*.localhost`) count only when
-  `ENVIRONMENT` is `development` or `test`**, so a localhost entry left in a deployed CORS list
-  cannot become a redirect target (Opus review, below).
+- **Loopback origins count only when `APP_BASE_URL` is itself loopback** (a developer's
+  machine). That covers `localhost`, `*.localhost` and any loopback or unspecified IP in any
+  spelling (`127.0.0.2`, `127.1`, `0.0.0.0`, long `::1`). So a localhost entry left in a deployed
+  CORS list cannot become a redirect target. Keyed on `APP_BASE_URL`, not `ENVIRONMENT`, because
+  `ENVIRONMENT` defaults to `development` and a deployed .env may not set it.
 - Rejected: a dedicated `FE_ORIGINS` setting (one more thing to keep in sync per environment, same
   trust level); trusting `Referer` (can be stripped by policy, carries paths).
 
@@ -69,7 +71,8 @@ configured set), no callback-time input steers the target, `/exchange` CSRF bind
 
 | Finding | Fix |
 |---|---|
-| should-fix: a `http://localhost:*` CORS entry on a deployed API would be a redirect target via a crafted Calendar consent link | loopback origins excluded outside `development`/`test`; tested |
+| should-fix: a `http://localhost:*` CORS entry on a deployed API would be a redirect target via a crafted Calendar consent link | loopback origins excluded unless `APP_BASE_URL` is loopback; tested |
+| should-fix (2nd review): `ENVIRONMENT` defaults to `development`, so an unset deployed .env reopened localhost; and 127.0.0.2 / 127.1 / 0.0.0.0 / long ::1 / `localhost.` slipped past | keyed on `APP_BASE_URL` instead; `ipaddress` + `inet_aton` loopback check; all forms tested |
 | nit: no endpoint test for a validly signed calendar `fe` that is no longer listed | added |
 | nit: an `APP_BASE_URL` with a path is not itself in the list | left: it is still the fallback |
 
@@ -84,7 +87,7 @@ configured set), no callback-time input steers the target, `/exchange` CSRF bind
   another key gives `invalid_state` on the default FE; `Origin`/`Referer` on the callback ignored.
 - `tests/api/test_calendar_sync.py`: allowed origin returns to stage; missing / unlisted / `null`
   falls back (no `fe` claim signed); a forged state naming another origin lands on the default FE.
-- Local: black, isort, ruff, mypy (as CI), and the touched test files (127 passed) on a scratch DB.
+- Local: black, isort, ruff, mypy (as CI), and the touched test files (164 passed) on a scratch DB.
 - **Not exercised live:** the real Google consent screen on stage. First check after deploy: sign
   in with Google on `stage.cofoundaz.com` and confirm you stay on stage; same on www.
 
