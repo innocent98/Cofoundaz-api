@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
+from app.core.config import settings
 from app.db.models.calendar import (
     CalendarConnection,
     CalendarEvent,
@@ -655,3 +656,61 @@ def test_forged_proof_cookie_is_refused(client, db, cal):
         )
         assert cb.headers["location"].endswith("error=invalid_state")
         assert _conn(db, users[F]).status == "pending"
+
+
+# ---- which FE the connect callback returns to (one staging API serves stage AND www) -------
+
+STAGE = "https://stage.example.test"
+
+
+def _connect_from(client, db, user, startup, origin, monkeypatch):
+    monkeypatch.setattr(settings, "BACKEND_CORS_ORIGINS", ["https://app.example.test", STAGE])
+    hdrs = {**h(user, startup), **({"Origin": origin} if origin else {})}
+    r = client.post(f"{BASE}/sync/google/connect", headers=hdrs)
+    assert r.status_code == 200, r.text
+    return parse_qs(urlparse(r.json()["data"]["auth_url"]).query)["state"][0]
+
+
+def _finish(client, state):
+    return client.get(
+        f"{BASE}/sync/google/callback",
+        params={"code": "good-code", "state": state},
+        follow_redirects=False,
+    )
+
+
+def test_connect_started_on_an_allowed_fe_returns_to_that_fe(client, db, cal, monkeypatch):
+    startup, users, _ = cal
+    state = _connect_from(client, db, users[F], startup, STAGE, monkeypatch)
+    assert read_state(state)["fe"] == STAGE
+    assert _finish(client, state).headers["location"] == f"{STAGE}/calendar/sync?connected=google"
+
+
+@pytest.mark.parametrize("origin", [None, "https://evil.example.test", "null"])
+def test_connect_from_missing_or_unlisted_origin_falls_back(client, db, cal, monkeypatch, origin):
+    startup, users, _ = cal
+    state = _connect_from(client, db, users[F], startup, origin, monkeypatch)
+    assert "fe" not in read_state(state)
+    loc = _finish(client, state).headers["location"]
+    assert loc == "https://app.example.test/calendar/sync?connected=google"
+
+
+def test_connect_tampered_state_lands_on_the_default_fe(client, db, cal, monkeypatch):
+    import jwt
+
+    startup, users, _ = cal
+    state = _connect_from(client, db, users[F], startup, STAGE, monkeypatch)
+    claims = read_state(state)
+    claims["fe"] = "https://evil.example.test"
+    forged = jwt.encode(claims, "wrong-key-padded-to-a-valid-hmac-length-xx", algorithm="HS256")
+    loc = _finish(client, forged).headers["location"]
+    assert loc == "https://app.example.test/calendar/sync?error=invalid_state"
+
+
+def test_signed_state_naming_an_unlisted_origin_still_falls_back(client, db, cal, monkeypatch):
+    """Even a validly signed `fe` claim is re-checked against the list at callback time."""
+    startup, users, _ = cal
+    state = _connect_from(client, db, users[F], startup, STAGE, monkeypatch)
+    monkeypatch.setattr(settings, "BACKEND_CORS_ORIGINS", ["https://app.example.test"])
+    loc = _finish(client, state).headers["location"]
+    assert loc == "https://app.example.test/calendar/sync?connected=google"

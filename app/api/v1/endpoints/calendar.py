@@ -2,7 +2,7 @@ import uuid
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal
 
-from fastapi import APIRouter, Cookie, Depends, Query, Response
+from fastapi import APIRouter, Cookie, Depends, Query, Request, Response
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
@@ -10,6 +10,7 @@ from app.api.deps import get_verified_user
 from app.core.config import settings
 from app.core.envelope import success_response
 from app.core.errors import NotFound
+from app.core.fe_origin import fe_base
 from app.db.models.enums import CalendarEventType, MembershipRole
 from app.db.models.membership import Membership
 from app.db.models.user import User
@@ -392,6 +393,7 @@ def sync_status(
 @router.post("/sync/{provider}/connect", response_model=dict[str, Any])
 def sync_connect(
     provider: str,
+    request: Request,
     response: Response,
     membership: Membership = Depends(_calendar),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
@@ -399,7 +401,11 @@ def sync_connect(
 ) -> dict[str, Any]:
     """Returns the Google consent URL; the FE navigates the browser to it."""
     result, proof = conn_svc.start_connect(
-        db, user_id=user.id, startup_id=membership.startup_id, provider=provider
+        db,
+        user_id=user.id,
+        startup_id=membership.startup_id,
+        provider=provider,
+        fe_origin=request.headers.get("origin"),
     )
     db.commit()
     # Ties the consent to THIS browser: the callback is public, so without it an attacker could
@@ -426,13 +432,15 @@ def sync_callback(
     db: Session = Depends(get_db),  # noqa: B008
 ) -> RedirectResponse:
     """Public: Google redirects the browser here. Identity comes from the signed `state` and the
-    single-use nonce, never from a session. Always ends in a redirect to the FE sync page."""
+    single-use nonce, never from a session. Always ends in a redirect to the FE sync page, on the
+    allow-listed FE origin signed into the state at connect time (stage vs www), else APP_BASE_URL.
+    """
     conn_svc.check_provider(provider)
     failure = conn_svc.complete_callback(
         db, code=code, state=state, error=error, browser_proof=cfz_cal_oauth
     )
     db.commit()
-    base = (settings.APP_BASE_URL or settings.SERVER_HOST).rstrip("/")
+    base = fe_base(conn_svc.state_fe_origin(state))
     query = f"error={failure}" if failure else "connected=google"
     redirect = RedirectResponse(f"{base}/calendar/sync?{query}", status_code=302)
     redirect.delete_cookie(OAUTH_COOKIE, path=OAUTH_COOKIE_PATH)
