@@ -45,7 +45,8 @@ Revert the PR to remove the docs; nothing else changed.
 
 ## Follow-ups
 
-- Adebayo: data decision (report §4), Paystack test vs live, env PR, gating `production`.
+- Tester data DECIDED 2026-12-03: testers re-register, prod starts empty (report §4, runbook §7.0).
+- Adebayo: Paystack test vs live, env PR (`.env.production.enc`), merge the sync PR, gate `production`, switch date + tester notice.
 - Update `.env.example` and `.env.production.example` with the missing names (code PR).
 - Nightly backup cron + off-host copy (DEPLOYMENT_GUIDE §9, still unwired).
 - After launch: correct `BRANCHING.md`'s *NOT VERIFIED* banner and this runbook's status.

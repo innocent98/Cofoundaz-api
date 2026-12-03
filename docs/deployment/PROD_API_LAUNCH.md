@@ -3,8 +3,8 @@
 > **Type:** one-time launch runbook · **Prepared:** 2026-12-02 · **Status:** NOT EXECUTED
 >
 > Read [`PROD_API_RELEASE_REPORT.md`](./PROD_API_RELEASE_REPORT.md) first: it holds the
-> release diff, the env checklist, the provider callback list and the **data decision** this
-> runbook depends on. Reuses [`DEPLOYMENT_GUIDE.md`](./DEPLOYMENT_GUIDE.md) §9 (backups),
+> release diff, the env checklist, the provider callback list and the **tester-data decision**
+> (decided 2026-12-03: testers re-register; prod starts empty). Reuses [`DEPLOYMENT_GUIDE.md`](./DEPLOYMENT_GUIDE.md) §9 (backups),
 > [`BRANCHING.md`](./BRANCHING.md) §4 (promotion), [`ROLLBACK.md`](./ROLLBACK.md) and
 > [`ENV_ENCRYPTION.md`](./ENV_ENCRYPTION.md).
 >
@@ -23,7 +23,7 @@ production runs today, `<TS>` = the dump timestamp.
 
 | # | Check | How | Pass |
 |---|---|---|---|
-| 0.1 | Data decision taken | Report §4 | Adebayo picked (a), (b), (c) or (c)→(a) |
+| 0.1 | Tester data | Report §4: **decided**, testers re-register, prod starts empty | Switch date chosen; tester notice drafted (§7.0) |
 | 0.2 | Prod env names complete | `./scripts/env.sh decrypt staging && ./scripts/env.sh decrypt production && make env-diff` locally, then delete both plaintext files. Compare with report §2.1-2.3 | Every "set for launch" name `<set>`; every "must stay unset" name `(not set)` or `false` |
 | 0.3 | Env PR merged | edit `.env.production` → `./scripts/env.sh encrypt production` → `chore/prod-env-launch` PR into `develop` | merged, `CD (staging)` green |
 | 0.4 | Gate production | GitHub → Settings → Environments → `production` → *Required reviewers*: Adebayo. Settings → Branches → `main` → *Require linear history* | `gh api repos/innocent98/Cofoundaz-api/environments --jq '.environments[]\|.name+" "+([.protection_rules[].type]\|join(","))'` shows `required_reviewers` on production |
@@ -271,9 +271,20 @@ docker compose -f docker-compose.prod.yml --env-file .env up -d api worker && cu
 
 ---
 
-## 7. Switch the FE (only after §5 passes, and per the data decision)
+## 7. Switch the FE (only after §5 passes)
 
-Skip this section if the decision is **(c) keep www on staging**; come back on the chosen date.
+### 7.0 Tell the testers first (Adebayo)
+
+Send this before the switch (email or the testers' group), with the date filled in:
+
+> On `<SWITCH DATE>` Cofoundaz moves to its production servers. After that, please **create a
+> new account** at https://www.cofoundaz.com (email or Google). Your test account and
+> everything in it stays available at https://stage.cofoundaz.com if you want to look
+> something up. Sorry for the re-do, and thank you for testing.
+
+Do not copy any data from staging. Production starts empty (report §4).
+
+### 7.1 Point www at the production API
 
 ```bash
 gh variable set NEXT_PUBLIC_API_BASE_URL --repo innocent98/cofoundaz --env production --body "https://api.cofoundaz.com/api/v1"
@@ -291,8 +302,10 @@ restart alone changes nothing. `stage.cofoundaz.com` keeps the `staging` environ
 curl -fsS https://www.cofoundaz.com/ -o /dev/null -w "%{http_code}\n"
 ```
 
-Then in a browser on www: DevTools → Network shows calls to `api.cofoundaz.com`; sign-up,
-sign-in, Google sign-in, and a refresh after 15 minutes (refresh cookie) all work.
+Then in a browser on www: DevTools → Network shows calls to `api.cofoundaz.com`; a **new**
+sign-up (email and Google), sign-in, and a refresh after 15 minutes (refresh cookie) all
+work. An old staging account must **not** sign in on www (expected: invalid credentials);
+the same account still signs in on stage.
 
 ---
 

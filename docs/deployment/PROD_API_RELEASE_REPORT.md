@@ -198,26 +198,27 @@ using the staging API. If the same Google client serves both, both redirect URIs
 
 ---
 
-## 4. Data question for Adebayo (decision needed, not decided here)
+## 4. Tester data: DECIDED, testers re-register
 
-Real early testers signed up on **www**, which calls the **staging** API, so their accounts,
-workspaces and work live in the **staging DB**. Production has had no real traffic since
-September. When www switches to the production API, those people are not there.
+**Decision (Adebayo, 2026-12-03, relayed by lead 28): "Testers re-register."** Production
+starts with an empty database. After www switches to the production API, testers sign up
+again on www. Nothing is copied from staging to production.
 
-| Option | What happens | For | Against |
-|---|---|---|---|
-| **(a) Prod starts empty; testers re-register** | Switch www to prod; tell testers to sign up again. Staging keeps their old data for reference. | Simplest and safest; no cross-env data movement; staging test junk (e2e users, seeded orgs) never reaches prod; per-env encryption keys stay separate. | Testers lose their onboarding, assessment, canvas, journal, AI history, files; friction during an early feedback period; Google-sign-in users hit "already registered?" confusion only on staging, not prod. |
-| **(b) Copy staging testers into prod** | After the release, export only the named testers' users + memberships + workspaces (+ their child rows and files) from staging and load them into prod. | Testers keep their work; seamless switch. | Real work, real risk: (1) **encrypted columns** (MFA secrets, journal entries, finance/calendar tokens) were encrypted with *staging* keys, so prod must reuse the staging keys for those or the rows are unreadable; reusing keys weakens env separation; (2) uploaded files live in the staging `app_storage` volume and must be copied too; (3) ~190 tables with FKs; selecting "only testers" means walking every startup-scoped table; (4) `audit_log` is append-only (0083 trigger) and staging holds e2e/test noise; (5) staging refresh tokens and sessions do not carry over, so testers sign in again anyway; (6) needs its own script, a drill on a scratch DB, and a verification pass. Realistically several days. |
-| **(c) Keep www on staging for now** | Launch the prod API (release, migrate, health) but leave www's `NEXT_PUBLIC_API_BASE_URL` on staging until a chosen date. | Zero disruption to testers today; prod API gets exercised (health, callbacks, a smoke account) before real users. | Real users keep living in a DB that CI's live E2E writes to and that test deploys reset; staging encryption keys and test-mode providers serve real people; the problem is only postponed, and grows with each new tester. |
+What this means in practice:
 
-**Recommendation (for Adebayo to accept or change): (c) now, then (a) on an announced date.**
-Release and verify the production API first while www stays on staging (it de-risks the
-first-ever fast-forward promotion and the provider callbacks with no user impact). Then pick
-a date, tell the testers, and switch www to prod with a clean DB. Choose (b) only if specific
-testers' data is valuable enough to justify a migration script and a key-sharing decision;
-if so, scope it to a named list of accounts.
+| Topic | Consequence |
+|---|---|
+| Testers' existing accounts | Stay in the **staging** DB, reachable at `https://stage.cofoundaz.com` (stage keeps calling the staging API). They are not deleted. |
+| What testers lose on www | Onboarding, assessment, canvas, journal, AI history, uploaded files: they start fresh on prod. They can look up old work on stage. |
+| Encryption keys | Production keeps its **own** `MFA_ENCRYPTION_KEY`, `JOURNAL_ENCRYPTION_KEY`, `FINANCE_CONNECTIONS_ENCRYPTION_KEY` and `SECRET_KEY`; no staging key is reused. |
+| Sessions | Tokens issued by staging do not work on prod. Anyone signed in on www is signed out at the switch and must register (not sign in). |
+| Google sign-in | A tester who used Google on www signs up again with Google on prod; it creates a new prod account. |
+| Communication | Runbook §7.0: tell testers **before** the switch (what changes, when, and that old work stays on stage). |
 
-Questions only Adebayo can answer:
-1. How many real testers are on staging, and does any of them have work they would mind losing?
-2. (a), (b), (c), or (c)→(a)? If (c)→(a), the switch date.
-3. Billing in prod: Paystack **test** or **live** key at launch?
+Options considered and rejected: copying named testers into prod (needed staging keys in
+prod, a copy of the staging uploads volume, a walk of ~190 FK-linked tables, and days of
+scripting); keeping www on staging (real users would keep living in the DB that CI's live
+E2E writes to).
+
+Still open for Adebayo: Paystack **test** or **live** key for Billing at launch, and the
+switch date (with the tester notice going out before it).
