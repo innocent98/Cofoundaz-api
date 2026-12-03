@@ -54,6 +54,7 @@ AGENTS: dict[str, Agent] = {
             ),
             sections=(
                 "profile",
+                "brief",
                 "roadmap",
                 "mission",
                 "health",
@@ -74,7 +75,7 @@ AGENTS: dict[str, Agent] = {
                 "figures from the finance snapshot and show the arithmetic. If there is no "
                 "ledger data yet, say what to record first."
             ),
-            sections=("profile", "finance", "pipeline"),
+            sections=("profile", "brief", "finance", "pipeline"),
             actions=("draft_document",),
             disclaimer=FINANCIAL_DISCLAIMER,
         ),
@@ -89,7 +90,7 @@ AGENTS: dict[str, Agent] = {
                 "clauses. You are not a lawyer: flag jurisdiction-dependent points and when a "
                 "lawyer is needed."
             ),
-            sections=("profile",),
+            sections=("profile", "brief"),
             actions=("draft_document",),
             disclaimer=LEGAL_DISCLAIMER,
         ),
@@ -104,7 +105,7 @@ AGENTS: dict[str, Agent] = {
                 "conversations. Be warm and direct, reflect what they said, and suggest one small "
                 "next action. Use their mission and health data to be specific."
             ),
-            sections=("profile", "mission", "health", "roadmap"),
+            sections=("profile", "brief", "mission", "health", "roadmap"),
             actions=("add_task",),
         ),
     )

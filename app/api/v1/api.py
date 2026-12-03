@@ -26,6 +26,7 @@ from app.api.v1.endpoints import (
     funding_term_sheets,
     health,
     health_score,
+    idea_brief,
     invitations,
     jobs,
     journal,
@@ -94,6 +95,7 @@ api_router.include_router(roadmap.router, prefix="/roadmap", tags=["roadmap"])
 api_router.include_router(mission.router, prefix="/missions", tags=["missions"])
 api_router.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
 api_router.include_router(business.router, prefix="/business-builder", tags=["business-builder"])
+api_router.include_router(idea_brief.router, prefix="/idea-brief", tags=["idea-brief"])
 api_router.include_router(journal.router, prefix="/journal", tags=["journal"])
 api_router.include_router(documents.router, tags=["documents"])
 api_router.include_router(notifications.router, tags=["notifications"])

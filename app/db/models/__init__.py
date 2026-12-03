@@ -70,6 +70,7 @@ from app.db.models.health_score import (  # noqa: F401
     HealthScoreHistory,
     HealthSignal,
 )
+from app.db.models.idea_brief import IdeaBrief, IdeaBriefVersion  # noqa: F401
 from app.db.models.invitation import Invitation  # noqa: F401
 from app.db.models.invoice import Invoice  # noqa: F401
 from app.db.models.job import Job  # noqa: F401

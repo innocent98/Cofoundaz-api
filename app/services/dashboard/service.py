@@ -31,6 +31,7 @@ from app.services.dashboard.briefing import serialize_blocks
 from app.services.dashboard.kpi_history import trend
 from app.services.dashboard.kpis import kpi_metrics
 from app.services.health_score.service import get_overview, latest_completed_result
+from app.services.idea_brief.service import clarity_summary
 from app.services.mission.service import (
     get_or_generate_today,
     mission_empty_reason,
@@ -335,6 +336,8 @@ def get_summary(
                 "campaign_performance": None,
             },
         ),
+        # Idea Clarity (D-IDEA-2): every member may read the brief, so every role gets this.
+        "idea_clarity": _section_isolated(db, lambda: clarity_summary(db, startup)),
         "calibration": _section_isolated(
             db,
             lambda: {

@@ -41,6 +41,8 @@ from app.db.models.startup import Startup
 from app.services.ai_cofounder.finance_context import finance_summary
 from app.services.business.canvas_defs import CANVAS_BLOCKS
 from app.services.health_score.service import latest_completed_result
+from app.services.idea_brief.areas import AREAS, effective_level
+from app.services.idea_brief.service import find_brief
 
 _CAP = 160  # characters kept from any one user-authored string
 _MAX_ITEMS = 5
@@ -168,6 +170,59 @@ def _assessment(db: Session, s: Startup) -> str | None:
     return f"Latest assessment: overall {res.overall_provisional}/100; dimensions: {dims}."
 
 
+# The Idea Brief (Idea Clarity slice A). Each area is clipped and escaped like every other
+# user-authored string; the whole context is fenced as untrusted data by the prompt builder.
+_BRIEF_AREA_CAP = 400
+
+
+def _brief_has_text(db: Session, s: Startup) -> bool:
+    brief = find_brief(db, s.id)
+    return brief is not None and any((a or {}).get("text") for a in (brief.areas or {}).values())
+
+
+def _brief(db: Session, s: Startup) -> str | None:
+    brief = find_brief(db, s.id)
+    if brief is None:
+        return None
+    areas = brief.areas or {}
+    if not any((a or {}).get("text") for a in areas.values()):
+        return None
+    lines, clear = [], 0
+    for d in AREAS:
+        area = areas.get(d.key) or {}
+        text = area.get("text") or ""
+        level, _hint = effective_level(d.key, text, area.get("assessed_level"))
+        clear += level == "clear"
+        body = _clip(text, _BRIEF_AREA_CAP) if text else "not written yet"
+        lines.append(f"- {d.label} [{level}]: {body}")
+    assumptions = "; ".join(
+        f"{_clip(a.get('statement', ''))} ({a.get('risk', 'medium')} risk)"
+        for a in (brief.assumptions or [])[:_MAX_ITEMS]
+    )
+    head = f"Idea brief (the founder's own description of the idea; {clear} of {len(AREAS)} areas clear):"
+    return "\n".join(
+        [head, *lines, *([f"Candidate assumptions: {assumptions}"] if assumptions else [])]
+    )
+
+
+def _profile_core(db: Session, s: Startup) -> str:
+    """The profile without the idea text, used once the brief carries the idea (so it is not in
+    the prompt twice)."""
+    p = s.profile
+    goals = "; ".join(_clip(g) for g in (p.goals if p and p.goals else [])[:_MAX_ITEMS])
+    return (
+        f"Startup: {_clip(s.name or 'unspecified', 80)}. Industry: {_clip(s.industry or 'unspecified', 60)}. "
+        f"Stage: {s.stage.value if s.stage else 'unspecified'}. "
+        f"Current goals: {goals or 'not specified'}. The idea itself is in the idea brief below."
+    )
+
+
+def _profile_section(db: Session, s: Startup) -> str | None:
+    """The full profile (with the one-liner and notes) until the workspace has an idea brief with
+    text; from then on the brief section carries the idea instead."""
+    return _profile_core(db, s) if _brief_has_text(db, s) else _profile(db, s)
+
+
 def _canvas(db: Session, s: Startup) -> str | None:
     c = db.query(BusinessCanvas).filter_by(startup_id=s.id, type=CanvasType.business_model).first()
     if c is None or not c.blocks:
@@ -225,7 +280,8 @@ def _finance(db: Session, s: Startup) -> str | None:
 SECTIONS: dict[str, Section] = {
     sec.key: sec
     for sec in (
-        Section("profile", "Your startup profile", None, _profile),
+        Section("profile", "Your startup profile", None, _profile_section),
+        Section("brief", "Your idea brief", None, _brief),
         Section("roadmap", "Your roadmap", MISSION_ROLES, _roadmap),
         Section("mission", "Today's mission", MISSION_ROLES, _mission),
         Section("health", "Your health score", MISSION_ROLES, _health),
