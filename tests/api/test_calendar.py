@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -171,7 +171,10 @@ def test_milestones_projects_the_roadmap_and_is_scoped(client, db):
     _u, s, h = _member(db)
     _other_u, other_s, _other_h = _member(db)
     phase = create_phase(db, create_roadmap(db, s), name="Validation")
-    create_milestone(db, phase, title="Validate demand", progress=85, due_on=date(2026, 12, 1))
+    # Comfortably ahead of today, never a fixed date: a fixed date that has passed makes the
+    # derived calendar_status "at_risk" instead of "not_started".
+    due = datetime.now(UTC).date() + timedelta(days=60)
+    create_milestone(db, phase, title="Validate demand", progress=85, due_on=due)
     create_milestone(db, create_phase(db, create_roadmap(db, other_s)), title="Theirs")
     db.flush()
 
@@ -180,7 +183,7 @@ def test_milestones_projects_the_roadmap_and_is_scoped(client, db):
     rows = r.json()["data"]["milestones"]
     assert [m["title"] for m in rows] == ["Validate demand"]  # never another workspace's
     assert rows[0]["progress"] == 85
-    assert rows[0]["due_on"] == "2026-12-01"  # ISO, not the FE's "Due Friday, Jul 31"
+    assert rows[0]["due_on"] == due.isoformat()  # ISO, not the FE's "Due Friday, Jul 31"
     assert rows[0]["status"] == "todo"  # raw
     assert rows[0]["calendar_status"] == "not_started"  # derived
     assert "tasksInfo" not in rows[0] and "tasks_info" not in rows[0]  # not backed
