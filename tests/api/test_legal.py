@@ -168,12 +168,15 @@ def _ip_body(**kw):
 
 def test_ip_asset_crud_roundtrip(client, db):
     _u, _s, h = _member(db)
-    created = client.post(f"{BASE}/ip-assets", json=_ip_body(renewal_on="2027-02-01"), headers=h)
+    # A year ahead of today, never a fixed date: once a fixed renewal date passes, the derived
+    # status flips from "filed" to "expired" and the test fails on the calendar, not the code.
+    renewal = (datetime.now(UTC).date() + timedelta(days=365)).isoformat()
+    created = client.post(f"{BASE}/ip-assets", json=_ip_body(renewal_on=renewal), headers=h)
     assert created.status_code == 200, created.text
     data = created.json()["data"]
     aid = data["id"]
     # ISO date on the wire, never the mock's "Renews Feb 2027".
-    assert data["renewal_on"] == "2027-02-01"
+    assert data["renewal_on"] == renewal
     assert data["status"] == "filed" and data["derived_status"] == "filed"
     assert data["type"] == "trademark"  # lowercase, not the mock's "Trademark"
 

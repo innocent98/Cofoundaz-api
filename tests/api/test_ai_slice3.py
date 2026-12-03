@@ -38,6 +38,15 @@ from tests.factories import (
     create_user,
 )
 
+# Milestone dates relative to today, never fixed: a fixed future date silently becomes a past one
+# as the calendar moves, and any date-derived roadmap logic then changes under the test.
+_TODAY = dt.date.today()
+_MVP_DUE = _TODAY + dt.timedelta(days=40)
+_CUSTOMERS_DUE = _TODAY + dt.timedelta(days=60)
+_MOVED_DUE = _TODAY + dt.timedelta(days=90)
+_NEW_DUE = _TODAY + dt.timedelta(days=150)
+_LATER_DUE = _TODAY + dt.timedelta(days=280)
+
 C = "/api/v1/ai/conversations"
 AI = "/api/v1/ai"
 
@@ -86,10 +95,8 @@ def _world(db, with_roadmap=True):
         road = create_roadmap(db, s)
         phase = create_phase(db, road)
         ms = [
-            create_milestone(db, phase, title="Ship the MVP", due_on=dt.date(2027, 1, 10), order=0),
-            create_milestone(
-                db, phase, title="First 10 customers", due_on=dt.date(2027, 2, 1), order=1
-            ),
+            create_milestone(db, phase, title="Ship the MVP", due_on=_MVP_DUE, order=0),
+            create_milestone(db, phase, title="First 10 customers", due_on=_CUSTOMERS_DUE, order=1),
         ]
     db.flush()
     return owner, s, _hdr(owner, s), ms
@@ -125,7 +132,7 @@ def test_a_reply_can_propose_actions_and_nothing_is_written_until_confirmed(clie
     _o, s, h, _ms = _world(db)
     llm.reply = _actions_block(
         {"kind": "add_task", "title": "Call five customers", "milestone": "M1", "effort": "small"},
-        {"kind": "update_roadmap", "milestone": "M2", "due_on": "2027-03-01"},
+        {"kind": "update_roadmap", "milestone": "M2", "due_on": _MOVED_DUE.isoformat()},
         {
             "kind": "draft_document",
             "doc_kind": "one_pager",
@@ -257,27 +264,31 @@ def test_update_roadmap_changes_the_milestone_and_undo_restores_it(client, db, l
         {
             "kind": "update_roadmap",
             "milestone": "M1",
-            "due_on": "2027-05-05",
+            "due_on": _NEW_DUE.isoformat(),
             "status": "in_progress",
         },
     )
     r = client.post(_url(reply, acts[0], "confirm"), headers=h)
     assert r.status_code == 200, r.text
     db.expire_all()
-    assert ms[0].due_on == dt.date(2027, 5, 5) and ms[0].status == RoadmapStatus.in_progress
+    assert ms[0].due_on == _NEW_DUE and ms[0].status == RoadmapStatus.in_progress
     undone = client.post(_url(reply, acts[0], "undo"), headers=h)
     assert undone.status_code == 200
     db.expire_all()
-    assert ms[0].due_on == dt.date(2027, 1, 10) and ms[0].status == RoadmapStatus.todo
+    assert ms[0].due_on == _MVP_DUE and ms[0].status == RoadmapStatus.todo
 
 
 def test_update_roadmap_undo_refuses_after_a_later_edit(client, db, llm):
     _o, s, h, ms = _world(db)
     _c, reply, acts = _propose(
-        client, db, h, llm, {"kind": "update_roadmap", "milestone": "M1", "due_on": "2027-05-05"}
+        client,
+        db,
+        h,
+        llm,
+        {"kind": "update_roadmap", "milestone": "M1", "due_on": _NEW_DUE.isoformat()},
     )
     client.post(_url(reply, acts[0], "confirm"), headers=h)
-    ms[0].due_on = dt.date(2027, 9, 9)
+    ms[0].due_on = _LATER_DUE
     db.commit()
     r = client.post(_url(reply, acts[0], "undo"), headers=h)
     assert r.status_code == 409 and r.json()["error"]["code"] == "ACTION_CHANGED"
