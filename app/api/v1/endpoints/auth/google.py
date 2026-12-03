@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.envelope import success_response
 from app.core.errors import AppError
+from app.core.fe_origin import fe_base
 from app.db.models.enums import MfaType, UserStatus
 from app.db.models.user import User
 from app.db.session import get_db
@@ -35,8 +36,9 @@ def _ip(request: Request) -> str | None:
     return request.client.host if request.client else None
 
 
-def _fe_url(query: dict[str, str | None]) -> str:
-    base = (settings.APP_BASE_URL or settings.SERVER_HOST).rstrip("/")
+def _fe_url(query: dict[str, str | None], fe_origin: str | None = None) -> str:
+    # The FE that started the flow (stage or www), if it is still allow-listed; else APP_BASE_URL.
+    base = fe_base(fe_origin)
     params = {k: v for k, v in query.items() if v}
     # The ticket rides in the fragment: it never reaches a server log, analytics or a Referer.
     ticket = params.pop("ticket", None)
@@ -61,6 +63,7 @@ def start(
         invite_token=payload.invite_token,
         next_path=payload.next,
         accepted_terms=payload.accepted_terms,
+        fe_origin=request.headers.get("origin"),
     )
     response.set_cookie(
         PROOF_COOKIE,
@@ -84,20 +87,23 @@ def callback(
     db: Session = Depends(get_db),  # noqa: B008
 ) -> RedirectResponse:
     """Public: Google redirects the browser here. Always ends in a redirect to a FIXED FE page
-    (`/auth/google/callback`), never to a caller-supplied URL."""
+    (`/auth/google/callback`), never to a caller-supplied URL. The FE origin is the allow-listed
+    one recorded server-side at /start (stage vs www), else APP_BASE_URL."""
     ip = _ip(request)
     ticket: str | None
     failure: str | None
     next_path: str | None
+    fe_origin: str | None
     if svc.rate_limited(ip):
-        ticket, failure, next_path = None, svc.ERR_RATE, None
+        ticket, failure, next_path, fe_origin = None, svc.ERR_RATE, None, None
     else:
-        ticket, failure, next_path = svc.complete_callback(
+        ticket, failure, next_path, fe_origin = svc.complete_callback(
             db, code=code, state=state, error=error, proof=cfz_google_signin, ip=ip
         )
     db.commit()
     redirect = RedirectResponse(
-        _fe_url({"ticket": ticket, "error": failure, "next": next_path}), status_code=302
+        _fe_url({"ticket": ticket, "error": failure, "next": next_path}, fe_origin),
+        status_code=302,
     )
     if (
         failure

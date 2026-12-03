@@ -503,3 +503,90 @@ def test_linking_an_account_that_already_consented_needs_no_checkbox(client, db,
     user.terms_accepted_at = datetime.now(UTC)
     db.commit()
     assert set(_signin(client, email="done@example.com", sub="g-done")) == {"ticket"}
+
+
+# ---- which FE the callback returns to (one staging API serves stage AND www) ---------------
+
+STAGE = "https://stage.example.test"
+
+
+@pytest.fixture
+def two_fes(monkeypatch):
+    monkeypatch.setattr(
+        settings,
+        "BACKEND_CORS_ORIGINS",
+        ["https://app.example.test", STAGE, "http://localhost:3000"],
+    )
+
+
+def _land(client, url):
+    """The callback's redirect, split into (fe_origin, path, params)."""
+    r = client.get(url.replace("https://api.example.test", ""), follow_redirects=False)
+    assert r.status_code == 302, r.text
+    loc = urlparse(r.headers["location"])
+    params = {k: v[0] for k, v in {**parse_qs(loc.query), **parse_qs(loc.fragment)}.items()}
+    return f"{loc.scheme}://{loc.netloc}", loc.path, params
+
+
+def _start_from(client, origin, **body):
+    headers = {"Origin": origin} if origin else {}
+    r = client.post(START, json=body, headers=headers)
+    assert r.status_code == 200, r.text
+    return r.json()["data"]["auth_url"]
+
+
+def test_sign_in_started_on_an_allowed_fe_returns_to_that_fe(client, two_fes):
+    auth_url = _start_from(client, STAGE, next="/dashboard")
+    origin, path, q = _land(client, stub_authorize(auth_url, sub="g-st", email="st@example.com"))
+    assert (origin, path) == (STAGE, "/auth/google/callback")
+    assert set(q) == {"ticket", "next"} and q["next"] == "/dashboard"
+    # The proof cookie still binds the ticket to this browser, whichever FE it lands on.
+    r = _exchange(client, q["ticket"])
+    assert r.status_code == 200 and r.json()["data"]["access_token"]
+
+
+def test_error_outcomes_also_return_to_the_starting_fe(client, two_fes):
+    auth_url = _start_from(client, STAGE)
+    origin, _, q = _land(
+        client, stub_authorize(auth_url, sub="g-u", email="u@x.test", email_verified=False)
+    )
+    assert origin == STAGE and q == {"error": "email_not_verified"}
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [None, "https://evil.example.test", "null", "https://stage.example.test.evil.test"],
+)
+def test_missing_or_unlisted_origin_falls_back_to_app_base_url(client, two_fes, origin):
+    auth_url = _start_from(client, origin)
+    fe, path, q = _land(client, stub_authorize(auth_url, sub="g-f", email="f@example.com"))
+    assert (fe, path) == ("https://app.example.test", "/auth/google/callback")
+    assert "ticket" in q
+
+
+def test_origin_dropped_from_the_list_mid_flow_falls_back(client, two_fes, monkeypatch):
+    auth_url = _start_from(client, STAGE)
+    monkeypatch.setattr(settings, "BACKEND_CORS_ORIGINS", ["https://app.example.test"])
+    fe, _, q = _land(client, stub_authorize(auth_url, sub="g-d", email="d@example.com"))
+    assert fe == "https://app.example.test" and "ticket" in q
+
+
+def test_tampered_state_cannot_pick_the_fe(client, two_fes):
+    """A state whose payload was edited fails its signature: invalid_state, on the default FE."""
+    auth_url = _start_from(client, STAGE)
+    cb = stub_authorize(auth_url, sub="g-x", email="x@example.com")
+    q = parse_qs(urlparse(cb).query)
+    claims = jwt.decode(q["state"][0], options={"verify_signature": False})
+    tampered = jwt.encode(claims, "wrong-key-padded-to-a-valid-hmac-length-xx", algorithm="HS256")
+    fe, _, out = _land(client, f"{CALLBACK}?code={q['code'][0]}&state={tampered}")
+    assert fe == "https://app.example.test" and out == {"error": "invalid_state"}
+
+
+def test_fe_origin_is_never_read_from_the_callback_request(client, two_fes):
+    """Only /start's Origin counts: an Origin (or Referer) on the callback GET is ignored."""
+    auth_url = _start_from(client, None)
+    cb = stub_authorize(auth_url, sub="g-o", email="o@example.com").replace(
+        "https://api.example.test", ""
+    )
+    r = client.get(cb, headers={"Origin": STAGE, "Referer": STAGE + "/"}, follow_redirects=False)
+    assert r.headers["location"].startswith("https://app.example.test/auth/google/callback")

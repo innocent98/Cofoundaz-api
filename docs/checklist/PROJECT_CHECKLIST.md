@@ -705,6 +705,9 @@ Source: `cofoundaz/docs/checklist/auth-onboarding-prd-gaps.md` (build-order step
 - [x] Opus review fixes (2026-11-05): reuse revocation committed, CSRF token-source order, atomic reservation, known-address exemption + /64, mail caps per (email, IP), decline-invitation endpoint, backup-code race, bcrypt on unknown emails
 - [x] Refresh-token grace window (`REFRESH_GRACE_SECONDS`, default 20): the previous token is accepted once rotated, new equivalent pair, reuse after the window still revokes the family — 2026-11-13, `fix/auth-privacy-followups`
 - [x] Google sign-up records consent: `start` takes `accepted_terms`; a new Google account without it is refused (`?error=terms_not_accepted`), nothing created; `terms_accepted_at` + `terms_version` stored — 2026-11-13 (FE: send `accepted_terms` from the sign-up Google button / handle the error)
+- [x] Google sign-in + Calendar connect return to the FE that started them (stage vs www on one staging API): `Origin` at start, allow-listed against CORS + `APP_BASE_URL`, kept in server-side/signed state, re-checked at callback, else `APP_BASE_URL` — 2026-12-03, `fix/google-signin-return-origin`, SOP `docs/sop/2026-12-03-oauth-return-to-starting-fe.md`
+  - [ ] Live check on stage after deploy (sign in with Google on stage, stay on stage)
+  - [ ] Follow-up: Paystack return URLs (billing checkout/add card, marketplace booking) still use `APP_BASE_URL`
 - [x] Live e2e journey + captures + SOP + FE guide
 - [ ] FE PR (gaps 2, 5, 8, 9, 10, 12, 13, 15, 16, 18, 20, 23, 24; 17 and 19 after D-AUTH-5 / -7): not started
 - [ ] Re-walk every control on merged develop, all roles, 1440 + 375
