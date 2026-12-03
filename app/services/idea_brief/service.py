@@ -67,7 +67,9 @@ def seed_areas(startup: Startup) -> dict[str, dict[str, Any]]:
     parts = [p.strip() for p in (startup.description, notes) if p and p.strip()]
     if parts:
         areas["problem"].update(
-            text="\n\n".join(parts)[:MAX_AREA_CHARS].strip(), source="onboarding"
+            text="\n\n".join(parts)[:MAX_AREA_CHARS].strip(),
+            source="onboarding",
+            updated_at=_now().isoformat(),
         )
     return areas
 

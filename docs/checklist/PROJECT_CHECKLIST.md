@@ -43,6 +43,7 @@
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
 | 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests with Victoria (D-LEG-9..15 accepted 2026-11-18); slice 3 Backlog |
+| Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API slice A `feature/idea-brief-api-a` (0111) PR open; B, C, FE planned |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251; FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
 | Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (not executed). Testers re-register, prod starts empty (decided 2026-12-03). Blocked on: prod env PR, sync PR so `main` can fast-forward. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
 
@@ -3399,6 +3400,16 @@ row without a PUT; +1 `cash_flow_summary` per transaction mutation; `money.runwa
 fan-out are unit-verified only (no live capture).
 
 ---
+
+## 🟡 Idea Clarity (Idea Coach + Idea Brief) — *slice A PR open on `feature/idea-brief-api-a` (2026-12-03, migration `0111_idea_briefs`)*
+
+Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clarity-design.md`, `docs/checklist/idea-clarity-plan.md`
+(D-IDEA-1..8 accepted 2026-12-03). SOP `docs/sop/2026-12-03-idea-brief-api-a.md`; FE guide `docs/fe-integration-guide-idea-brief.md`.
+
+- [ ] **API A** (PR open, not merged): `idea_briefs` + `idea_brief_versions`; area registry + floors; seed from onboarding on first read; `GET/PATCH /idea-brief`, versions, restore; `IDEA_BRIEF_READ_ROLES` (all) / `IDEA_BRIEF_WRITE_ROLES` (F + TM); `idea_brief.updated`; `brief` context section for the 4 agents (profile drops the idea line once the brief has text); `idea_clarity` on dashboard summary + Validation overview; tests (7-role matrix), live e2e + FE guide, SOP
+- [ ] **API B:** `idea_coach` pinned-only agent, `<brief>` block, suggestions, Re-check job, coach credit allowance (D-IDEA-7)
+- [ ] **API C:** push to canvas / Validation assumptions, stage suggestion, `idea_brief.all_clear`, mission nudge
+- [ ] FE 1 / FE 2 and the every-control re-walk (tracked in the FE repo `buildout-status.md`)
 
 ## ⬜ Upcoming (from PRD — mapped as we reach each)
 

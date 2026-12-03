@@ -12,7 +12,9 @@ from app.services.idea_brief import service as brief_service
 from tests.factories import create_membership, create_startup, create_user
 
 URL = "/api/v1/idea-brief"
-LONG = "Market traders in Lagos lose a day each week restocking because suppliers never confirm stock"
+LONG = (
+    "Market traders in Lagos lose a day each week restocking because suppliers never confirm stock"
+)
 
 
 def _headers(user, startup):
@@ -65,6 +67,7 @@ def test_first_read_seeds_from_onboarding_once(client, db):
         "Placeholder one-liner for a test startup\n\nPlaceholder notes from onboarding."
     )
     assert problem["source"] == "onboarding" and problem["updated_by"] is None
+    assert problem["updated_at"] is not None and problem["edited_since_check"] is True
     assert problem["level"] == "rough"  # never `clear` without an assessment
     assert _area(data, "customer")["level"] == "missing"
     assert _area(data, "customer")["hint"] == "Who exactly has this problem, and who pays?"
@@ -120,7 +123,10 @@ def test_patch_saves_bumps_version_snapshots_and_publishes(client, db):
         )
     ]
     versions = client.get(f"{URL}/versions", headers=h).json()["data"]["versions"]
-    assert [(v["version"], v["actor_kind"]) for v in versions] == [(2, "founder"), (1, "onboarding")]
+    assert [(v["version"], v["actor_kind"]) for v in versions] == [
+        (2, "founder"),
+        (1, "onboarding"),
+    ]
 
 
 def test_patch_with_no_change_is_a_noop(client, db):
@@ -196,10 +202,30 @@ def test_assumptions_are_saved_and_normalised(client, db):
         ("problem", LONG, "clear", "clear"),
         ("problem", LONG, None, "rough"),
         ("problem", LONG, "missing", "missing"),
-        ("alternatives", "People just call suppliers on WhatsApp every single morning to ask", "clear", "rough"),
-        ("alternatives", "WhatsApp groups with suppliers, paper ledgers, or simply doing nothing at all", "clear", "clear"),
-        ("riskiest_assumption", "Traders will trust a new app with their supplier relationships forever", "clear", "rough"),
-        ("riskiest_assumption", "Traders will pay monthly; we will test it with ten interviews and a pre-order page", "clear", "clear"),
+        (
+            "alternatives",
+            "People just call suppliers on WhatsApp every single morning to ask",
+            "clear",
+            "rough",
+        ),
+        (
+            "alternatives",
+            "WhatsApp groups with suppliers, paper ledgers, or simply doing nothing at all",
+            "clear",
+            "clear",
+        ),
+        (
+            "riskiest_assumption",
+            "Traders will trust a new app with their supplier relationships forever",
+            "clear",
+            "rough",
+        ),
+        (
+            "riskiest_assumption",
+            "Traders will pay monthly; we will test it with ten interviews and a pre-order page",
+            "clear",
+            "clear",
+        ),
     ],
 )
 def test_floors_cap_the_assessed_level(key, text, assessed, level):
@@ -213,7 +239,9 @@ def test_an_assessed_clear_area_counts_as_clear(client, db):
     client.get(URL, headers=h)
     brief = db.query(IdeaBrief).filter_by(startup_id=s.id).one()
     areas = {k: dict(v) for k, v in brief.areas.items()}
-    areas["problem"].update(text=LONG, assessed_level="clear", checked_at="2999-01-01T00:00:00+00:00")
+    areas["problem"].update(
+        text=LONG, assessed_level="clear", checked_at="2999-01-01T00:00:00+00:00"
+    )
     brief.areas = areas
     db.flush()
     data = client.get(URL, headers=h).json()["data"]
@@ -242,7 +270,9 @@ def test_restore_writes_a_new_version(client, db):
 def test_restore_unknown_version_404_and_stale_409(client, db):
     _u, _s, h = _workspace(db)
     client.get(URL, headers=h)
-    assert client.post(f"{URL}/versions/9/restore", headers=h, json={"version": 1}).status_code == 404
+    assert (
+        client.post(f"{URL}/versions/9/restore", headers=h, json={"version": 1}).status_code == 404
+    )
     assert client.get(f"{URL}/versions/9", headers=h).status_code == 404
     r = client.post(f"{URL}/versions/1/restore", headers=h, json={"version": 7})
     assert r.status_code == 409
@@ -307,7 +337,9 @@ def test_outsider_and_other_workspace_cannot_read(client, db):
     # another workspace's member asking with this workspace's id
     assert client.get(URL, headers=_headers(other_u, s)).status_code == 403
     # each workspace only ever sees its own brief
-    client.patch(URL, headers=other_h, json={"version": 1, "areas": {"customer": {"text": "Other"}}})
+    client.patch(
+        URL, headers=other_h, json={"version": 1, "areas": {"customer": {"text": "Other"}}}
+    )
     assert db.query(IdeaBrief).filter_by(startup_id=s.id).count() == 0
     assert db.query(IdeaBrief).filter_by(startup_id=other_s.id).count() == 1
 
