@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "RECHECK_IN_PROGRESS",
+    "message": "Your idea brief is already being checked.",
+    "field_errors": []
+  }
+}

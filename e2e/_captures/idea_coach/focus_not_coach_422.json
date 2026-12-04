@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "focus is only for Idea Coach conversations.",
+    "field_errors": [
+      {
+        "field": "focus",
+        "message": "Only for Idea Coach conversations."
+      }
+    ]
+  }
+}

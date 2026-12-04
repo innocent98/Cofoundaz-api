@@ -242,7 +242,11 @@ def _store_reply(
             if coach_turn is not None
             else "I've put a suggestion below for you to confirm."
         )
-    reason = _REASON.get(route.method, "").format(topic=agent.topic)
+    reason = (
+        "you are working on your idea brief"
+        if coach_turn is not None
+        else _REASON.get(route.method, "").format(topic=agent.topic)
+    )
     changed = cast(
         CursorResult,
         db.execute(

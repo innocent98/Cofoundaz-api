@@ -1,0 +1,8 @@
+{
+  "coach_conversation_id": null,
+  "coach_allowance": {
+    "free_tokens": 60000,
+    "used": 4500,
+    "left": 55500
+  }
+}

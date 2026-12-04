@@ -184,3 +184,40 @@ def test_assumptions_are_only_added_deduped_and_capped():
     _n, out, _w, _s = merge_update(_areas(), have, upd, _seen(_areas()))
     assert out[0] == have[0] and len(out) == 5
     assert [a["statement"] for a in out[1:]] == ["New 0", "New 1", "New 2", "New 3"]
+
+
+# ---- the hint shown with a level (slice B: the coach's "what's missing" reaches the FE) -------
+
+LONG = "Market traders in one Lagos market lose a full day every week restocking from suppliers"
+
+
+@pytest.mark.parametrize(
+    "assessed,assessed_hint,expected",
+    [
+        (None, None, ("rough", "Not checked yet.")),  # never assessed
+        ("rough", "Name who pays", ("rough", "Name who pays")),  # the assessment's own line
+        ("rough", None, ("rough", None)),  # assessed, nothing to add: no false "not checked"
+        ("missing", "Nothing usable yet", ("missing", "Nothing usable yet")),
+        ("clear", "stale hint", ("clear", None)),
+    ],
+)
+def test_hint_follows_the_assessment_when_the_floor_allows_clear(assessed, assessed_hint, expected):
+    from app.services.idea_brief.areas import effective_level
+
+    assert effective_level("problem", LONG, assessed, assessed_hint) == expected
+
+
+def test_floor_reason_wins_when_the_floor_caps_the_level():
+    from app.services.idea_brief.areas import effective_level
+
+    level, hint = effective_level("problem", "Too short", "clear", "coach line")
+    assert level == "rough" and hint is not None and hint.startswith("Say more")
+    # the assessment agrees with the floor: the floor's reason is still what to fix first
+    assert effective_level("problem", "Too short", "rough", "Name who pays")[1].startswith(
+        "Say more"
+    )
+    # the assessment is stricter than the floor: its own line is the useful one
+    assert effective_level("problem", "Too short", "missing", "Nothing usable") == (
+        "missing",
+        "Nothing usable",
+    )

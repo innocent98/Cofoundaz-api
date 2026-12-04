@@ -1,0 +1,71 @@
+{
+  "data": {
+    "id": "6164fe91-1df0-4a0e-bf46-c734e2a5584e",
+    "title": "Idea Coach",
+    "topic": "idea",
+    "pinned_agent_key": "idea_coach",
+    "archived_at": null,
+    "created_at": "2026-12-04T09:42:29.998593+00:00",
+    "updated_at": "2026-12-04T09:42:30.054533+00:00",
+    "messages": [
+      {
+        "id": "5198bc96-5383-411d-a409-e44e17246fdb",
+        "role": "assistant",
+        "status": "ready",
+        "content": "Let's get your idea clear. I'll ask one thing at a time and keep your idea brief up to date as we go. First, the problem. You wrote: \"Placeholder: an app that helps market traders restock without wasted trips\". Who hits this problem, and what happens today when they do?",
+        "removed_by_moderation": false,
+        "agent": {
+          "key": "idea_coach",
+          "name": "Idea Coach"
+        },
+        "reasoning_summary": null,
+        "disclaimer": null,
+        "sources": null,
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-12-04T09:42:29.998593+00:00"
+      },
+      {
+        "id": "13eca69f-f687-4e01-936f-d36a533e2bc1",
+        "role": "user",
+        "status": "ready",
+        "content": "Placeholder answer: traders in one market",
+        "removed_by_moderation": false,
+        "agent": null,
+        "reasoning_summary": null,
+        "disclaimer": null,
+        "sources": null,
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-12-04T09:42:30.053533+00:00"
+      },
+      {
+        "id": "91a8cf69-764e-4f87-a5ac-b308adb16bde",
+        "role": "assistant",
+        "status": "ready",
+        "content": "So far: market traders lose stock money to late supplier deliveries. [stub-llm] Who exactly has this problem, and who would pay to fix it?",
+        "removed_by_moderation": false,
+        "agent": {
+          "key": "idea_coach",
+          "name": "Idea Coach"
+        },
+        "reasoning_summary": "Answered by the Idea Coach because you are working on your idea brief. I used: Your startup profile, Your idea brief.",
+        "disclaimer": null,
+        "sources": [
+          {
+            "key": "profile",
+            "label": "Your startup profile"
+          },
+          {
+            "key": "brief",
+            "label": "Your idea brief"
+          }
+        ],
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-12-04T09:42:30.054533+00:00"
+      }
+    ]
+  },
+  "meta": null
+}

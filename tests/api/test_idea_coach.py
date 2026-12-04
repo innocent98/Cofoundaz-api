@@ -553,3 +553,36 @@ def test_opener_message_has_no_role_user_turn(client, db):
     conv_id = _start(client, h).json()["data"]["id"]
     roles = [m.role for m in db.query(AiMessage).filter_by(conversation_id=conv_id).all()]
     assert roles == [ChatMessageRole.assistant]
+
+
+def test_restore_keeps_grades_marks_text_as_a_persons_and_drops_suggestions(
+    client, db, monkeypatch
+):
+    _use(monkeypatch, _LLM())
+    _u, s, h = _workspace(db)
+    conv_id = _start(client, h).json()["data"]["id"]
+    _m, job = _turn(client, db, h, conv_id)
+    orchestrator.run_reply(db, job)  # v2: the coach wrote problem (clear) + customer
+    v = client.get(URL, headers=h).json()["data"]["version"]
+    client.patch(URL, headers=h, json={"version": v, "areas": {"problem": {"text": "Short now"}}})
+    b = _brief(db, s)
+    b.areas = {**b.areas, "solution": {**b.areas["solution"], "suggested_text": "stale"}}
+    db.flush()
+    r = client.post(f"{URL}/versions/2/restore", headers=h, json={"version": b.version})
+    assert r.status_code == 200, r.text
+    problem = _area(r.json()["data"], "problem")
+    assert problem["level"] == "clear"  # the grade came back with the text it graded
+    assert problem["source"] == "restore" and problem["updated_by"] is not None
+    assert all(a["suggestion"] is None for a in r.json()["data"]["areas"])
+    # the coach may now only suggest over the restored text
+    _m, job = _turn(client, db, h, conv_id, text="next")
+    monkeypatch.setattr(
+        llm_budget,
+        "get_llm_client",
+        lambda: _LLM(
+            text='Ok.\n<brief>{"areas":{"problem":{"text":"Coach rewrite","level":"rough"}}}</brief>'
+        ),
+    )
+    orchestrator.run_reply(db, job)
+    got = _area(client.get(URL, headers=h).json()["data"], "problem")
+    assert got["source"] == "restore" and got["suggestion"]["text"] == "Coach rewrite"
