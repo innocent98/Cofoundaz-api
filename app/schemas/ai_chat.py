@@ -14,8 +14,15 @@ class CreateConversationRequest(BaseModel):
     agent_key: str | None = Field(default=None, max_length=24)
 
 
+AreaKey = Literal[
+    "problem", "customer", "solution", "alternatives", "why_now", "riskiest_assumption"
+]
+
+
 class PostMessageRequest(BaseModel):
     content: ChatText
+    # Idea Coach conversations only (422 elsewhere): the area chip the founder picked.
+    focus: AreaKey | None = None
 
 
 class ConversationIdsRequest(BaseModel):

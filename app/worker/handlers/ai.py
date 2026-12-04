@@ -674,3 +674,14 @@ def handle_pricing_advisor(db: Session, job: Job) -> None:
 register_handler("ai.business.mission_vision_options", handle_mission_vision_options)
 register_handler("ai.business.personas_from_validation", handle_personas_from_validation)
 register_handler("ai.business.pricing_advisor", handle_pricing_advisor)
+
+
+def handle_idea_brief_assess(db: Session, job: Job) -> None:
+    """Idea Clarity "Re-check my brief": re-grade every written area (no commit; the runner owns
+    the transaction)."""
+    from app.services.idea_brief.recheck import run_recheck
+
+    run_recheck(db, job)
+
+
+register_handler("idea.brief.assess", handle_idea_brief_assess)

@@ -1,5 +1,5 @@
 """Usage meters (PRD 24.2): AI credits, seats, storage. Credits are LLM tokens / 50 (D-SET-9),
-read from `llm_usage_daily`; seats count founders and team members (mentors, investors, lawyers,
+read from `llm_usage_daily` less its `credit_exempt_tokens` (the Idea Coach allowance, D-IDEA-7); seats count founders and team members (mentors, investors, lawyers,
 accountants and consultants are free on every plan)."""
 
 import uuid
@@ -31,6 +31,11 @@ def cycle_bounds(sub: BillingSubscription) -> tuple[date, date]:
     return start, end
 
 
+# Tokens that cost plan credits: all of the day's tokens minus the part made free (D-IDEA-7, the
+# Idea Coach allowance). GREATEST guards the meter: a bad row can never make billed usage negative.
+_billable = func.greatest(LlmUsageDaily.tokens_used - LlmUsageDaily.credit_exempt_tokens, 0)
+
+
 def _credits(tokens: int) -> int:
     return tokens // TOKENS_PER_CREDIT
 
@@ -40,7 +45,7 @@ def usage(db: Session, startup_id: uuid.UUID) -> dict[str, Any]:
     plan = subs.plan_by_key(db, sub.plan_key)
     start, end = cycle_bounds(sub)
     rows = (
-        db.query(LlmUsageDaily.usage_date, LlmUsageDaily.tokens_used)
+        db.query(LlmUsageDaily.usage_date, _billable)
         .filter(
             LlmUsageDaily.startup_id == startup_id,
             LlmUsageDaily.usage_date >= start,
@@ -61,7 +66,7 @@ def usage(db: Session, startup_id: uuid.UUID) -> dict[str, Any]:
     )
     earlier: dict[tuple[int, int], int] = {}
     for d, t in (
-        db.query(LlmUsageDaily.usage_date, LlmUsageDaily.tokens_used)
+        db.query(LlmUsageDaily.usage_date, _billable)
         .filter(LlmUsageDaily.startup_id == startup_id, LlmUsageDaily.usage_date < start)
         .all()
     ):

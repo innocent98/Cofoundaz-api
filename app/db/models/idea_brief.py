@@ -33,6 +33,10 @@ class IdeaBrief(UUIDMixin, TimestampMixin, Base):
     assumptions: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, default=list)
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
     clear_count: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
+    # D-IDEA-7: coach tokens already taken from the one-off free allowance (never above it).
+    coach_free_tokens_used: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default="0", default=0
+    )
     first_all_clear_at: Mapped[datetime.datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -56,7 +60,7 @@ class IdeaBriefVersion(UUIDMixin, Base):
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     areas: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     assumptions: Mapped[list[Any]] = mapped_column(JSONB, nullable=False)
-    # onboarding | founder | team_member | coach | restore
+    # onboarding | founder | team_member | coach | recheck | restore
     actor_kind: Mapped[str] = mapped_column(String(20), nullable=False)
     actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True

@@ -1,4 +1,5 @@
-"""The MVP agent registry (PRD 03 / 5.4): Strategist, Finance Advisor, Legal-lite, Mentor.
+"""The agent registry (PRD 03 / 5.4): Strategist, Finance Advisor, Legal-lite, Mentor, plus the
+pinned-only Idea Coach (Idea Clarity slice B).
 
 An agent is configuration, not code: a persona prompt, the workspace context sections it may
 read, a conversation topic and (for legal and money advice) a fixed disclaimer that code appends
@@ -40,6 +41,9 @@ class Agent:
     disclaimer: str | None = None
     # confirm-first action kinds this agent may propose (see actions.py)
     actions: tuple[str, ...] = ()
+    # Reachable only through a conversation pinned to it: the router never picks it, and "Ask
+    # {agent}" (POST /ai/conversations) can't start one. Its persona stands alone (no `_COMMON`).
+    pinned_only: bool = False
 
 
 AGENTS: dict[str, Agent] = {
@@ -118,8 +122,39 @@ AGENTS: dict[str, Agent] = {
             sections=("profile", "brief", "mission", "health", "roadmap"),
             actions=("add_task",),
         ),
+        # Idea Clarity slice B: started only by POST /idea-brief/coach. It writes the idea brief
+        # through its `<brief>` block (idea_brief/coach.py), never through actions.
+        Agent(
+            key="idea_coach",
+            name="Idea Coach",
+            topic="idea",
+            version="agent.idea_coach@v1",
+            persona=(
+                "You are the Idea Coach inside the founder's AI co-founder at Cofoundaz. Your one "
+                "job is to help the founder get their idea clear before they move on, by working "
+                "through six areas in order: problem, customer, solution, alternatives, why now, "
+                "riskiest assumption. Rules: ask exactly ONE question per reply, aimed at the "
+                "weakest area in that order, or at the area the founder asked to talk about. Keep "
+                "each reply under about 120 words: one line that plays back what you heard "
+                "(start it with 'So far:'), then the one question. When an answer is vague, push "
+                "with a concrete local example (for instance 'Do you mean market traders in Lagos "
+                "who restock weekly, or any small retailer?') instead of accepting it and moving "
+                "on. Never jump ahead: no roadmap advice, task lists or next steps while any area "
+                "is still missing. If the founder asks something off topic, answer it in one or "
+                "two lines, say their other specialists in the AI co-founder chat can go deeper, "
+                "then return to your open question. When every area is clear, or the founder says "
+                "that is enough, summarise the brief in a few lines and point them to the next "
+                "step: test the riskiest assumption in the Validation hub. Use plain English, "
+                "local examples and naira for money, and never use em dashes. Never invent facts "
+                "about their company."
+            ),
+            sections=("profile", "brief", "assessment", "canvas"),
+            pinned_only=True,
+        ),
     )
 }
+# What the router may choose from (never a pinned-only agent such as the Idea Coach).
+ROUTABLE: tuple[str, ...] = tuple(k for k, a in AGENTS.items() if not a.pinned_only)
 
 DEFAULT_AGENT = "strategist"
 ROUTER_VERSION = "orchestrator.intent@v1"

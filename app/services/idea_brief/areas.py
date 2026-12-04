@@ -23,6 +23,7 @@ class AreaDef:
     key: str
     label: str
     question: str
+    clear_when: str = ""  # the bar for `clear`, told to the coach and the re-check (slice B)
 
 
 AREAS: tuple[AreaDef, ...] = (
@@ -30,23 +31,38 @@ AREAS: tuple[AreaDef, ...] = (
         "problem",
         "Problem",
         "What painful, frequent problem exists, and what happens today when someone hits it?",
+        "a specific situation and what it costs (time, money, risk), not 'people struggle with X'",
     ),
-    AreaDef("customer", "Customer", "Who exactly has this problem, and who pays?"),
-    AreaDef("solution", "Solution", "What will you offer, and what is the core promise?"),
+    AreaDef(
+        "customer",
+        "Customer",
+        "Who exactly has this problem, and who pays?",
+        "a segment you could find and talk to this week (who, where, how many), payer named if "
+        "different",
+    ),
+    AreaDef(
+        "solution",
+        "Solution",
+        "What will you offer, and what is the core promise?",
+        "one sentence a customer would repeat: what it does first, not every feature",
+    ),
     AreaDef(
         "alternatives",
         "Alternatives",
         "What do they use today (competitors, workarounds, doing nothing), and why is yours better?",
+        "at least two named alternatives, including the workaround, and the reason to switch",
     ),
     AreaDef(
         "why_now",
         "Why now",
         "What changed that makes this possible or urgent now, and why are you the one to do it?",
+        "a concrete change (regulation, price, behaviour, technology) and the founder's edge",
     ),
     AreaDef(
         "riskiest_assumption",
         "Riskiest assumption",
         "Which belief, if wrong, kills the idea, and how would you test it cheaply?",
+        "one falsifiable statement plus a cheap first test",
     ),
 )
 AREA_KEYS: tuple[str, ...] = tuple(a.key for a in AREAS)

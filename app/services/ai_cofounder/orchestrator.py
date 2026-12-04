@@ -12,6 +12,7 @@ Money and retries (the rules the Readiness slices learned the hard way):
 The handler is registered as self-managed (it commits its own units of work)."""
 
 import uuid
+from dataclasses import dataclass, field
 from typing import cast
 
 from sqlalchemy import update
@@ -34,6 +35,9 @@ from app.services.ai_cofounder.prompts import build_agent_messages
 from app.services.ai_cofounder.router import RouteDecision, route_message
 from app.services.ai_cofounder.service import BUDGET_FAILED_TEXT, REPLY_FAILED_TEXT, fail_message
 from app.services.ai_preferences import get_prefs
+from app.services.idea_brief import coach
+from app.services.idea_brief.areas import AREAS_BY_KEY
+from app.services.idea_brief.service import find_brief
 
 HISTORY_TURNS = 20  # cap so one long conversation can't amplify the input cost of every reply
 HISTORY_CHARS = 24_000  # and by size: oldest turns drop first (a turn may be 8000 chars)
@@ -41,6 +45,12 @@ CHARS_PER_TOKEN = 3  # deliberately pessimistic, so the pre-flight check errs to
 
 
 def _history(db: Session, conversation: AiConversation, msg: AiMessage) -> list[AiMessage]:
+    # The Idea Coach keeps fewer turns: its brief carries the state (Idea Clarity L3).
+    turns = (
+        coach.COACH_HISTORY_TURNS
+        if conversation.pinned_agent_key == coach.COACH_KEY
+        else HISTORY_TURNS
+    )
     return list(
         reversed(
             db.query(AiMessage)
@@ -51,7 +61,7 @@ def _history(db: Session, conversation: AiConversation, msg: AiMessage) -> list[
                 AiMessage.removed_by_moderation_at.is_(None),  # removed by staff: never re-fed
             )
             .order_by(AiMessage.created_at.desc(), AiMessage.id.desc())
-            .limit(HISTORY_TURNS)
+            .limit(turns)
             .all()
         )
     )
@@ -185,6 +195,28 @@ def _end_failed(db: Session, msg: AiMessage, text: str, generation: int) -> None
     db.commit()
 
 
+@dataclass
+class _CoachTurn:
+    """What the Idea Coach's final write needs: the brief texts the model saw, and what it cost."""
+
+    seen: dict[str, str]
+    usage: list[int] = field(default_factory=list)
+
+    @property
+    def spent(self) -> int:
+        return sum(self.usage)
+
+
+def _coach_extra(focus: object) -> str:
+    extra = coach.BRIEF_PROMPT.format(bars=coach._bar_lines())
+    if isinstance(focus, str) and focus in AREAS_BY_KEY:  # allow-listed key, never free text
+        extra += (
+            f"\nThe founder chose to talk about {AREAS_BY_KEY[focus].label} now: switch to that "
+            "area for this reply."
+        )
+    return extra
+
+
 def _store_reply(
     db: Session,
     msg: AiMessage,
@@ -194,12 +226,22 @@ def _store_reply(
     conversation: AiConversation,
     keys: dict[str, uuid.UUID],
     gen: int,
+    *,
+    startup: Startup | None = None,
+    coach_turn: _CoachTurn | None = None,
 ) -> None:
     """From the lock to the commit nothing can fail: the model call is already paid for."""
     agent = AGENTS[route.agent_key]
+    brief_update = coach.BriefUpdate()
+    if coach_turn is not None:
+        text, brief_update = coach.extract_brief(text)  # never raises; the block is always hidden
     text, proposals = extract_actions(text, agent.actions, keys)  # never raises
     if not text:
-        text = "I've put a suggestion below for you to confirm."
+        text = (
+            "I've updated your idea brief."
+            if coach_turn is not None
+            else "I've put a suggestion below for you to confirm."
+        )
     reason = _REASON.get(route.method, "").format(topic=agent.topic)
     changed = cast(
         CursorResult,
@@ -220,6 +262,11 @@ def _store_reply(
             )
         ),
     ).rowcount
+    if changed and coach_turn is not None and startup is not None:
+        coach.apply_coach_update(db, startup, brief_update, coach_turn.seen)  # never raises
+    if coach_turn is not None:
+        # D-IDEA-7: billed even when cancelled, so made free even then; never raises
+        coach.grant_allowance(db, conversation.startup_id, coach_turn.spent)
     if changed:
         _save_proposals(db, msg, conversation.startup_id, proposals)
         event_bus.publish(
@@ -286,6 +333,11 @@ def run_reply(db: Session, job: Job) -> None:
             return  # deleted or cancelled while routing
     agent = AGENTS[route.agent_key]
 
+    coach_turn = (
+        _CoachTurn(seen=coach.seen_texts(find_brief(db, startup.id)))
+        if agent.key == coach.COACH_KEY
+        else None
+    )
     context, used = build_context(db, startup, conversation.created_by, agent.sections)
     tone = (
         get_prefs(db, user_id=conversation.created_by, startup_id=startup.id).tone
@@ -299,6 +351,7 @@ def run_reply(db: Session, job: Job) -> None:
         history=[(m.role.value, m.content) for m in prior if m.content],
         tone=tone,
         propose_actions=bool(agent.actions),
+        extra=_coach_extra(job.payload.get("focus")) if coach_turn is not None else None,
     )
     # Pre-flight: refuse when what is left of today's allowance cannot cover this call, instead of
     # overshooting the cap by one big turn. Nothing is called or spent.
@@ -307,7 +360,13 @@ def run_reply(db: Session, job: Job) -> None:
         _end_failed(db, msg, BUDGET_FAILED_TEXT, gen)
         return
     try:
-        text = metered_complete(db, startup.id, messages, max_tokens=settings.LLM_CHAT_MAX_TOKENS)
+        text = metered_complete(
+            db,
+            startup.id,
+            messages,
+            max_tokens=settings.LLM_CHAT_MAX_TOKENS,
+            usage=coach_turn.usage if coach_turn is not None else None,
+        )
     except Exception as exc:  # noqa: BLE001 - any provider failure must end the turn eventually
         # The failed call was already billed on its own session. An empty completion repeats for
         # the same prompt, so end the turn now instead of spending the budget on retries.
@@ -323,6 +382,10 @@ def run_reply(db: Session, job: Job) -> None:
         _end_failed(db, msg, BUDGET_FAILED_TEXT, gen)
         return
     if not _turn_still_exists(db, msg):
+        if coach_turn is not None:
+            coach.grant_allowance(db, startup.id, coach_turn.spent)  # never raises
         db.commit()  # deleted while the model ran: the call is paid for, so bill it
         return
-    _store_reply(db, msg, route, text, used, conversation, keys, gen)
+    _store_reply(
+        db, msg, route, text, used, conversation, keys, gen, startup=startup, coach_turn=coach_turn
+    )

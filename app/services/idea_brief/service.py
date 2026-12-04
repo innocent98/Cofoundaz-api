@@ -34,7 +34,7 @@ from app.services.idea_brief.areas import (
 MAX_BRIEF_VERSIONS = 50
 MAX_ASSUMPTIONS = 5
 MAX_STATEMENT_CHARS = 200
-ACTOR_KINDS = ("onboarding", "founder", "team_member", "coach", "restore")
+ACTOR_KINDS = ("onboarding", "founder", "team_member", "coach", "recheck", "restore")
 
 
 def _now() -> dt.datetime:
@@ -57,6 +57,8 @@ def _blank() -> dict[str, Any]:
         "coach_written_at": None,
         "suggested_text": None,  # slice B: coach wording held back because a person edited it
         "suggested_at": None,
+        "suggested_level": None,  # the coach's grade of its suggested wording
+        "suggested_hint": None,
     }
 
 
@@ -360,7 +362,11 @@ def serialize_area(key: str, area: dict[str, Any], people: dict[str, dict | None
     text = area.get("text") or ""
     level, floor_hint = effective_level(key, text, area.get("assessed_level"))
     suggestion = (
-        {"text": area["suggested_text"], "suggested_at": area.get("suggested_at")}
+        {
+            "text": area["suggested_text"],
+            "level": effective_level(key, area["suggested_text"], area.get("suggested_level"))[0],
+            "suggested_at": area.get("suggested_at"),
+        }
         if area.get("suggested_text")
         else None
     )

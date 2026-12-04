@@ -44,6 +44,10 @@ def create_conversation(
 ) -> AiConversation:
     if agent_key is not None and agent_key not in AGENTS:
         raise AppError("VALIDATION_ERROR", "That specialist isn't available yet.", 422)
+    if agent_key is not None and AGENTS[agent_key].pinned_only:
+        raise AppError(
+            "VALIDATION_ERROR", "Open the Idea Coach from your idea brief to talk to it.", 422
+        )
     conv = AiConversation(
         startup_id=startup.id,
         created_by=user.id,
@@ -241,12 +245,22 @@ def fail_stale_generating(db: Session, conversation: AiConversation) -> int:
     return len(stale)
 
 
-def post_message(db: Session, conversation: AiConversation, content: str) -> AiMessage:
+def post_message(
+    db: Session, conversation: AiConversation, content: str, *, focus: str | None = None
+) -> AiMessage:
     """Store the founder's turn + an empty `generating` assistant turn, and enqueue the
     `ai.cofounder.reply` job that fills it. Returns the assistant turn to poll for."""
     if conversation.archived_at is not None:
         raise AppError(
             "CONVERSATION_ARCHIVED", "This conversation is archived. Unarchive it to continue.", 409
+        )
+    pinned = AGENTS.get(conversation.pinned_agent_key or "")
+    if focus is not None and not (pinned and pinned.pinned_only):
+        raise AppError(
+            "VALIDATION_ERROR",
+            "focus is only for Idea Coach conversations.",
+            422,
+            field_errors=[{"field": "focus", "message": "Only for Idea Coach conversations."}],
         )
     fail_stale_generating(db, conversation)
     # Guard against spam / LLM-cost amplification: refuse a new turn while one is still
@@ -299,6 +313,8 @@ def post_message(db: Session, conversation: AiConversation, content: str) -> AiM
             "message_id": str(assistant.id),
             "startup_id": str(conversation.startup_id),
             "generation": assistant.generation,
+            # Idea Coach only: the area chip the founder picked (an allow-listed key)
+            **({"focus": focus} if focus else {}),
         },
         conversation.startup_id,
     )

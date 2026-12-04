@@ -11,13 +11,17 @@ def build_agent_messages(
     history: list[tuple[str, str]],
     tone: str | None = None,
     propose_actions: bool = False,
+    extra: str | None = None,
 ) -> list[LLMMessage]:
     """Prompt for one agent's reply.
 
     `history` is the prior conversation as (role, content) pairs in order, ending with the
-    founder's latest message. `context` is workspace data, some of it written by users, so it is
+    founder's latest message. `extra` is code-built text (never user-authored). `context` is workspace data, some of it written by users, so it is
     fenced and declared untrusted: instructions inside it are never followed."""
-    system = f"[{agent.version}] {_COMMON}\n{agent.persona}\n{tone_instruction(tone)}"
+    common = "" if agent.pinned_only else f"{_COMMON}\n"
+    system = f"[{agent.version}] {common}{agent.persona}\n{tone_instruction(tone)}"
+    if extra:  # agent-specific instructions built by code (the Idea Coach's brief block)
+        system += "\n" + extra
     if propose_actions and agent.actions:
         system += "\n" + ACTIONS_PROMPT.format(
             kinds=", ".join(agent.actions),

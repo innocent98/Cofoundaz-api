@@ -53,6 +53,29 @@ def debit(db: Session, startup_id: uuid.UUID, tokens: int) -> None:
     db.flush()
 
 
+def exempt_from_credits(db: Session, startup_id: uuid.UUID, tokens: int) -> int:
+    """Mark up to `tokens` of today's already-debited usage as free of plan credits (D-IDEA-7).
+
+    Only the credit meter reads the exempt part; the daily budget keeps counting every token. The
+    exempt total is clamped to the day's `tokens_used` in SQL, so billed credits can never go
+    negative, whatever the caller passes. Returns how many tokens were actually exempted."""
+    if tokens <= 0:
+        return 0
+    row = (
+        db.query(LlmUsageDaily)
+        .filter(LlmUsageDaily.startup_id == startup_id, LlmUsageDaily.usage_date == today_utc())
+        .with_for_update()
+        .first()
+    )
+    if row is None:  # nothing debited today (e.g. the day rolled over mid-call): nothing to exempt
+        return 0
+    before = row.credit_exempt_tokens or 0
+    after = min(row.tokens_used or 0, before + tokens)
+    row.credit_exempt_tokens = after
+    db.flush()
+    return max(0, after - before)
+
+
 def _debit_independent(startup_id: uuid.UUID, tokens: int) -> None:
     from app.db.session import SessionLocal  # local: avoids an import cycle at module load
 
@@ -64,8 +87,14 @@ def _debit_independent(startup_id: uuid.UUID, tokens: int) -> None:
 
 
 def metered_complete(
-    db: Session, startup_id: uuid.UUID, messages: list[LLMMessage], *, max_tokens: int
+    db: Session,
+    startup_id: uuid.UUID,
+    messages: list[LLMMessage],
+    *,
+    max_tokens: int,
+    usage: list[int] | None = None,
 ) -> str | None:
+    """`usage`, when given, receives the tokens a successful call cost (for the coach allowance)."""
     if over_budget(db, startup_id):
         return None
     client = get_llm_client()
@@ -79,7 +108,10 @@ def metered_complete(
         # their own session or retries would be free.
         _debit_independent(startup_id, getattr(client, "last_usage_tokens", 0))
         raise
-    debit(db, startup_id, getattr(client, "last_usage_tokens", 0))
+    spent = getattr(client, "last_usage_tokens", 0)
+    debit(db, startup_id, spent)
+    if usage is not None:
+        usage.append(spent)
     return text
 
 
