@@ -276,6 +276,12 @@ def update_brief(
             source=_actor_kind(role),
             updated_by_id=str(user.id),
             updated_at=now,
+            # a pending coach suggestion was about the old text: accepting it now would overwrite
+            # the person's new words (review L1)
+            suggested_text=None,
+            suggested_at=None,
+            suggested_level=None,
+            suggested_hint=None,
         )
         if not text:  # cleared: nothing left to have been assessed
             area.update(assessed_level=None, hint=None, checked_at=None)

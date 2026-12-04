@@ -544,7 +544,15 @@ def test_workspace_list_and_detail(client, db):
     assert nxt["data"]["workspaces"][0]["id"] != page["data"]["workspaces"][0]["id"]
     assert other
 
-    db.add(LlmUsageDaily(startup_id=ws.id, usage_date=datetime.now(UTC).date(), tokens_used=5000))
+    # 1,000 of the 6,000 tokens were free Idea Coach tokens (D-IDEA-7): staff see billed credits only
+    db.add(
+        LlmUsageDaily(
+            startup_id=ws.id,
+            usage_date=datetime.now(UTC).date(),
+            tokens_used=6000,
+            credit_exempt_tokens=1000,
+        )
+    )
     db.add(
         FinanceConnection(
             startup_id=ws.id,

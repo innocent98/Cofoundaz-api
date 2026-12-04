@@ -586,3 +586,39 @@ def test_restore_keeps_grades_marks_text_as_a_persons_and_drops_suggestions(
     orchestrator.run_reply(db, job)
     got = _area(client.get(URL, headers=h).json()["data"], "problem")
     assert got["source"] == "restore" and got["suggestion"]["text"] == "Coach rewrite"
+
+
+# ---- lead review lows (L1-L3) -------------------------------------------------------------------
+
+
+def test_a_persons_later_edit_clears_the_pending_suggestion(client, db, monkeypatch):
+    _use(monkeypatch, _LLM())
+    _u, s, h = _workspace(db)
+    conv_id = _start(client, h).json()["data"]["id"]
+    v = client.get(URL, headers=h).json()["data"]["version"]
+    client.patch(URL, headers=h, json={"version": v, "areas": {"customer": {"text": "Mine"}}})
+    _m, job = _turn(client, db, h, conv_id)
+    orchestrator.run_reply(db, job)
+    data = client.get(URL, headers=h).json()["data"]
+    assert _area(data, "customer")["suggestion"] is not None
+    r = client.patch(
+        URL, headers=h, json={"version": data["version"], "areas": {"customer": {"text": "Newer"}}}
+    )
+    assert _area(r.json()["data"], "customer")["suggestion"] is None
+    # nothing left to accept, so the founder's newer text can't be overwritten
+    assert client.post(f"{URL}/areas/customer/suggestion/accept", headers=h).status_code == 404
+    assert _area(client.get(URL, headers=h).json()["data"], "customer")["text"] == "Newer"
+
+
+def test_the_coach_does_not_re_add_an_assumption_a_person_deleted(client, db, monkeypatch):
+    _use(monkeypatch, _LLM())
+    _u, s, h = _workspace(db)
+    conv_id = _start(client, h).json()["data"]["id"]
+    _m, job = _turn(client, db, h, conv_id)
+    orchestrator.run_reply(db, job)  # the coach adds "Traders will pay monthly"
+    data = client.get(URL, headers=h).json()["data"]
+    assert data["assumptions"] == [{"statement": "Traders will pay monthly", "risk": "high"}]
+    client.patch(URL, headers=h, json={"version": data["version"], "assumptions": []})
+    _m, job = _turn(client, db, h, conv_id, text="next")
+    orchestrator.run_reply(db, job)  # proposes the same statement again
+    assert client.get(URL, headers=h).json()["data"]["assumptions"] == []

@@ -28,7 +28,7 @@ from app.core.errors import NotFound
 from app.core.logger import log
 from app.db.models.ai_chat import AiConversation, AiMessage
 from app.db.models.enums import ChatMessageRole, ChatMessageStatus, MembershipRole, RiskLevel
-from app.db.models.idea_brief import IdeaBrief
+from app.db.models.idea_brief import IdeaBrief, IdeaBriefVersion
 from app.db.models.startup import Startup
 from app.db.models.user import User
 from app.platform.llm_budget import exempt_from_credits
@@ -121,8 +121,12 @@ def _assumption(raw: Any) -> dict[str, str] | None:
     statement = _line(raw.get("statement"), MAX_STATEMENT_CHARS)
     if not statement:
         return None
-    risk = raw.get("risk") if raw.get("risk") in {r.value for r in RiskLevel} else "medium"
-    return {"statement": statement, "risk": str(risk)}
+    risk = raw.get("risk")
+    # isinstance first: a list or dict would make the set lookup raise (unhashable) and drop the
+    # whole update (review L2)
+    if not (isinstance(risk, str) and risk in {r.value for r in RiskLevel}):
+        risk = "medium"
+    return {"statement": statement, "risk": risk}
 
 
 def strip_brief(text: str) -> str:
@@ -182,8 +186,11 @@ def merge_update(
     assumptions_in: list[dict[str, str]],
     update: BriefUpdate,
     seen: dict[str, str],
+    recent: set[str] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, str]], list[str], list[str]]:
-    """Pure: (new areas, new assumptions, areas written, areas given a suggestion)."""
+    """Pure: (new areas, new assumptions, areas written, areas given a suggestion). `recent` holds
+    the normalised statements of the brief's recent versions: one in there but not in the brief
+    now was deleted by a person, so the coach must not add it back (review L3)."""
     now = _now()
     areas = {k: dict(areas_in.get(k) or _blank()) for k in AREA_KEYS}
     written: list[str] = []
@@ -223,7 +230,7 @@ def merge_update(
                 area.update(assessed_level=upd.level, hint=upd.hint, checked_at=now)
                 written.append(key)
     assumptions = list(assumptions_in)
-    have = {_norm(a.get("statement", "")) for a in assumptions}
+    have = {_norm(a.get("statement", "")) for a in assumptions} | (recent or set())
     for a in update.assumptions:
         if len(assumptions) >= MAX_ASSUMPTIONS:
             break
@@ -231,6 +238,26 @@ def merge_update(
             assumptions.append(a)
             have.add(_norm(a["statement"]))
     return areas, assumptions, written, suggested
+
+
+RECENT_VERSIONS = 10  # how far back a deleted assumption stays deleted for the coach
+
+
+def recent_statements(db: Session, brief: IdeaBrief) -> set[str]:
+    """Normalised assumption statements in the brief's last RECENT_VERSIONS versions."""
+    rows = (
+        db.query(IdeaBriefVersion.assumptions)
+        .filter(IdeaBriefVersion.brief_id == brief.id)
+        .order_by(IdeaBriefVersion.version.desc())
+        .limit(RECENT_VERSIONS)
+        .all()
+    )
+    return {
+        _norm(str(a.get("statement", "")))
+        for (items,) in rows
+        for a in (items or [])
+        if isinstance(a, dict)
+    }
 
 
 def apply_coach_update(
@@ -244,7 +271,11 @@ def apply_coach_update(
         with db.begin_nested():
             brief = lock_brief_for_write(db, startup)
             areas, assumptions, written, suggested = merge_update(
-                brief.areas or {}, list(brief.assumptions or []), update, seen
+                brief.areas or {},
+                list(brief.assumptions or []),
+                update,
+                seen,
+                recent_statements(db, brief),
             )
             added = assumptions != list(brief.assumptions or [])
             if not written and not suggested and not added:

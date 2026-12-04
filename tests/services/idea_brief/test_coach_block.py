@@ -221,3 +221,29 @@ def test_floor_reason_wins_when_the_floor_caps_the_level():
         "missing",
         "Nothing usable",
     )
+
+
+@pytest.mark.parametrize("risk", [["high"], {"level": "high"}, 3, None, "extreme"])
+def test_an_odd_risk_value_falls_back_to_medium_and_keeps_the_update(risk):
+    import json
+
+    body = json.dumps(
+        {
+            "areas": {"customer": {"text": "Traders", "level": "rough"}},
+            "assumptions": [{"statement": "Traders pay", "risk": risk}],
+        }
+    )
+    _t, upd = extract_brief(_block(body))
+    assert upd.areas["customer"].text == "Traders"
+    assert upd.assumptions == [{"statement": "Traders pay", "risk": "medium"}]
+
+
+def test_recent_statements_block_re_adding():
+    _n, out, _w, _s = merge_update(
+        _areas(),
+        [],
+        BriefUpdate(assumptions=[{"statement": "Deleted one", "risk": "high"}]),
+        _seen(_areas()),
+        {"deleted one"},
+    )
+    assert out == []
