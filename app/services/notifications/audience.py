@@ -92,6 +92,10 @@ AUDIENCE: dict[str, frozenset[MembershipRole]] = {
     # READ gate, so a mentor never sees the row; delivery is narrowed to the one named advisor
     # by the recipient function in registry.py.
     "legal.advisor_request.created": LEGAL_ROLES,
+    # The return goes to the workspace's writers, NOT LEGAL_ROLES: the advisor does not need
+    # telling what they just did, and keeping the advisor out means recipients equal this
+    # audience, so the fan-out guard needs no exception for it.
+    "legal.advisor_request.returned": CORE_ROLES,
 }
 
 # The audience of this type depends on its payload: payload["audience"] == "finance" opens it to

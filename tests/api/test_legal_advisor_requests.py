@@ -124,13 +124,15 @@ def test_a_trashed_document_is_404(client, db):
     assert resp.status_code == 404, resp.text
 
 
-def test_a_file_that_has_not_passed_the_scan_is_409(client, db):
+def test_a_file_that_has_not_passed_the_scan_is_422(client, db):
     w = _workspace(db)
     pending = _file(db, w["startup"], scan=ScanStatus.pending)
     resp = client.post(REQUESTS, json=_body(w, file_id=str(pending.id)), headers=w["fh"])
-    # D-LEG-18, using the house code and status the data room already uses for this.
-    assert resp.status_code == 409, resp.text
-    assert resp.json()["error"]["code"] == "FILE_NOT_CLEAN"
+    # D-LEG-18 as decided (lead, 2026-11-27): a 422 on `file_id`, not the data room's 409. The
+    # founder chose the file in a form, so it belongs with the other field errors.
+    assert resp.status_code == 422, resp.text
+    assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert resp.json()["error"]["field_errors"][0]["field"] == "file_id"
 
 
 def test_naming_a_team_member_as_the_advisor_is_422(client, db):
@@ -170,7 +172,7 @@ def test_a_refused_request_leaves_no_row(client, db):
     w = _workspace(db)
     pending = _file(db, w["startup"], scan=ScanStatus.pending)
     resp = client.post(REQUESTS, json=_body(w, file_id=str(pending.id)), headers=w["fh"])
-    assert resp.status_code == 409, resp.text
+    assert resp.status_code == 422, resp.text
     # Everything is validated before the insert, so a refusal cannot leave a half-made request.
     assert db.query(AdvisorRequest).filter_by(startup_id=w["startup"].id).count() == 0
 
@@ -903,3 +905,168 @@ def test_cancelling_ends_the_advisors_access_end_to_end(client, db, _local_stora
     assert thread.status_code == 200, thread.text
     draft = _send_draft(client, rid, w["ah"])
     assert draft.status_code == 409, draft.text
+
+
+# --- Med-2: the open Team comment API must not reach advisor-request comments ------------------
+
+TEAM_COMMENTS = "/api/v1/team/comments"
+
+
+def test_the_team_comment_api_cannot_touch_an_advisor_request_comment(client, db):
+    w = _workspace(db)
+    rid = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
+    said = _say(client, rid, w["ah"], "Clause 7 is unenforceable as drafted.")
+    assert said.status_code == 200, said.text
+    cid = said.json()["data"]["id"]
+
+    # `PATCH|DELETE /team/comments/{id}` and the resolve toggle are gated only by
+    # `require_workspace`, so every role reaches them. Without the `_own_comment` exclusion an
+    # advisor could rewrite or delete their legal advice after the founder cancelled the thread,
+    # and a re-roled advisor could do it after losing the legal gate entirely.
+    edited = client.patch(
+        f"{TEAM_COMMENTS}/{cid}", json={"body": "Actually it is fine."}, headers=w["ah"]
+    )
+    assert edited.status_code == 404, edited.text
+
+    resolved = client.post(
+        f"{TEAM_COMMENTS}/{cid}/resolve", json={"resolved": True}, headers=w["fh"]
+    )
+    assert resolved.status_code == 404, resolved.text
+
+    removed = client.delete(f"{TEAM_COMMENTS}/{cid}", headers=w["ah"])
+    assert removed.status_code == 404, removed.text
+
+    # Still readable through the legal route, which is the only surface that owns it.
+    thread = _comments(client, rid, w["fh"])
+    assert thread.status_code == 200, thread.text
+    assert thread.json()["data"]["comments"][0]["body"] == "Clause 7 is unenforceable as drafted."
+
+
+# --- Med-1: status transitions lock the row, and a cancellation stamp is final -----------------
+
+
+def _locking_statements(db, fn):
+    """Run `fn`, returning the SQL it issued that locks `advisor_requests`."""
+    from sqlalchemy import event
+
+    seen: list[str] = []
+
+    def _record(conn, cursor, statement, params, context, executemany):
+        seen.append(statement)
+
+    bind = db.get_bind()
+    event.listen(bind, "before_cursor_execute", _record)
+    try:
+        fn()
+    finally:
+        event.remove(bind, "before_cursor_execute", _record)
+    return [s for s in seen if "advisor_requests" in s and "FOR UPDATE" in s.upper()]
+
+
+def test_commenting_locks_the_request_row(client, db):
+    w = _workspace(db)
+    rid = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
+    locked = _locking_statements(db, lambda: _say(client, rid, w["ah"]))
+    # Without SELECT ... FOR UPDATE, a comment that read `requested` before a concurrent cancel
+    # committed would write `in_review` over `cancelled` and hand the advisor back their access.
+    assert locked, "the comment route must take SELECT ... FOR UPDATE on advisor_requests"
+
+
+def test_cancelling_locks_the_request_row(client, db):
+    w = _workspace(db)
+    rid = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
+    locked = _locking_statements(db, lambda: _cancel(client, rid, w["fh"]))
+    assert locked, "the cancel route must take SELECT ... FOR UPDATE on advisor_requests"
+
+
+def test_returning_a_draft_locks_the_request_row(client, db, _local_storage):
+    w = _workspace(db)
+    rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
+    locked = _locking_statements(db, lambda: _send_draft(client, rid, w["ah"]))
+    assert locked, "the reviewed-draft route must take SELECT ... FOR UPDATE on advisor_requests"
+
+
+def test_reading_a_request_does_not_lock_it(client, db):
+    w = _workspace(db)
+    rid = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
+    locked = _locking_statements(db, lambda: client.get(f"{REQUESTS}/{rid}", headers=w["fh"]))
+    # Reads must NOT lock: a founder refreshing the page would otherwise block the advisor.
+    assert locked == []
+
+
+def test_a_cancellation_stamp_closes_the_request_whatever_the_status_says(
+    client, db, _local_storage
+):
+    from app.db.models.enums import AdvisorRequestStatus
+    from app.db.models.legal import AdvisorRequest
+
+    w = _workspace(db)
+    rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
+
+    # The exact end state Med-1's race would leave behind: a status that says open, and a
+    # cancellation stamp that says closed. `cancelled_at` wins, because nothing ever clears it.
+    row = db.query(AdvisorRequest).filter_by(id=rid).one()
+    row.cancelled_at = datetime.now(UTC)
+    row.status = AdvisorRequestStatus.requested
+    db.flush()
+
+    doc = client.get(f"{REQUESTS}/{rid}/document", headers=w["ah"])
+    assert doc.status_code == 404, doc.text
+    said = _say(client, rid, w["ah"])
+    assert said.status_code == 409, said.text
+    draft = _send_draft(client, rid, w["ah"])
+    assert draft.status_code == 409, draft.text
+    again = _cancel(client, rid, w["fh"])
+    assert again.status_code == 409, again.text
+
+
+# --- Med-3: comment_count, and the founder is told on return ----------------------------------
+
+
+def test_comment_count_backs_row_46s_copy(client, db):
+    w = _workspace(db)
+    rid = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
+
+    fresh = client.get(f"{REQUESTS}/{rid}", headers=w["fh"])
+    assert fresh.status_code == 200, fresh.text
+    assert fresh.json()["data"]["comment_count"] == 0
+
+    for body in ("Please look at clause 7.", "And clause 9.", "Thanks."):
+        said = _say(client, rid, w["fh"], body)
+        assert said.status_code == 200, said.text
+
+    counted = client.get(f"{REQUESTS}/{rid}", headers=w["fh"])
+    assert counted.status_code == 200, counted.text
+    # Gap row 46's copy is "{Advisor} returned {doc} with {n} comments", which had no data
+    # behind it before this.
+    assert counted.json()["data"]["comment_count"] == 3
+
+
+def test_returning_a_draft_tells_the_writers_and_not_the_advisor(client, db, _local_storage):
+    registry.register()
+    w = _workspace(db)
+    rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
+    said = _say(client, rid, w["ah"], "Clause 7 is unenforceable as drafted.")
+    assert said.status_code == 200, said.text
+
+    returned = _send_draft(client, rid, w["ah"])
+    assert returned.status_code == 200, returned.text
+
+    notes = db.query(Notification).filter_by(type="legal.advisor_request.returned").all()
+    # The workspace's writers, and NOT the advisor: they are the one who returned it.
+    assert {n.user_id for n in notes} == {w["founder"].id, w["member"].id}
+    assert w["advisor"].id not in {n.user_id for n in notes}
+    # Names and a count, never an address.
+    assert notes[0].title.endswith("with 1 comments")
+    assert "@" not in notes[0].title
+
+
+def test_a_mentor_cannot_see_the_returned_notification(db):
+    from app.services.notifications.audience import audience_visible
+
+    event = "legal.advisor_request.returned"
+    assert audience_visible(MembershipRole.founder, event, {}) is True
+    assert audience_visible(MembershipRole.team_member, event, {}) is True
+    # Narrower than the rest of Legal on purpose: not even the advisor who sent it.
+    assert audience_visible(MembershipRole.legal_advisor, event, {}) is False
+    assert audience_visible(MembershipRole.mentor, event, {}) is False

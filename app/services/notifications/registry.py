@@ -767,6 +767,17 @@ SPECS: dict[str, NotifSpec] = {
         lambda p: f"IP renewal {_due_phrase(p)}: {p.get('name', 'an asset')}",
         lambda _p: "",
     ),
+    # Gap row 46's copy, to the workspace's writers (D-LEG-12, lead's call 2026-11-27). The
+    # advisor is NOT told: they are the one who returned it. Names and a count, no address.
+    "legal.advisor_request.returned": NotifSpec(
+        _audience("legal.advisor_request.returned", minus_actor=False),
+        lambda p: (
+            f"{p.get('advisor_name') or 'Your legal advisor'} returned "
+            f"{p.get('document_title') or 'a document'} with "
+            f"{p.get('comment_count', 0)} comments"
+        ),
+        lambda _p: "Open request",
+    ),
     # Row 47. The advisor may be emailed about a request naming them (D-LEG-15), so the copy
     # carries names only: no member's address appears in the title or the body.
     "legal.advisor_request.created": NotifSpec(

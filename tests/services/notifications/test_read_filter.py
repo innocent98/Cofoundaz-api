@@ -39,6 +39,10 @@ NARROWER_THAN_AUDIENCE = {
     "document.signature.requested",  # nobody in-app: the signers get the email
     "document.signature.signed",
     "document.signature.completed",
+    # Only the one named advisor, re-checked for a live legal_advisor membership at delivery.
+    # The AUDIENCE rule is LEGAL_ROLES because that is the READ gate (a founder must see the row
+    # for a request they raised); delivery is narrower by design (row 47).
+    "legal.advisor_request.created",
 }
 
 

@@ -3,12 +3,13 @@ from datetime import UTC, date, datetime
 from typing import Any
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_verified_user
 from app.core.envelope import success_response
 from app.core.errors import AppError, Forbidden
+from app.core.rate_limit import limiter
 from app.db.models.enums import (
     LEGAL_ROLES,
     AdvisorRequestStatus,
@@ -312,7 +313,12 @@ def _ext(key: str) -> str:
 
 
 @router.post("/advisor-requests", response_model=dict[str, Any])
+# D-LEG-9's accepted limit, the same one Documents puts on granting an outsider access to a
+# document. Each request inserts a notification to an external person, and an e-mail if they
+# have legal e-mail on, so an unbounded create is a spam vector aimed off-platform.
+@limiter.shared_limit("30/hour", scope="legal-advisor-request-create")
 def create_advisor_request(
+    request: Request,
     payload: AdvisorRequestCreate,
     membership: Membership = Depends(_legal_writer),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
@@ -384,7 +390,10 @@ def get_advisor_request(
 
 
 @router.get("/advisor-requests/{request_id}/document")
+# Matches `doc-export`: a rich attachment renders a ReportLab PDF on every call.
+@limiter.shared_limit("20/minute", scope="legal-advisor-request-document")
 def download_advisor_request_document(
+    request: Request,
     request_id: uuid.UUID,
     membership: Membership = Depends(_legal_reader),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
@@ -448,7 +457,10 @@ def list_advisor_request_comments(
 
 
 @router.post("/advisor-requests/{request_id}/comments", response_model=dict[str, Any])
+# Matches the Team comment POST, which is capped at the same rate.
+@limiter.shared_limit("30/minute", scope="legal-advisor-request-comment")
 def create_advisor_request_comment(
+    request: Request,
     request_id: uuid.UUID,
     payload: AdvisorRequestCommentCreate,
     membership: Membership = Depends(_legal_reader),  # noqa: B008
@@ -467,6 +479,8 @@ def create_advisor_request_comment(
         request_id=request_id,
         viewer_id=user.id,
         viewer_role=membership.role,
+        # Med-1: this route CHANGES the status, so the row is locked for the transaction.
+        lock=True,
     )
     out = advisor_svc.add_comment(
         db,
@@ -480,7 +494,10 @@ def create_advisor_request_comment(
 
 
 @router.post("/advisor-requests/{request_id}/reviewed-draft", response_model=dict[str, Any])
+# Each return writes up to 15 MB to private storage.
+@limiter.shared_limit("20/hour", scope="legal-advisor-request-draft")
 async def upload_reviewed_draft(
+    request: Request,
     request_id: uuid.UUID,
     file: UploadFile = File(...),  # noqa: B008
     membership: Membership = Depends(_legal_reader),  # noqa: B008
@@ -503,6 +520,8 @@ async def upload_reviewed_draft(
         request_id=request_id,
         viewer_id=user.id,
         viewer_role=membership.role,
+        # Med-1: this route CHANGES the status, so the row is locked for the transaction.
+        lock=True,
     )
     if not advisor_svc.is_advisor(membership.role):
         raise Forbidden()
@@ -529,6 +548,9 @@ async def upload_reviewed_draft(
         content_type=content_type,
         content=content,
     )
+    # The founder is told (D-LEG-12), before the commit like every other event here, so a
+    # rolled-back return never announces itself.
+    event_bus.publish(db, advisor_svc.EVENT_RETURNED, advisor_svc.returned_payload(db, updated))
     db.commit()
     return success_response(advisor_svc.serialize_one_for_advisor(db, updated))
 
@@ -560,6 +582,8 @@ def cancel_advisor_request(
         request_id=request_id,
         viewer_id=user.id,
         viewer_role=membership.role,
+        # Med-1: this route CHANGES the status, so the row is locked for the transaction.
+        lock=True,
     )
     updated = advisor_svc.cancel_request(db, row=row)
     db.commit()

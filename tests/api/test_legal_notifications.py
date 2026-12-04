@@ -305,3 +305,71 @@ def test_the_advisor_request_event_emails_under_the_legal_category():
     from app.services.notifications.categories import category_for
 
     assert category_for("legal.advisor_request.created") == "legal"
+
+
+# --- the advisor's request notification emails by default (D-LEG-15, lead's call 2026-11-27) ---
+
+CREATED = "legal.advisor_request.created"
+
+
+def _route(db, user, startup, event=CREATED):
+    from app.services.notifications.preferences import email_route
+
+    return email_route(db, user_id=user.id, startup_id=startup.id, event=event)
+
+
+def test_the_advisor_request_email_is_on_by_default(db):
+    u, s, _h = _member(db, role=MembershipRole.legal_advisor)
+    # The whole point of D-LEG-15 (a): the recipient is an external lawyer who may not log in
+    # for days, so an in-app-only alert would make the feature unreliable. The `legal` category
+    # still starts off (D-NOT-2), which is why this needs a per-type default.
+    assert _route(db, u, s) == "now"
+
+
+def test_the_other_legal_emails_stay_off(db):
+    u, s, _h = _member(db)
+    for event in ("legal.compliance.due_soon", "legal.ip.renewal_due_soon"):
+        assert _route(db, u, s, event) == "skip", event
+
+
+def test_the_advisor_can_switch_it_off(client, db):
+    u, s, h = _member(db, role=MembershipRole.legal_advisor)
+    off = client.put(
+        "/api/v1/notifications/preferences",
+        json={"master_email": True, "categories": {"legal": False}},
+        headers=h,
+    )
+    assert off.status_code == 200, off.text
+    # An explicit choice wins over the per-type default, which is what makes it a default and
+    # not a CRITICAL_TYPES lock.
+    assert _route(db, u, s) == "skip"
+
+
+def test_switching_the_category_on_keeps_it_on(client, db):
+    u, s, h = _member(db, role=MembershipRole.legal_advisor)
+    on = client.put(
+        "/api/v1/notifications/preferences",
+        json={"master_email": True, "categories": {"legal": True}},
+        headers=h,
+    )
+    assert on.status_code == 200, on.text
+    assert _route(db, u, s) == "now"
+
+
+def test_the_master_switch_still_wins(client, db):
+    u, s, h = _member(db, role=MembershipRole.legal_advisor)
+    off = client.put(
+        "/api/v1/notifications/preferences",
+        json={"master_email": False, "categories": {}},
+        headers=h,
+    )
+    assert off.status_code == 200, off.text
+    # A per-type default must not become a way around the global off switch.
+    assert _route(db, u, s) == "skip"
+
+
+def test_the_request_notification_is_not_a_critical_type():
+    from app.services.notifications.categories import CRITICAL_TYPES
+
+    # The lead was explicit: a default, not a lock. CRITICAL_TYPES ignores opt-outs entirely.
+    assert CREATED not in CRITICAL_TYPES

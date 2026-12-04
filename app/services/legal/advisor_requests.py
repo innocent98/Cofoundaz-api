@@ -16,6 +16,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, FileNotClean, NotFound
@@ -40,16 +41,18 @@ from app.services.legal.errors import _validation
 from app.services.team import service as team_svc
 
 EVENT_CREATED = "legal.advisor_request.created"
+EVENT_RETURNED = "legal.advisor_request.returned"
 
 
 def _target_of(
     db: Session, startup_id: uuid.UUID, *, document_id: uuid.UUID | None, file_id: uuid.UUID | None
 ) -> tuple[Document | None, DocumentFile | None]:
-    """The attached document or file, or 404. Mirrors `funding.data_room._target_of`.
+    """The attached document or file, or 404. Shaped after `funding.data_room._target_of`.
 
     A foreign or trashed row is a 404, never a 403: a 403 would confirm the id exists. A file
-    that has not passed the virus scan is a 409 with the same code the data room uses, because
-    D-LEG-18 applies to an attachment exactly as it applies to an upload.
+    that has not passed the virus scan is a **422** on `file_id` (D-LEG-18, lead's call
+    2026-11-27), which is where the data room returns 409 instead: the founder chose this file
+    in a form, so it reads as a field error rather than a conflict.
     """
     if document_id is not None:
         doc = (
@@ -76,10 +79,11 @@ def _target_of(
     if file is None:
         raise NotFound()
     if file.scan_status != ScanStatus.clean:
-        raise AppError(
-            "FILE_NOT_CLEAN",
-            "That file hasn't passed the virus scan, so it can't be sent for review.",
-            409,
+        # 422 with a field error, not the data room's 409 (D-LEG-18, lead's call 2026-11-27):
+        # the founder picked this file in a form, so it belongs with the other field errors.
+        # `FILE_NOT_CLEAN` is left to the return path alone, so each code has one message.
+        raise _validation(
+            "file_id", "That file hasn't passed the virus scan, so it can't be sent for review."
         )
     return None, file
 
@@ -105,6 +109,16 @@ def _check_advisor(db: Session, startup_id: uuid.UUID, advisor_user_id: uuid.UUI
         raise _validation("advisor_user_id", "Choose a legal advisor from this workspace.")
 
 
+def _is_cancelled(row: AdvisorRequest) -> bool:
+    """True when the request is closed, by EITHER signal.
+
+    `cancelled_at` is checked as well as `status` as defence in depth (Med-1): if a concurrent
+    transition ever wrote a status over `cancelled`, the stamp survives, because nothing clears
+    it. A row carrying a cancellation stamp is closed whatever its status column says.
+    """
+    return row.status == AdvisorRequestStatus.cancelled or row.cancelled_at is not None
+
+
 def _titles(db: Session, rows: list[AdvisorRequest]) -> dict[tuple[str, uuid.UUID], str]:
     """`{("document"|"file", id): title}` for every attachment and reviewed draft, in two
     queries rather than one per row."""
@@ -123,9 +137,28 @@ def _titles(db: Session, rows: list[AdvisorRequest]) -> dict[tuple[str, uuid.UUI
     return out
 
 
+def _comment_counts(db: Session, rows: list[AdvisorRequest]) -> dict[uuid.UUID, int]:
+    """`{request_id: comments}` in one grouped query, for gap row 46's copy
+    ("{Advisor} returned {doc} with {n} comments"), which otherwise has no data behind it.
+
+    Counts every row in the thread, including one hidden by moderation, because the thread
+    itself still shows it as a removed placeholder.
+    """
+    ids = [r.id for r in rows]
+    if not ids:
+        return {}
+    return dict(
+        db.query(Comment.entity_id, func.count(Comment.id))
+        .filter(Comment.entity_type == ENTITY_TYPE, Comment.entity_id.in_(ids))
+        .group_by(Comment.entity_id)
+        .all()
+    )
+
+
 def serialize_requests(db: Session, rows: list[AdvisorRequest]) -> list[dict[str, Any]]:
     """The founder's view. `serialize_for_advisor` is the deliberately narrower twin."""
     titles = _titles(db, rows)
+    counts = _comment_counts(db, rows)
     people = owner_map(
         db,
         {r.advisor_user_id for r in rows if r.advisor_user_id}
@@ -137,6 +170,7 @@ def serialize_requests(db: Session, rows: list[AdvisorRequest]) -> list[dict[str
             "subject": r.subject,
             "note": r.note,
             "status": r.status.value,
+            "comment_count": counts.get(r.id, 0),
             "attachment": _attachment(r, titles),
             "advisor": people.get(r.advisor_user_id) if r.advisor_user_id else None,
             "returned_file": (
@@ -260,10 +294,20 @@ def get_request(
     request_id: uuid.UUID,
     viewer_id: uuid.UUID,
     viewer_role: MembershipRole,
+    lock: bool = False,
 ) -> AdvisorRequest:
     """One request, or 404. An advisor who is not the named one gets the SAME 404 as a foreign
-    id: a 403 would confirm that someone else's request exists."""
-    row = db.query(AdvisorRequest).filter_by(id=request_id, startup_id=startup_id).first()
+    id: a 403 would confirm that someone else's request exists.
+
+    `lock=True` takes `SELECT ... FOR UPDATE`, the same pattern as
+    `documents.files.get_file(lock=True)`. **Every route that CHANGES the status must pass it.**
+    Postgres runs READ COMMITTED and the ORM only writes the columns it sees change, so without
+    the lock two transitions interleave and the later write silently undoes the earlier one: a
+    comment that read `requested` before a cancel committed would write `in_review` over
+    `cancelled`, re-opening a closed request and handing the advisor back their access.
+    """
+    q = db.query(AdvisorRequest).filter_by(id=request_id, startup_id=startup_id)
+    row = (q.with_for_update() if lock else q).first()
     if row is None:
         raise NotFound()
     if viewer_role == MembershipRole.legal_advisor and row.advisor_user_id != viewer_id:
@@ -318,7 +362,7 @@ def read_attachment(
         viewer_id=viewer_id,
         viewer_role=viewer_role,
     )
-    if row.status == AdvisorRequestStatus.cancelled:
+    if _is_cancelled(row):
         raise NotFound()
     if row.file_id is not None:
         file = (
@@ -398,7 +442,7 @@ def add_comment(
     it, and the status cannot be moved back. A founder's own comment never changes the status,
     and a request that is already in review, returned or cancelled is left alone.
     """
-    if row.status == AdvisorRequestStatus.cancelled:
+    if _is_cancelled(row):
         raise AppError(
             "REQUEST_CANCELLED",
             "This request was cancelled, so it can't take new comments.",
@@ -452,7 +496,7 @@ def return_reviewed_draft(
     A second upload moves the pointer; earlier drafts remain ordinary library files, so nothing
     the advisor sent is ever destroyed.
     """
-    if row.status == AdvisorRequestStatus.cancelled:
+    if _is_cancelled(row):
         raise AppError(
             "REQUEST_CANCELLED",
             "This request was cancelled, so a reviewed draft can't be returned to it.",
@@ -494,7 +538,7 @@ def cancel_request(db: Session, *, row: AdvisorRequest) -> AdvisorRequest:
     request IS the access rule: `read_attachment` 404s on a cancelled request, and the thread
     stops taking new comments while staying readable.
     """
-    if row.status == AdvisorRequestStatus.cancelled:
+    if _is_cancelled(row):
         raise AppError("REQUEST_CANCELLED", "This request was already cancelled.", 409)
     if row.status == AdvisorRequestStatus.returned:
         raise AppError(
@@ -506,3 +550,22 @@ def cancel_request(db: Session, *, row: AdvisorRequest) -> AdvisorRequest:
     row.cancelled_at = datetime.now(UTC)
     db.flush()
     return row
+
+
+def returned_payload(db: Session, row: AdvisorRequest) -> dict[str, Any]:
+    """The notification payload for a returned review (D-LEG-12, lead's call 2026-11-27).
+
+    Names and titles only, like `created_payload`: the founder is told who returned what and how
+    many comments came with it, which is exactly gap row 46's copy, and no address appears.
+    """
+    titles = _titles(db, [row])
+    attachment = _attachment(row, titles)
+    people = owner_map(db, {row.advisor_user_id} if row.advisor_user_id else set())
+    advisor = people.get(row.advisor_user_id) if row.advisor_user_id else None
+    return {
+        "startup_id": str(row.startup_id),
+        "request_id": str(row.id),
+        "advisor_name": advisor["name"] if advisor else None,
+        "document_title": attachment["title"] if attachment else None,
+        "comment_count": _comment_counts(db, [row]).get(row.id, 0),
+    }

@@ -36,6 +36,8 @@ READ_ROLES: dict[str, frozenset[MembershipRole]] = {
     "legal.compliance.due_soon": LEGAL_ROLES,
     "legal.compliance.overdue": LEGAL_ROLES,
     "legal.ip.renewal_due_soon": LEGAL_ROLES,
+    # The return is for the workspace's writers only; the advisor who sent it is not told.
+    "legal.advisor_request.returned": CORE,
     # Marketing hub: founder + team member
     "marketing.post.published": CORE,
     "marketing.campaign.launched": CORE,

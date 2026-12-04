@@ -165,7 +165,7 @@ of checking which id is null.
 |---|---|
 | both `document_id` and `file_id`, or neither | **422** |
 | a document or file from another workspace, or a trashed one | **404** |
-| a file that has not passed the virus scan | **409** `FILE_NOT_CLEAN` |
+| a file that has not passed the virus scan | **422** with a field error on `file_id` |
 | an `advisor_user_id` who is not a live `legal_advisor` here | **422** on that field |
 
 A refused request **creates nothing** — everything is validated before the insert.
@@ -517,7 +517,9 @@ cancel, and a founder on reviewed-draft all return:
 
 | Behaviour | Status |
 |---|---|
-| Create with a file; both/neither target 422; foreign and trashed 404; unclean file 409 | ✅ verified live (422/404 paths: ⚠️ API tests) |
+| Create with a file | ✅ verified live |
+| Create: both/neither target 422; foreign and trashed 404 | ⚠️ API tests only |
+| Create: an unclean file is a 422 on `file_id` | ⚠️ **API tests only** — the e2e cannot reach it, because `NoopScanner` marks every upload `clean` |
 | Advisor validation: not an advisor, another workspace's advisor, a removed advisor → 422 | ⚠️ API tests only |
 | A refused create leaves no row | ⚠️ API tests only |
 | List scoped to the advisor; second advisor sees `[]`; founder sees all | ✅ verified live |
@@ -531,7 +533,8 @@ cancel, and a founder on reviewed-draft all return:
 | Advisor's first comment → `in_review`; founder's comment does not move it | ✅ verified live |
 | A `returned` request is not dragged back to `in_review` | ⚠️ API tests only |
 | Whitespace-only comment 422 | ⚠️ API tests only |
-| Reviewed draft: `.docx` accepted, status `returned`, private and scanned | ✅ verified live |
+| Reviewed draft: `.docx` accepted, status `returned`, stored **private** | ✅ verified live |
+| Reviewed draft: the virus scan | ⚠️ **not meaningfully verified** — `NoopScanner` returns `clean` for everything, so a live pass proves only that the field is set |
 | Reviewed draft: oversized, mismatched bytes, founder 403, another advisor 404 | ⚠️ API tests only |
 | A second draft keeps the first | ⚠️ API tests only |
 | Cancel from `requested` and `in_review`; 409 twice; 409 after return | ✅ return-then-cancel live · ⚠️ others API tests |
