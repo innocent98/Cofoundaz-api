@@ -509,6 +509,12 @@ SPECS: dict[str, NotifSpec] = {
         _audience("assessment.completed"), "A startup assessment was completed"
     ),
     "workspace.member.joined": _s(_existing_members, "A new member joined your workspace"),
+    # Idea Clarity L7: in-app only (the type has no email category), founders + team members.
+    "idea_brief.all_clear": _s(
+        _audience("idea_brief.all_clear", minus_actor=False),
+        "Your idea brief is clear. Ready to test it?",
+        "Open your idea brief",
+    ),
     # Only the first suggestion of a batch notifies (payload `notify`); the digest batches the rest.
     "ai.suggestion.created": NotifSpec(
         lambda _db, p: [uuid.UUID(p["user_id"])] if p.get("notify") else [],

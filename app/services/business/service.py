@@ -105,7 +105,7 @@ def completion(canvas_type: CanvasType, blocks: dict) -> dict:
 
 # D-BB-1: how many snapshots each canvas keeps (oldest pruned first).
 MAX_CANVAS_VERSIONS = 50
-VERSION_SOURCES = ("manual", "ai", "suggestion", "restore")
+VERSION_SOURCES = ("manual", "ai", "suggestion", "restore", "idea_brief")
 
 
 def snapshot_canvas(

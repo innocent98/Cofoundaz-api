@@ -1,0 +1,19 @@
+{
+  "data": {
+    "dry_run": false,
+    "added": [
+      {
+        "id": "fdf82079-74e6-41af-917e-92217362ff9d",
+        "statement": "Placeholder: suppliers will answer stock questions within an hour; we will test it with ten supplier interviews",
+        "risk": "high",
+        "status": "untested",
+        "evidence_count": 0,
+        "linked_experiments": [],
+        "created_at": "2026-12-04T12:13:17.464662+00:00",
+        "updated_at": "2026-12-04T12:13:17.464662+00:00"
+      }
+    ],
+    "skipped": []
+  },
+  "meta": null
+}

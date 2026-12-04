@@ -1,5 +1,6 @@
 import uuid
 from datetime import date, datetime, time
+from typing import Any
 
 from sqlalchemy import (
     Boolean,
@@ -12,6 +13,7 @@ from sqlalchemy import (
     Time,
     UniqueConstraint,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -69,6 +71,9 @@ class MissionTask(UUIDMixin, TimestampMixin, Base):
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     reject_reason: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    # What the task opens beyond its roadmap link (null for roadmap and custom tasks), e.g. the
+    # Idea Coach nudge `{"type": "idea_coach", "focus": "customer"}` (Idea Clarity slice C).
+    action: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
 
 
 class MissionSettings(TimestampMixin, Base):

@@ -170,6 +170,7 @@ _MODULE_BY_PREFIX: dict[str, str] = {
     "team": "team",
     "document": "documents",
     "business": "business",
+    "idea_brief": "business",  # the brief is the Business Builder's first tab
     "finance": "finance",
     "funding": "funding",
     "kpi": "dashboard",

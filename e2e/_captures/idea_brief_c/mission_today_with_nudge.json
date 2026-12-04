@@ -1,0 +1,62 @@
+{
+  "data": {
+    "mission_date": "2026-12-04",
+    "status": "pending",
+    "streak": 0,
+    "tasks": [
+      {
+        "id": "1ada5b8c-65da-408c-982c-bf520123a3e2",
+        "roadmap_task_id": null,
+        "title": "Clarify your customer (10 min)",
+        "reason": "Your idea brief has 0 of 6 areas clear. The Idea Coach will ask you a few questions.",
+        "effort": "small",
+        "status": "todo",
+        "order": 0,
+        "completed_at": null,
+        "reject_reason": null,
+        "action": {
+          "type": "idea_coach",
+          "focus": "customer"
+        },
+        "milestone": null
+      },
+      {
+        "id": "faa92e18-0ed5-4326-aa4c-a00c9762579a",
+        "roadmap_task_id": "e84c045d-a6df-4128-93df-d97c837c6d27",
+        "title": "Describe the problem in one paragraph",
+        "reason": "From your 'Write your problem statement' milestone.",
+        "effort": "small",
+        "status": "todo",
+        "order": 1,
+        "completed_at": null,
+        "reject_reason": null,
+        "action": null,
+        "milestone": {
+          "id": "3b6711cb-13fd-41df-a2d1-a6bd394e0ab4",
+          "title": "Write your problem statement",
+          "due_on": "2026-12-11"
+        }
+      },
+      {
+        "id": "51d5a629-9e74-41dd-bae2-330ac3e2f926",
+        "roadmap_task_id": "38ef44a7-aa97-4920-a33a-881ce5aa59a0",
+        "title": "List who has this problem",
+        "reason": "From your 'Write your problem statement' milestone.",
+        "effort": "small",
+        "status": "todo",
+        "order": 2,
+        "completed_at": null,
+        "reject_reason": null,
+        "action": null,
+        "milestone": {
+          "id": "3b6711cb-13fd-41df-a2d1-a6bd394e0ab4",
+          "title": "Write your problem statement",
+          "due_on": "2026-12-11"
+        }
+      }
+    ],
+    "empty_reason": null,
+    "assigned_to_me": []
+  },
+  "meta": null
+}

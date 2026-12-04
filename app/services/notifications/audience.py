@@ -42,6 +42,7 @@ AUDIENCE: dict[str, frozenset[MembershipRole]] = {
     "mission.streak.milestone": MISSION_ROLES,
     "dashboard.briefing.ready": BRIEFING_ROLES,
     "assessment.completed": CORE_ROLES,  # D-ASM-1
+    "idea_brief.all_clear": CORE_ROLES,  # Idea Clarity L7: founders + team members, in-app only
     "learning.course.completed": CORE_ROLES,  # the Academy is F + TM (PRD 17)
     "learning.course.recommended": CORE_ROLES,
     "ai.suggestion.created": CORE_ROLES,  # F + TM, the same people who can open the AI Co-Founder

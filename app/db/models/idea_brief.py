@@ -5,7 +5,16 @@ import datetime
 import uuid
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Integer, SmallInteger, String, UniqueConstraint, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -40,10 +49,23 @@ class IdeaBrief(UUIDMixin, TimestampMixin, Base):
     first_all_clear_at: Mapped[datetime.datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    # D-IDEA-6 (slice C): "Move to the Validation stage?" -- pending | accepted | dismissed; null
+    # until the brief first clears while the stage is `idea`. Asked once, never again.
+    stage_suggestion: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    stage_suggestion_resolved_at: Mapped[datetime.datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     updated_by_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     updated_by = relationship("User", foreign_keys=[updated_by_id], lazy="select")
+
+    __table_args__ = (
+        CheckConstraint(
+            "stage_suggestion IS NULL OR stage_suggestion IN ('pending', 'accepted', 'dismissed')",
+            name="stage_suggestion",  # ck_idea_briefs_stage_suggestion by the naming convention
+        ),
+    )
 
 
 class IdeaBriefVersion(UUIDMixin, Base):

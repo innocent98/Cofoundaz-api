@@ -46,6 +46,7 @@ READ_ROLES: dict[str, frozenset[MembershipRole]] = {
     "sales.sending.paused": FOUNDER,  # bounce auto-pause: founders resume it
     # Assessment / Validation / KPI strip (earlier PRs, kept honest here)
     "assessment.completed": CORE,
+    "idea_brief.all_clear": CORE,  # Idea Clarity L7
     "assessment.quarterly.due": FOUNDER,
     "validation.smoke_test.milestone": CORE,
     "validation.insight.detected": CORE,
