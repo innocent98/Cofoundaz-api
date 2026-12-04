@@ -1,7 +1,9 @@
-# FE integration guide: Idea Brief + Idea Coach (Idea Clarity, API slices A and B)
+# FE integration guide: Idea Brief + Idea Coach (Idea Clarity, API slices A, B and C)
 
 Part 1 (§1-8) is the brief (slice A). **Part 2 (§9-15) is the Idea Coach (slice B)**, captured from
-`e2e/test_idea_coach.py`.
+`e2e/test_idea_coach.py`. **Part 3 (§16-22) is push to canvas / Validation, the stage question, the
+all-clear notification and the mission nudge (slice C)**, captured from
+`e2e/test_idea_brief_push_stage.py`.
 
 Every body below is copied from a live run of `e2e/test_idea_brief.py` against a real uvicorn server
 on a scratch Postgres + Redis (captures in `e2e/_captures/idea_brief/`). IDs, timestamps and names come
@@ -11,6 +13,9 @@ from that run; all text is **placeholder** data. Long objects are trimmed with `
 as they were): every brief response (GET, PATCH, restore) now also carries `coach_conversation_id` and
 `coach_allowance` (§10.2), a `suggestion` is `{text, level, suggested_at}` (§10.4), hints can come from
 the coach (§5), and a restore marks restored areas `source: "restore"` and keeps their grades (§10.7).
+
+**Changed by slice C:** every brief response also carries `first_all_clear_at` and `stage_suggestion`
+(§17.3), and every mission task carries `action` (§17.5).
 
 Design and decisions: FE repo `docs/superpowers/specs/2026-12-02-idea-clarity-design.md` and
 `docs/checklist/idea-clarity-plan.md` (D-IDEA-1..8 accepted 2026-12-03).
@@ -1154,3 +1159,685 @@ Accept / Dismiss buttons.
 | 8-message history for the coach | ⬜ unit only | `test_history_is_capped_at_eight_messages_for_the_coach` |
 | Coaching quality with a real model | ⬜ not verified | dogfood planned before FE 2 |
 
+---
+
+# Part 3: Push, the stage question, the all-clear notification, the mission nudge (API slice C)
+
+Every body below is copied from a live run of `e2e/test_idea_brief_push_stage.py` (real uvicorn, scratch
+Postgres + Redis; captures in `e2e/_captures/idea_brief_c/`). All text is **placeholder**. Long objects are
+trimmed with `…`; no field was retyped.
+
+**FAKED in this run:** the area **grades**. The stub model cannot grade an area `clear`, so the journey
+writes five areas and their `clear` grades straight into the database (as the coach would) and then the
+founder's real `PATCH` writes the last area. Everything after that (the all-clear rule, the question, the
+notification, every endpoint and status code) ran live. Nothing in this slice calls the model.
+
+## 16. What this is, in the FE's terms
+
+- **"Send to Lean Canvas" / "Send to Business Model Canvas"** (Business Builder, D-IDEA-5): copies the
+  brief's Problem, Customer and Solution into the canvas, **adding** items, never replacing or
+  reordering what is there. Confirm first: call with `dry_run: true`, show `added`, then call again
+  without it. The canvas gets a new version (`source: "idea_brief"` in its history).
+- **"Add to Validation"**: the founder ticks which candidate assumptions (the brief's `assumptions`) to
+  add, and optionally "my riskiest assumption" (the sixth area, added as **high** risk). They become
+  Validation assumptions, `untested`.
+- **"Move to the Validation stage?"** (D-IDEA-6): asked **once**, the first time the brief is clear
+  (6/6, or 5/6 with the riskiest assumption among the clear) while the stage is `idea`. Everyone who can
+  read the brief sees it; only a founder answers. Yes moves the stage and **offers** roadmap templates
+  for Validation (nothing is applied); No hides it for good.
+- **"Your idea brief is clear. Ready to test it?"**: an in-app notification, the same first time, to
+  founders and team members only. Never emailed (L7).
+- **Today's Mission nudge**: while the brief has fewer than 4 of 6 areas clear, today's mission may
+  contain "Clarify your {area} (10 min)". It carries `action: {"type": "idea_coach", "focus": "<area>"}`:
+  open the Idea Coach on that area (start/resume the coach, then send the first message with that `focus`).
+
+## 17. Endpoints
+
+| Method + path | Who | Body | Success |
+|---|---|---|---|
+| `POST /idea-brief/push/canvas` | founder, team member | `{canvas_type: "lean" \| "business_model", dry_run?: bool}` | 200 |
+| `POST /idea-brief/push/assumptions` | founder, team member | `{statements?: string[] (≤10), include_riskiest?: bool, dry_run?: bool}` | 201, or 200 for a dry run |
+| `POST /idea-brief/stage-suggestion/accept` | founder | none | 200 |
+| `POST /idea-brief/stage-suggestion/dismiss` | founder | none | 200 |
+| `GET /idea-brief` | every member | | gains `first_all_clear_at` + `stage_suggestion` |
+| `GET /missions/today` | (unchanged) | | each task gains `action` |
+
+All need `Authorization` + `X-Workspace-Id`, like the rest of the brief.
+
+### 17.1 Push to a canvas
+
+Mapping: `problem` → Lean `problem`; `customer` → `customer_segments` (both canvases); `solution` → Lean
+`solution` **and** `unique_value_proposition`, BMC `value_propositions`. `alternatives`, `why_now` and the
+riskiest assumption are never sent (the Lean `unfair_advantage` is the founder's to write). An area is sent
+as one item, its whole text. An item already on the canvas (ignoring case and spaces) is not added again.
+
+Dry run, `{"canvas_type": "lean", "dry_run": true}` → **200**, nothing written (`canvas.version` still 1):
+
+```json
+{
+  "data": {
+    "dry_run": true,
+    "added": {
+      "problem": [
+        "Placeholder: market traders lose a day each week restocking because suppliers never confirm stock before the trip"
+      ],
+      "customer_segments": [
+        "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+      ],
+      "solution": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ],
+      "unique_value_proposition": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ]
+    },
+    "canvas": {
+      "id": "789d942a-2082-469d-b232-86b938791340",
+      "type": "lean",
+      "version": 1,
+      "blocks": {
+        "problem": [],
+        "channels": [],
+        "solution": [],
+        "key_metrics": [],
+        "cost_structure": [],
+        "revenue_streams": [],
+        "unfair_advantage": [],
+        "customer_segments": [],
+        "unique_value_proposition": []
+      },
+      "block_defs": [
+        "…9 block definitions, unchanged…"
+      ],
+      "completion": {
+        "filled_blocks": 0,
+        "total_blocks": 9,
+        "completion_pct": 0,
+        "status": "start"
+      },
+      "updated_at": "2026-12-04T12:13:17.140488+00:00",
+      "updated_by": null
+    }
+  },
+  "meta": null
+}
+```
+
+The real push, `{"canvas_type": "lean"}` → **200**:
+
+```json
+{
+  "data": {
+    "dry_run": false,
+    "added": {
+      "problem": [
+        "Placeholder: market traders lose a day each week restocking because suppliers never confirm stock before the trip"
+      ],
+      "customer_segments": [
+        "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+      ],
+      "solution": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ],
+      "unique_value_proposition": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ]
+    },
+    "canvas": {
+      "id": "789d942a-2082-469d-b232-86b938791340",
+      "type": "lean",
+      "version": 2,
+      "blocks": {
+        "problem": [
+          "Placeholder: market traders lose a day each week restocking because suppliers never confirm stock before the trip"
+        ],
+        "solution": [
+          "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+        ],
+        "key_metrics": [],
+        "unique_value_proposition": [
+          "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+        ],
+        "unfair_advantage": [],
+        "channels": [],
+        "customer_segments": [
+          "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+        ],
+        "cost_structure": [],
+        "revenue_streams": []
+      },
+      "block_defs": [
+        "…9 block definitions, unchanged…"
+      ],
+      "completion": {
+        "filled_blocks": 4,
+        "total_blocks": 9,
+        "completion_pct": 44,
+        "status": "continue"
+      },
+      "updated_at": "2026-12-04T12:13:17.159326+00:00",
+      "updated_by": {
+        "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+        "name": "Placeholder Founder"
+      }
+    }
+  },
+  "meta": null
+}
+```
+
+The canvas history now shows the push (`GET /business-builder/canvases/lean/versions`):
+
+```json
+{
+  "data": {
+    "versions": [
+      {
+        "version": 2,
+        "source": "idea_brief",
+        "edited_by": {
+          "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+          "name": "Placeholder Founder"
+        },
+        "created_at": "2026-12-04T12:13:17.159326+00:00"
+      }
+    ]
+  },
+  "meta": null
+}
+```
+
+A team member sending to the Business Model Canvas, `{"canvas_type": "business_model"}` → **200**:
+
+```json
+{
+  "data": {
+    "dry_run": false,
+    "added": {
+      "customer_segments": [
+        "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+      ],
+      "value_propositions": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ]
+    },
+    "canvas": {
+      "id": "2964b335-9473-48a3-a90f-326ad49a19aa",
+      "type": "business_model",
+      "version": 2,
+      "blocks": {
+        "key_partners": [],
+        "key_activities": [],
+        "key_resources": [],
+        "value_propositions": [
+          "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+        ],
+        "customer_relationships": [],
+        "channels": [],
+        "customer_segments": [
+          "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+        ],
+        "cost_structure": [],
+        "revenue_streams": []
+      },
+      "block_defs": [
+        "…9 block definitions, unchanged…"
+      ],
+      "completion": {
+        "filled_blocks": 2,
+        "total_blocks": 9,
+        "completion_pct": 22,
+        "status": "continue"
+      },
+      "updated_at": "2026-12-04T12:13:17.214271+00:00",
+      "updated_by": {
+        "id": "7abbe457-6ce3-4e58-87d5-ee01934d4f1d",
+        "name": "A team member"
+      }
+    }
+  },
+  "meta": null
+}
+```
+
+### 17.2 Push to Validation
+
+`statements` must be copied from the brief's `assumptions[].statement` (case and spacing may differ).
+A candidate keeps the risk stored on the brief; `include_riskiest` adds the sixth area's text as `high`.
+Already-present statements are left out and listed in `skipped`.
+
+Dry run, `{"statements": ["Placeholder: traders will pay a small monthly fee"], "dry_run": true}` → **200**:
+
+```json
+{
+  "data": {
+    "dry_run": true,
+    "added": [
+      {
+        "statement": "Placeholder: traders will pay a small monthly fee",
+        "risk": "low"
+      }
+    ],
+    "skipped": []
+  },
+  "meta": null
+}
+```
+
+Real, same statement → **201** (rows in the Validation shape):
+
+```json
+{
+  "data": {
+    "dry_run": false,
+    "added": [
+      {
+        "id": "d3d4f337-e26a-44d4-aa3f-725f104c77bd",
+        "statement": "Placeholder: traders will pay a small monthly fee",
+        "risk": "low",
+        "status": "untested",
+        "evidence_count": 0,
+        "linked_experiments": [],
+        "created_at": "2026-12-04T12:13:17.292881+00:00",
+        "updated_at": "2026-12-04T12:13:17.292881+00:00"
+      }
+    ],
+    "skipped": []
+  },
+  "meta": null
+}
+```
+
+Both candidates, one already added → **201** with `skipped`:
+
+```json
+{
+  "data": {
+    "dry_run": false,
+    "added": [
+      {
+        "id": "9a642bb5-8c95-4279-bdc2-3c85c545feeb",
+        "statement": "Placeholder: suppliers already use a business chat app",
+        "risk": "medium",
+        "status": "untested",
+        "evidence_count": 0,
+        "linked_experiments": [],
+        "created_at": "2026-12-04T12:13:17.313198+00:00",
+        "updated_at": "2026-12-04T12:13:17.313198+00:00"
+      }
+    ],
+    "skipped": [
+      "Placeholder: traders will pay a small monthly fee"
+    ]
+  },
+  "meta": null
+}
+```
+
+After the riskiest area has text, `{"include_riskiest": true}` → **201**, `risk: "high"`:
+
+```json
+{
+  "data": {
+    "dry_run": false,
+    "added": [
+      {
+        "id": "fdf82079-74e6-41af-917e-92217362ff9d",
+        "statement": "Placeholder: suppliers will answer stock questions within an hour; we will test it with ten supplier interviews",
+        "risk": "high",
+        "status": "untested",
+        "evidence_count": 0,
+        "linked_experiments": [],
+        "created_at": "2026-12-04T12:13:17.464662+00:00",
+        "updated_at": "2026-12-04T12:13:17.464662+00:00"
+      }
+    ],
+    "skipped": []
+  },
+  "meta": null
+}
+```
+
+### 17.3 The write that clears the brief, and the question
+
+The response to the founder's `PATCH` that made the brief clear (other fields as in §2.2):
+
+```json
+{
+  "version": 3,
+  "clarity": {
+    "clear_count": 6,
+    "total": 6,
+    "rough_keys": [],
+    "missing_keys": []
+  },
+  "first_all_clear_at": "2026-12-04T12:13:17.438186+00:00",
+  "stage_suggestion": {
+    "status": "pending",
+    "from_stage": "idea",
+    "to_stage": "validation",
+    "raised_at": "2026-12-04T12:13:17.438186+00:00",
+    "can_answer": true
+  }
+}
+```
+
+A team member reading the brief sees the same question, but `can_answer` is false (hide the buttons,
+e.g. "Your founder can move the stage"):
+
+```json
+{
+  "stage_suggestion": {
+    "status": "pending",
+    "from_stage": "idea",
+    "to_stage": "validation",
+    "raised_at": "2026-12-04T12:13:17.438186+00:00",
+    "can_answer": false
+  }
+}
+```
+
+`POST /idea-brief/stage-suggestion/accept` (founder) → **200**:
+
+```json
+{
+  "data": {
+    "stage_suggestion": "accepted",
+    "stage": "validation",
+    "roadmap_offer": {
+      "stage": "validation",
+      "has_roadmap": true,
+      "templates": [
+        {
+          "id": "validation-sprint",
+          "title": "Validation sprint",
+          "milestone_count": 2,
+          "task_count": 3,
+          "applied": false
+        }
+      ]
+    }
+  },
+  "meta": null
+}
+```
+
+`roadmap_offer.templates` are roadmap templates for the new stage. Offer them ("Add the Validation sprint
+to your roadmap?"); applying one is the existing `POST /roadmap/templates/{id}/apply`. `has_roadmap:
+false` means the workspace has no roadmap yet (apply creates one).
+
+After accepting, the brief shows no question:
+
+```json
+{
+  "first_all_clear_at": "2026-12-04T12:13:17.438186+00:00",
+  "stage_suggestion": null
+}
+```
+
+`POST /idea-brief/stage-suggestion/dismiss` (founder, another workspace) → **200**:
+
+```json
+{
+  "data": {
+    "stage_suggestion": "dismissed",
+    "stage": "idea"
+  },
+  "meta": null
+}
+```
+
+### 17.4 The notification
+
+In `GET /notifications` of the team member (the founder gets the same row; the mentor gets none):
+
+```json
+{
+  "id": "5814d8ba-09ef-402b-a9c2-cee4ea87bab5",
+  "type": "idea_brief.all_clear",
+  "title": "Your idea brief is clear. Ready to test it?",
+  "body": "Open your idea brief",
+  "data": {
+    "startup_id": "d455a639-05a5-4bd3-bd31-893547a3a4aa",
+    "clear_count": 6,
+    "stage_suggested": true
+  },
+  "read": false,
+  "archived": false,
+  "priority": "normal",
+  "module": "business",
+  "created_at": "2026-12-04T12:13:17.425942+00:00"
+}
+```
+
+`module` is `business` (the brief is the Business Builder's first tab): use it for the icon. Open the
+Idea Brief on click. `data.stage_suggested` says whether a stage question is waiting.
+
+### 17.5 The mission nudge
+
+`GET /missions/today` (first two tasks):
+
+```json
+{
+  "data": {
+    "mission_date": "2026-12-04",
+    "status": "pending",
+    "streak": 0,
+    "tasks": [
+      {
+        "id": "1ada5b8c-65da-408c-982c-bf520123a3e2",
+        "roadmap_task_id": null,
+        "title": "Clarify your customer (10 min)",
+        "reason": "Your idea brief has 0 of 6 areas clear. The Idea Coach will ask you a few questions.",
+        "effort": "small",
+        "status": "todo",
+        "order": 0,
+        "completed_at": null,
+        "reject_reason": null,
+        "action": {
+          "type": "idea_coach",
+          "focus": "customer"
+        },
+        "milestone": null
+      },
+      {
+        "id": "faa92e18-0ed5-4326-aa4c-a00c9762579a",
+        "roadmap_task_id": "e84c045d-a6df-4128-93df-d97c837c6d27",
+        "title": "Describe the problem in one paragraph",
+        "reason": "From your 'Write your problem statement' milestone.",
+        "effort": "small",
+        "status": "todo",
+        "order": 1,
+        "completed_at": null,
+        "reject_reason": null,
+        "action": null,
+        "milestone": {
+          "id": "3b6711cb-13fd-41df-a2d1-a6bd394e0ab4",
+          "title": "Write your problem statement",
+          "due_on": "2026-12-11"
+        }
+      },
+      "…"
+    ],
+    "empty_reason": null,
+    "assigned_to_me": []
+  },
+  "meta": null
+}
+```
+
+## 18. Errors (slice C)
+
+`push_canvas_repeat_409`:
+
+```json
+{
+  "error": {
+    "code": "NOTHING_NEW_TO_PUSH",
+    "message": "Everything in your idea brief is already on this canvas.",
+    "field_errors": []
+  }
+}
+```
+
+`push_canvas_bad_type_422`:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Please check the highlighted fields.",
+    "field_errors": [
+      {
+        "field": "canvas_type",
+        "message": "Input should be 'lean' or 'business_model'"
+      }
+    ]
+  }
+}
+```
+
+`push_canvas_mentor_403`:
+
+```json
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "You don't have permission to do that.",
+    "field_errors": []
+  }
+}
+```
+
+`push_assumptions_repeat_409`:
+
+```json
+{
+  "error": {
+    "code": "ASSUMPTIONS_ALREADY_ADDED",
+    "message": "These assumptions are already in Validation.",
+    "field_errors": []
+  }
+}
+```
+
+`push_assumptions_unknown_422`:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Pick assumptions from your idea brief.",
+    "field_errors": [
+      {
+        "field": "statements.0",
+        "message": "Pick assumptions from your idea brief."
+      }
+    ]
+  }
+}
+```
+
+`push_assumptions_no_riskiest_422`:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Your idea brief has no riskiest assumption yet.",
+    "field_errors": [
+      {
+        "field": "include_riskiest",
+        "message": "Your idea brief has no riskiest assumption yet."
+      }
+    ]
+  }
+}
+```
+
+`stage_accept_nothing_pending_404`:
+
+```json
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Not found.",
+    "field_errors": []
+  }
+}
+```
+
+`stage_accept_team_member_403`:
+
+```json
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "You don't have permission to do that.",
+    "field_errors": []
+  }
+}
+```
+
+Also, not captured live (unit-tested): **409 `STAGE_ALREADY_CHANGED`** on accept when the stage was
+changed elsewhere since the question was raised (`test_accept_after_the_stage_moved_elsewhere_is_409`);
+message "Your stage was already changed, so there is nothing to move." The `GET` then shows no question.
+A 422 with `field: "statements"`, "Pick at least one assumption to add.", when the body names nothing.
+
+## 19. Roles (slice C)
+
+| Role | Push canvas / Validation | See the stage question | Answer it | Notification |
+|---|---|---|---|---|
+| founder | ✅ | ✅ `can_answer: true` | ✅ | ✅ |
+| team member | ✅ | ✅ `can_answer: false` | 403 | ✅ |
+| mentor, accountant, legal advisor, business consultant, investor | 403 | ✅ `can_answer: false` | 403 | none |
+
+## 20. UX consequences the FE must surface (slice C)
+
+- **Always confirm before a push.** Show the dry run's `added` ("These 4 items will be added to your Lean
+  Canvas"); a push cannot be undone from the brief (restore an older canvas version instead).
+- **409 on a push is not an error to the user.** Say "Everything is already on your canvas" /
+  "These are already in Validation". Prefer disabling the button after a dry run comes back 409.
+- **Pushed text is a copy.** Editing the brief later does not change the canvas or the assumptions;
+  sending again adds the new wording as a new item next to the old one. Say so near the buttons.
+- **The stage question is asked once.** After a yes or a no it never comes back, even if the brief drops
+  and clears again. Make Dismiss look like "Not now" with a hint that the stage can be changed in
+  Settings.
+- **Yes changes the stage immediately**; the roadmap is only offered. Don't show "Your roadmap was
+  updated".
+- **The nudge needs a brief.** Workspaces that never opened the Idea Brief or the coach get no nudge
+  (their dashboard card does that job); workspaces past the validation stage never get one.
+
+## 21. Field-nesting traps (slice C)
+
+- `stage_suggestion` is an **object or null** on `GET /idea-brief`, but a **string** (`"accepted"` /
+  `"dismissed"`) in the accept/dismiss response.
+- `added` is an **object keyed by canvas block** for the canvas push, and an **array** (of strings in a
+  dry run, of full assumption rows in a real push) for the Validation push.
+- In the assumptions dry run `added` items are `{statement, risk}` only (no `id`); the real push returns
+  full rows with `id`, `status`, `evidence_count`.
+- `skipped` lists statements exactly as stored on the brief, not as sent.
+- `action` on mission tasks is `null` for every task but the nudge; `roadmap_task_id` is null for the
+  nudge.
+- `first_all_clear_at` is set once and never cleared; it is not "the brief is clear now" (read
+  `clarity.clear_count` for that).
+
+## 22. Verification table (slice C)
+
+| Behaviour | Verified live | Where |
+|---|---|---|
+| Push Lean: dry run writes nothing; push appends, version + snapshot `idea_brief`; `unfair_advantage` untouched | ✅ | `push_canvas_lean_dry_run_200.json`, `push_canvas_lean_200.json`, `lean_versions_after_push.json` |
+| Push repeat 409, bad canvas 422, mentor 403, team member allowed (BMC) | ✅ | `push_canvas_repeat_409.json`, `push_canvas_bad_type_422.json`, `push_canvas_mentor_403.json`, `push_canvas_bmc_200_team_member.json` |
+| De-dup ignores case/spaces; existing items never rewritten | ⬜ unit only | `test_push_appends_only_what_is_new_ignoring_case_and_spaces` |
+| Validation push: dry run, 201, partial `skipped`, 409, unknown 422, no riskiest 422, riskiest `high` | ✅ | the `push_assumptions_*.json` files, `validation_assumptions_after_push.json` |
+| First all-clear: `first_all_clear_at`, question pending, `can_answer` per role | ✅ (grades FAKED in DB) | `patch_that_clears_the_brief.json`, `brief_team_member_sees_question.json` |
+| Notification to founder + team member, not mentor | ✅ (team member and mentor checked live; founder unit) | `notifications_team_member.json`, `test_first_all_clear_asks_once_…` |
+| Never emailed | ⬜ unit only | `test_first_all_clear_asks_once_…` (no `email.notification` job) |
+| Asked once; drop and re-clear does not ask/notify again | ⬜ unit only | same test |
+| 5/6 counts only with the riskiest assumption clear | ⬜ unit only | `test_five_of_six_counts_only_with_the_riskiest_assumption_clear` |
+| Past `idea` stage: notified, not asked | ⬜ unit only | `test_a_brief_clearing_past_the_idea_stage_notifies_but_does_not_ask` |
+| Accept 200 (stage moves, templates offered, not applied), repeat 404, team member 403, nothing pending 404 | ✅ | `stage_accept_200.json`, `stage_accept_team_member_403.json`, `stage_accept_nothing_pending_404.json`, `brief_after_accept.json` |
+| Dismiss 200, repeat 404 | ✅ | `stage_dismiss_200.json` |
+| 409 `STAGE_ALREADY_CHANGED` | ⬜ unit only | `test_accept_after_the_stage_moved_elsewhere_is_409` |
+| Mission nudge with `action`, weakest area | ✅ | `mission_today_with_nudge.json` |
+| No nudge without a brief / at 4+ clear / past validation; snoozed nudge not duplicated | ⬜ unit only | `test_mission_does_not_nudge`, `test_a_snoozed_nudge_carries_forward_without_a_duplicate` |

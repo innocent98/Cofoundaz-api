@@ -1,6 +1,7 @@
-"""Idea Brief (Idea Clarity slices A + B). Every member reads (D-IDEA-2, the canvas rule); founders
-and team members edit, re-check, resolve coach suggestions and talk to the Idea Coach. Design: FE
-`docs/superpowers/specs/2026-12-02-idea-clarity-design.md`."""
+"""Idea Brief (Idea Clarity slices A-C). Every member reads (D-IDEA-2, the canvas rule); founders
+and team members edit, re-check, resolve coach suggestions, talk to the Idea Coach and push the
+brief to a canvas or to Validation (D-IDEA-5); only a founder answers the stage question
+(D-IDEA-6). Design: FE `docs/superpowers/specs/2026-12-02-idea-clarity-design.md`."""
 
 from typing import Any, Literal
 
@@ -10,15 +11,15 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_verified_user
 from app.core.envelope import success_response
-from app.db.models.enums import IDEA_BRIEF_WRITE_ROLES, MembershipRole
+from app.db.models.enums import IDEA_BRIEF_WRITE_ROLES, CanvasType, MembershipRole
 from app.db.models.membership import Membership
 from app.db.models.startup import Startup
 from app.db.models.user import User
 from app.db.session import get_db
 from app.db.tenancy import require_role, require_workspace
-from app.schemas.idea_brief import BriefPatch, BriefRestore
+from app.schemas.idea_brief import BriefPatch, BriefRestore, PushAssumptions, PushCanvas
 from app.services.ai_cofounder.service import serialize_thread
-from app.services.idea_brief import coach
+from app.services.idea_brief import coach, push, stage
 from app.services.idea_brief.recheck import start_recheck
 from app.services.idea_brief.service import (
     get_or_create_brief,
@@ -37,6 +38,8 @@ _editor = require_role(*sorted(IDEA_BRIEF_WRITE_ROLES))
 # The coach is an AI chat: the AI Co-Founder's chat roles (founder, team member).
 _coach_access = require_role(MembershipRole.founder, MembershipRole.team_member)
 _CHAT_ROLES = frozenset({MembershipRole.founder, MembershipRole.team_member})
+# D-IDEA-6: the stage change is the founder's alone (it changes what the roadmap offers).
+_founder = require_role(MembershipRole.founder)
 
 
 def _startup(db: Session, membership: Membership) -> Startup:
@@ -45,16 +48,24 @@ def _startup(db: Session, membership: Membership) -> Startup:
 
 def _brief_out(db: Session, brief: Any, membership: Membership, user: User) -> dict[str, Any]:
     """The brief plus the caller's own coach conversation (null when none, and always null for a
-    role that can't open the coach) and the workspace's free coach allowance (D-IDEA-7)."""
+    role that can't open the coach), the workspace's free coach allowance (D-IDEA-7) and the
+    pending stage question (D-IDEA-6; every reader sees it, only a founder may answer)."""
     conv = (
         coach.coach_conversation(db, membership.startup_id, user.id)
         if membership.role in _CHAT_ROLES
         else None
     )
+    suggestion = stage.suggestion_out(brief, _startup(db, membership))
+    if suggestion is not None:
+        suggestion["can_answer"] = membership.role == MembershipRole.founder
     return {
         **serialize_brief(db, brief),
         "coach_conversation_id": str(conv.id) if conv else None,
         "coach_allowance": coach.allowance(brief),
+        "first_all_clear_at": (
+            brief.first_all_clear_at.isoformat() if brief.first_all_clear_at else None
+        ),
+        "stage_suggestion": suggestion,
     }
 
 
@@ -177,3 +188,59 @@ def start_coach(
         status_code=201 if created else 200,
         content=success_response(serialize_thread(db, conv)),
     )
+
+
+@router.post("/push/canvas")
+def push_canvas(
+    body: PushCanvas,
+    membership: Membership = Depends(_editor),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    """Append the brief to the Lean or Business Model canvas (a new canvas version, source
+    `idea_brief`). `dry_run` returns what would be added. 409 NOTHING_NEW_TO_PUSH on a repeat."""
+    out = push.push_to_canvas(
+        db,
+        _startup(db, membership),
+        CanvasType(body.canvas_type),
+        user_id=user.id,
+        dry_run=body.dry_run,
+    )
+    db.commit()
+    return success_response(out)
+
+
+@router.post("/push/assumptions")
+def push_assumptions(
+    body: PushAssumptions,
+    membership: Membership = Depends(_editor),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> JSONResponse:
+    """Add chosen candidate assumptions (and optionally the riskiest-assumption area, as high
+    risk) to Validation. 201 with the new rows; 200 for a dry run. 409 ASSUMPTIONS_ALREADY_ADDED
+    when all of them are already there."""
+    out = push.push_to_assumptions(
+        db,
+        _startup(db, membership),
+        statements=body.statements,
+        include_riskiest=body.include_riskiest,
+        dry_run=body.dry_run,
+    )
+    db.commit()
+    return JSONResponse(status_code=200 if body.dry_run else 201, content=success_response(out))
+
+
+@router.post("/stage-suggestion/{op}")
+def answer_stage_suggestion(
+    op: Literal["accept", "dismiss"],
+    membership: Membership = Depends(_founder),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    """Answer "Move to the Validation stage?". Accept moves the stage and returns `roadmap_offer` (the
+    validation templates to offer; nothing is applied). Dismiss hides the question for good.
+    404 when no question is pending; 409 STAGE_ALREADY_CHANGED on accept when the stage moved."""
+    out = stage.resolve(db, _startup(db, membership), accept=op == "accept")
+    db.commit()
+    return success_response(out)

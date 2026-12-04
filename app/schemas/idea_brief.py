@@ -1,4 +1,6 @@
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.db.models.enums import RiskLevel
 
@@ -24,3 +26,17 @@ class BriefPatch(BaseModel):
 
 class BriefRestore(BaseModel):
     version: int  # the brief's CURRENT version, as on PATCH
+
+
+class PushCanvas(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    canvas_type: Literal["lean", "business_model"]
+    dry_run: bool = False  # true: return what would be added, write nothing (the confirm dialog)
+
+
+class PushAssumptions(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    # candidate statements from the brief's `assumptions`, as shown
+    statements: list[Annotated[str, Field(max_length=400)]] = Field(default=[], max_length=10)
+    include_riskiest: bool = False  # also add the "Riskiest assumption" area, as high risk
+    dry_run: bool = False

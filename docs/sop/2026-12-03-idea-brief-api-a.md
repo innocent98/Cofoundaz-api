@@ -71,5 +71,5 @@ its own: a saved, editable statement of the idea that every chat agent reads, in
   assessments, should either clear them on restore or keep them when the text matches.
 
 - **Slice B:** done on `feature/idea-coach-api-b` (see its SOP).
-- **Slice C:** push to canvas / Validation assumptions, stage suggestion, `idea_brief.all_clear`.
+- **Slice C:** done on `feature/idea-brief-api-c` (see `docs/sop/2026-12-04-idea-brief-api-c.md`); it also uses `first_all_clear_at`.
 - Migration numbering: whichever of #254 / this PR merges second re-chains its `down_revision`.

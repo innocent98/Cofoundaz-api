@@ -1,0 +1,125 @@
+{
+  "data": {
+    "id": "24bb7b98-1aca-451b-a579-1ad0276d1984",
+    "version": 3,
+    "clarity": {
+      "clear_count": 6,
+      "total": 6,
+      "rough_keys": [],
+      "missing_keys": []
+    },
+    "areas": [
+      {
+        "key": "problem",
+        "label": "Problem",
+        "question": "What painful, frequent problem exists, and what happens today when someone hits it?",
+        "text": "Placeholder: market traders lose a day each week restocking because suppliers never confirm stock before the trip",
+        "level": "clear",
+        "hint": null,
+        "source": "coach",
+        "updated_by": null,
+        "updated_at": "2026-12-04T12:13:17.037555+00:00",
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "customer",
+        "label": "Customer",
+        "question": "Who exactly has this problem, and who pays?",
+        "text": "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash",
+        "level": "clear",
+        "hint": null,
+        "source": "coach",
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "solution",
+        "label": "Solution",
+        "question": "What will you offer, and what is the core promise?",
+        "text": "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall",
+        "level": "clear",
+        "hint": null,
+        "source": "coach",
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "alternatives",
+        "label": "Alternatives",
+        "question": "What do they use today (competitors, workarounds, doing nothing), and why is yours better?",
+        "text": "Placeholder: phoning each supplier, sending a helper to check, or travelling and hoping the stock is there",
+        "level": "clear",
+        "hint": null,
+        "source": "coach",
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "why_now",
+        "label": "Why now",
+        "question": "What changed that makes this possible or urgent now, and why are you the one to do it?",
+        "text": "Placeholder: business chat apps are now on every supplier phone and transport costs doubled this year",
+        "level": "clear",
+        "hint": null,
+        "source": "coach",
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "riskiest_assumption",
+        "label": "Riskiest assumption",
+        "question": "Which belief, if wrong, kills the idea, and how would you test it cheaply?",
+        "text": "Placeholder: suppliers will answer stock questions within an hour; we will test it with ten supplier interviews",
+        "level": "clear",
+        "hint": null,
+        "source": "founder",
+        "updated_by": {
+          "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+          "name": "Placeholder Founder"
+        },
+        "updated_at": "2026-12-04T12:13:17.432874+00:00",
+        "edited_since_check": true,
+        "suggestion": null
+      }
+    ],
+    "assumptions": [
+      {
+        "risk": "low",
+        "statement": "Placeholder: traders will pay a small monthly fee"
+      },
+      {
+        "risk": "medium",
+        "statement": "Placeholder: suppliers already use a business chat app"
+      }
+    ],
+    "updated_at": "2026-12-04T12:13:17.425942+00:00",
+    "updated_by": {
+      "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+      "name": "Placeholder Founder"
+    },
+    "coach_conversation_id": null,
+    "coach_allowance": {
+      "free_tokens": 60000,
+      "used": 0,
+      "left": 60000
+    },
+    "first_all_clear_at": "2026-12-04T12:13:17.438186+00:00",
+    "stage_suggestion": {
+      "status": "pending",
+      "from_stage": "idea",
+      "to_stage": "validation",
+      "raised_at": "2026-12-04T12:13:17.438186+00:00",
+      "can_answer": false
+    }
+  },
+  "meta": null
+}

@@ -1,0 +1,92 @@
+{
+  "data": {
+    "dry_run": false,
+    "added": {
+      "customer_segments": [
+        "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+      ],
+      "value_propositions": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ]
+    },
+    "canvas": {
+      "id": "2964b335-9473-48a3-a90f-326ad49a19aa",
+      "type": "business_model",
+      "version": 2,
+      "blocks": {
+        "key_partners": [],
+        "key_activities": [],
+        "key_resources": [],
+        "value_propositions": [
+          "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+        ],
+        "customer_relationships": [],
+        "channels": [],
+        "customer_segments": [
+          "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+        ],
+        "cost_structure": [],
+        "revenue_streams": []
+      },
+      "block_defs": [
+        {
+          "key": "key_partners",
+          "label": "Key Partners",
+          "kind": "list"
+        },
+        {
+          "key": "key_activities",
+          "label": "Key Activities",
+          "kind": "list"
+        },
+        {
+          "key": "key_resources",
+          "label": "Key Resources",
+          "kind": "list"
+        },
+        {
+          "key": "value_propositions",
+          "label": "Value Propositions",
+          "kind": "list"
+        },
+        {
+          "key": "customer_relationships",
+          "label": "Customer Relationships",
+          "kind": "list"
+        },
+        {
+          "key": "channels",
+          "label": "Channels",
+          "kind": "list"
+        },
+        {
+          "key": "customer_segments",
+          "label": "Customer Segments",
+          "kind": "list"
+        },
+        {
+          "key": "cost_structure",
+          "label": "Cost Structure",
+          "kind": "list"
+        },
+        {
+          "key": "revenue_streams",
+          "label": "Revenue Streams",
+          "kind": "list"
+        }
+      ],
+      "completion": {
+        "filled_blocks": 2,
+        "total_blocks": 9,
+        "completion_pct": 22,
+        "status": "continue"
+      },
+      "updated_at": "2026-12-04T12:13:17.214271+00:00",
+      "updated_by": {
+        "id": "7abbe457-6ce3-4e58-87d5-ee01934d4f1d",
+        "name": "A team member"
+      }
+    }
+  },
+  "meta": null
+}
