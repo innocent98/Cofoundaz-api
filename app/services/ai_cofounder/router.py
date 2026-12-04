@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.logger import log
 from app.platform.llm import LLMMessage
 from app.platform.llm_budget import metered_complete_json
-from app.services.ai_cofounder.agents import AGENTS, DEFAULT_AGENT, ROUTER_VERSION
+from app.services.ai_cofounder.agents import AGENTS, DEFAULT_AGENT, ROUTABLE, ROUTER_VERSION
 
 ROUTER_MAX_TOKENS = 600  # reasoning models need room to think before the tiny JSON answer
 _ROUTER_TEXT_CAP = 1200
@@ -149,7 +149,7 @@ _AGENT_FOR = {
 
 
 def _by_llm(db: Session, startup_id: uuid.UUID, text: str) -> RouteDecision | None:
-    keys = sorted(AGENTS)
+    keys = sorted(ROUTABLE)  # a pinned-only agent (the Idea Coach) is never a routing target
     schema = {
         "type": "object",
         "properties": {
@@ -180,7 +180,7 @@ def _by_llm(db: Session, startup_id: uuid.UUID, text: str) -> RouteDecision | No
     except Exception as exc:  # noqa: BLE001 - routing must never fail the reply
         log.warning(f"[ai] router call failed, using fallback: {exc}")
         return None
-    if not isinstance(raw, dict) or raw.get("agent") not in AGENTS:
+    if not isinstance(raw, dict) or raw.get("agent") not in ROUTABLE:
         return None
     try:
         conf = max(0.0, min(1.0, float(raw.get("confidence", 0.5))))
@@ -195,7 +195,7 @@ def route_message(
     decision = _by_rules(text)
     if decision:
         return decision
-    if previous_agent is not None and previous_agent in AGENTS:
+    if previous_agent is not None and previous_agent in ROUTABLE:
         return RouteDecision(previous_agent, "carryover", 0.5, "this continues your last topic")
     decision = _by_llm(db, startup_id, text)
     if decision:

@@ -62,12 +62,14 @@ its own: a saved, editable statement of the idea that every chat agent reads, in
 
 ## Follow-ups
 
-- **Slice B decides (review L2):** whether a restore resets `assessed_level` / `checked_at` / `hint` on the restored
+- **Decided in slice B** (`docs/sop/2026-12-04-idea-coach-api-b.md`): a restore keeps each area's grade
+  (it travels with its text), marks restored text `source=restore` and drops pending suggestions. Slice B also
+  changed the hint rule (the assessment's own line shows unless a floor holds the level down). Original note:
+  whether a restore resets `assessed_level` / `checked_at` / `hint` on the restored
   areas. Today a restore brings back the snapshot's area metadata as it was, so an old assessment comes back with
   its text; that is only correct while the text is identical to what was assessed. Slice B, which writes
   assessments, should either clear them on restore or keep them when the text matches.
 
-- **Slice B:** the `idea_coach` pinned agent writes areas (levels, hints, suggestions), Re-check job,
-  coach credit allowance (D-IDEA-7). Until then `clear_count` is always 0.
+- **Slice B:** done on `feature/idea-coach-api-b` (see its SOP).
 - **Slice C:** push to canvas / Validation assumptions, stage suggestion, `idea_brief.all_clear`.
 - Migration numbering: whichever of #254 / this PR merges second re-chains its `down_revision`.

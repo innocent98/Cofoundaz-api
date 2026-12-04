@@ -66,7 +66,25 @@ class StubLLMClient:
     def complete(
         self, messages: list[LLMMessage], *, max_tokens: int, temperature: float = 0.7
     ) -> str:
+        if messages and "[agent.idea_coach@v1]" in messages[0].content:
+            # A fixed Idea Coach turn with a `<brief>` block, so local runs and the live e2e
+            # journey exercise the parser and the brief write; it "costs" tokens so the free
+            # coach allowance (D-IDEA-7) is visible too.
+            self.last_usage_tokens = self.COACH_TOKENS
+            return self.COACH_REPLY
+        self.last_usage_tokens = 0
         return "[stub-llm] AI-generated assessment narrative."
+
+    COACH_TOKENS = 1500
+    COACH_REPLY = (
+        "So far: market traders lose stock money to late supplier deliveries. [stub-llm] Who "
+        "exactly has this problem, and who would pay to fix it?\n"
+        '<brief>{"areas":{"customer":{"text":"[stub-llm] Market traders in one city market who '
+        'restock weekly from a few suppliers; the trader pays.","level":"rough",'
+        '"missing":"How many traders, and where would you find them this week?"}},'
+        '"assumptions":[{"statement":"[stub-llm] Traders will pay a monthly fee to avoid '
+        'stockouts.","risk":"high"}]}</brief>'
+    )
 
     def complete_json(self, messages: list[LLMMessage], *, schema: dict, max_tokens: int) -> dict:
         result = self._stub_value(schema, "value")

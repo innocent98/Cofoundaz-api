@@ -1,0 +1,31 @@
+{
+  "data": {
+    "id": "6164fe91-1df0-4a0e-bf46-c734e2a5584e",
+    "title": "Idea Coach",
+    "topic": "idea",
+    "pinned_agent_key": "idea_coach",
+    "archived_at": null,
+    "created_at": "2026-12-04T09:42:29.998593+00:00",
+    "updated_at": "2026-12-04T09:42:29.998593+00:00",
+    "messages": [
+      {
+        "id": "5198bc96-5383-411d-a409-e44e17246fdb",
+        "role": "assistant",
+        "status": "ready",
+        "content": "Let's get your idea clear. I'll ask one thing at a time and keep your idea brief up to date as we go. First, the problem. You wrote: \"Placeholder: an app that helps market traders restock without wasted trips\". Who hits this problem, and what happens today when they do?",
+        "removed_by_moderation": false,
+        "agent": {
+          "key": "idea_coach",
+          "name": "Idea Coach"
+        },
+        "reasoning_summary": null,
+        "disclaimer": null,
+        "sources": null,
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-12-04T09:42:29.998593+00:00"
+      }
+    ]
+  },
+  "meta": null
+}

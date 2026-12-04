@@ -22,6 +22,7 @@ from app.db.models.membership import Membership, MembershipStatus
 from app.db.models.startup import Startup, StartupProfile
 from app.db.models.user import User, UserProfile
 from app.services.billing.catalog import TOKENS_PER_CREDIT
+from app.services.billing.usage import billable_tokens
 from app.services.staff.like import contains_pattern
 from app.services.staff.roster import active_staff_ids
 from app.services.staff.users import _decode_cursor, _encode_cursor
@@ -220,7 +221,7 @@ def workspace_detail(db: Session, workspace_id: uuid.UUID) -> dict[str, Any]:
     )
     since = date.today() - timedelta(days=WINDOW_DAYS)
     tokens = int(
-        db.query(func.coalesce(func.sum(LlmUsageDaily.tokens_used), 0))
+        db.query(func.coalesce(func.sum(billable_tokens), 0))
         .filter(LlmUsageDaily.startup_id == workspace_id, LlmUsageDaily.usage_date >= since)
         .scalar()
         or 0

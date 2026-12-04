@@ -34,7 +34,7 @@ from app.services.idea_brief.areas import (
 MAX_BRIEF_VERSIONS = 50
 MAX_ASSUMPTIONS = 5
 MAX_STATEMENT_CHARS = 200
-ACTOR_KINDS = ("onboarding", "founder", "team_member", "coach", "restore")
+ACTOR_KINDS = ("onboarding", "founder", "team_member", "coach", "recheck", "restore")
 
 
 def _now() -> dt.datetime:
@@ -57,6 +57,8 @@ def _blank() -> dict[str, Any]:
         "coach_written_at": None,
         "suggested_text": None,  # slice B: coach wording held back because a person edited it
         "suggested_at": None,
+        "suggested_level": None,  # the coach's grade of its suggested wording
+        "suggested_hint": None,
     }
 
 
@@ -274,6 +276,12 @@ def update_brief(
             source=_actor_kind(role),
             updated_by_id=str(user.id),
             updated_at=now,
+            # a pending coach suggestion was about the old text: accepting it now would overwrite
+            # the person's new words (review L1)
+            suggested_text=None,
+            suggested_at=None,
+            suggested_level=None,
+            suggested_hint=None,
         )
         if not text:  # cleared: nothing left to have been assessed
             area.update(assessed_level=None, hint=None, checked_at=None)
@@ -322,6 +330,16 @@ def restore_version(
         for k in AREA_KEYS
         if (areas[k].get("text") or "") != (brief.areas.get(k) or {}).get("text")
     ]
+    # Slice B (review L2): an area's grade travels in the snapshot with the text it graded, so it
+    # is kept (floors still cap it). A restored text is a person's choice: the coach may only
+    # suggest over it. Pending suggestions were about other text, so they are dropped.
+    now = _now().isoformat()
+    for key in AREA_KEYS:
+        areas[key].update(
+            suggested_text=None, suggested_at=None, suggested_level=None, suggested_hint=None
+        )
+        if key in changed and areas[key].get("text"):
+            areas[key].update(source="restore", updated_by_id=str(user.id), updated_at=now)
     return _commit_write(
         db,
         brief,
@@ -358,9 +376,13 @@ def _edited_since_check(area: dict[str, Any]) -> bool:
 def serialize_area(key: str, area: dict[str, Any], people: dict[str, dict | None]) -> dict:
     d = AREAS_BY_KEY[key]
     text = area.get("text") or ""
-    level, floor_hint = effective_level(key, text, area.get("assessed_level"))
+    level, hint = effective_level(key, text, area.get("assessed_level"), area.get("hint"))
     suggestion = (
-        {"text": area["suggested_text"], "suggested_at": area.get("suggested_at")}
+        {
+            "text": area["suggested_text"],
+            "level": effective_level(key, area["suggested_text"], area.get("suggested_level"))[0],
+            "suggested_at": area.get("suggested_at"),
+        }
         if area.get("suggested_text")
         else None
     )
@@ -370,8 +392,8 @@ def serialize_area(key: str, area: dict[str, Any], people: dict[str, dict | None
         "question": d.question,
         "text": text,
         "level": level,
-        # The floor's reason wins (it is why the level is capped); else the assessment's hint.
-        "hint": floor_hint if level != "clear" else area.get("hint"),
+        # the floor's reason when it caps the level, else the assessment's own hint
+        "hint": hint,
         "source": area.get("source"),
         "updated_by": people.get(area.get("updated_by_id") or ""),
         "updated_at": area.get("updated_at"),

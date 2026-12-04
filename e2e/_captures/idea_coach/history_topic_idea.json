@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "id": "6164fe91-1df0-4a0e-bf46-c734e2a5584e",
+      "title": "Idea Coach",
+      "topic": "idea",
+      "pinned_agent_key": "idea_coach",
+      "archived_at": null,
+      "created_at": "2026-12-04T09:42:29.998593+00:00",
+      "updated_at": "2026-12-04T09:42:30.374005+00:00"
+    }
+  ],
+  "meta": null
+}
