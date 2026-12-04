@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Keep it under 1000 characters.",
+    "field_errors": [
+      {
+        "field": "areas.solution.text",
+        "message": "Keep it under 1000 characters."
+      }
+    ]
+  }
+}

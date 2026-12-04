@@ -1,0 +1,56 @@
+{
+  "data": {
+    "version": 1,
+    "actor_kind": "onboarding",
+    "actor": null,
+    "created_at": "2026-12-03T20:29:10.718654+00:00",
+    "clarity": {
+      "clear_count": 0,
+      "total": 6,
+      "rough_keys": [
+        "problem"
+      ],
+      "missing_keys": [
+        "customer",
+        "solution",
+        "alternatives",
+        "why_now",
+        "riskiest_assumption"
+      ]
+    },
+    "areas": [
+      {
+        "key": "problem",
+        "label": "Problem",
+        "text": "Placeholder: an app that helps market traders restock without wasted trips\n\nPlaceholder notes: suppliers rarely confirm stock, so traders travel and come back empty."
+      },
+      {
+        "key": "customer",
+        "label": "Customer",
+        "text": ""
+      },
+      {
+        "key": "solution",
+        "label": "Solution",
+        "text": ""
+      },
+      {
+        "key": "alternatives",
+        "label": "Alternatives",
+        "text": ""
+      },
+      {
+        "key": "why_now",
+        "label": "Why now",
+        "text": ""
+      },
+      {
+        "key": "riskiest_assumption",
+        "label": "Riskiest assumption",
+        "text": ""
+      }
+    ],
+    "assumptions": []
+  },
+  "meta": null
+}

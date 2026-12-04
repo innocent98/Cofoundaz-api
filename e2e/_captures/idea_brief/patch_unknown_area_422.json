@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "'pricing' is not an area of the idea brief.",
+    "field_errors": [
+      {
+        "field": "areas.pricing",
+        "message": "'pricing' is not an area of the idea brief."
+      }
+    ]
+  }
+}

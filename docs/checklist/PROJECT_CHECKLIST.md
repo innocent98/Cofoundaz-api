@@ -43,8 +43,9 @@
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
 | 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests with Victoria (D-LEG-9..15 accepted 2026-11-18); slice 3 Backlog |
+| Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API slice A `feature/idea-brief-api-a` (0111) PR open; B, C, FE planned |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251; FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
-| Production API launch | ⬜ planned | not started; date is Adebayo's (Backlog) |
+| Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (not executed). Testers re-register, prod starts empty (decided 2026-12-03). Blocked on: prod env PR, sync PR so `main` can fast-forward. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
 
 **Migration head:** `0109_analytics_exports`. Numbering is no longer sequential (e.g. `0105` chains on `0101`): re-chain against `alembic heads`, never the highest number.
 
@@ -705,6 +706,9 @@ Source: `cofoundaz/docs/checklist/auth-onboarding-prd-gaps.md` (build-order step
 - [x] Opus review fixes (2026-11-05): reuse revocation committed, CSRF token-source order, atomic reservation, known-address exemption + /64, mail caps per (email, IP), decline-invitation endpoint, backup-code race, bcrypt on unknown emails
 - [x] Refresh-token grace window (`REFRESH_GRACE_SECONDS`, default 20): the previous token is accepted once rotated, new equivalent pair, reuse after the window still revokes the family — 2026-11-13, `fix/auth-privacy-followups`
 - [x] Google sign-up records consent: `start` takes `accepted_terms`; a new Google account without it is refused (`?error=terms_not_accepted`), nothing created; `terms_accepted_at` + `terms_version` stored — 2026-11-13 (FE: send `accepted_terms` from the sign-up Google button / handle the error)
+- [x] Google sign-in + Calendar connect return to the FE that started them (stage vs www on one staging API): `Origin` at start, allow-listed against CORS + `APP_BASE_URL`, kept in server-side/signed state, re-checked at callback, else `APP_BASE_URL` — 2026-12-03, `fix/google-signin-return-origin`, SOP `docs/sop/2026-12-03-oauth-return-to-starting-fe.md`
+  - [ ] Live check on stage after deploy (sign in with Google on stage, stay on stage)
+  - [ ] Follow-up: Paystack return URLs (billing checkout/add card, marketplace booking) still use `APP_BASE_URL`
 - [x] Live e2e journey + captures + SOP + FE guide
 - [ ] FE PR (gaps 2, 5, 8, 9, 10, 12, 13, 15, 16, 18, 20, 23, 24; 17 and 19 after D-AUTH-5 / -7): not started
 - [ ] Re-walk every control on merged develop, all roles, 1440 + 375
@@ -3438,6 +3442,16 @@ fan-out are unit-verified only (no live capture).
 
 ---
 
+## 🟡 Idea Clarity (Idea Coach + Idea Brief) — *slice A PR open on `feature/idea-brief-api-a` (2026-12-03, migration `0111_idea_briefs`)*
+
+Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clarity-design.md`, `docs/checklist/idea-clarity-plan.md`
+(D-IDEA-1..8 accepted 2026-12-03). SOP `docs/sop/2026-12-03-idea-brief-api-a.md`; FE guide `docs/fe-integration-guide-idea-brief.md`.
+
+- [ ] **API A** (PR open, not merged): `idea_briefs` + `idea_brief_versions`; area registry + floors; seed from onboarding on first read; `GET/PATCH /idea-brief`, versions, restore; `IDEA_BRIEF_READ_ROLES` (all) / `IDEA_BRIEF_WRITE_ROLES` (F + TM); `idea_brief.updated`; `brief` context section for the 4 agents (profile drops the idea line once the brief has text); `idea_clarity` on dashboard summary + Validation overview; tests (7-role matrix), live e2e + FE guide, SOP
+- [ ] **API B:** `idea_coach` pinned-only agent, `<brief>` block, suggestions, Re-check job, coach credit allowance (D-IDEA-7)
+- [ ] **API C:** push to canvas / Validation assumptions, stage suggestion, `idea_brief.all_clear`, mission nudge
+- [ ] FE 1 / FE 2 and the every-control re-walk (tracked in the FE repo `buildout-status.md`)
+
 ## ⬜ Upcoming (from PRD — mapped as we reach each)
 
 - [x] **Module 03 — AI Co-Founder** — *✅ MODULE 03 COMPLETE (owner decision, 2026-09-21)*: Slice 1
@@ -4248,6 +4262,7 @@ Design decisions D-AI-1..6 accepted 2026-11-05 (MVP slice, polling + Cancel, agg
 - [x] Live-verified with the stub / scripted model; FE walked 2026-11-12 (FE repo `ai-cofounder-rewalk.md`)
 - [ ] Real-model run (router accuracy, action proposals, token cost): not verified; waits for the OpenAI top-up
 - [ ] **Deferred 2026-11-13:** memory ("What I remember"), attachments, slash commands
+- [ ] **Clarify-first chat (2026-12-02, user feedback):** agents stay on the founder's thread, play back and ask 1-2 questions when the idea is vague, give a next step only once it is clear; prompts `@v2`; profile context now carries the one-liner (up to 1000 chars) and onboarding notes (up to 1500) — branch `fix/ai-chat-clarify-first`, SOP `docs/sop/2026-12-02-ai-chat-clarify-first.md`. Unit-tested; real model checked at prompt level (plays back, asks, stays on thread); **full path on staging NOT verified**; PR open, not merged
 
 ---
 

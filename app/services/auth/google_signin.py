@@ -6,7 +6,8 @@
    the round trip and is honoured only when the Google email is the invited email.
 
 Moving parts (all in Redis, all single-use, all short-lived):
-  * login state   `google_signin_state:{jti}`   PKCE verifier, nonce, invite token, FE return path.
+  * login state   `google_signin_state:{jti}`   PKCE verifier, nonce, invite token, FE return path,
+                  and the FE origin that started the flow (allow-listed, see app/core/fe_origin).
                   The browser carries only a signed JWT holding the `jti`, plus an HttpOnly proof
                   cookie bound to the same `jti` (stops login-CSRF: a callback URL started in
                   someone else's browser is useless in the victim's).
@@ -27,6 +28,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.fe_origin import trusted_origin
 from app.core.redis import get_redis
 from app.db.models.auth import MfaBackupCode, OAuthAccount
 from app.db.models.enums import (
@@ -135,10 +137,13 @@ def start(
     invite_token: str | None,
     next_path: str | None,
     accepted_terms: bool = False,
+    fe_origin: str | None = None,
 ) -> tuple[str, str]:
     """(auth_url, proof cookie value). An unusable invite is refused now, not after the detour.
     `accepted_terms` is the Terms + Privacy checkbox; it travels in the server-side state because
-    the callback is a GET redirect, and only matters if the callback has to create an account."""
+    the callback is a GET redirect, and only matters if the callback has to create an account.
+    `fe_origin` is the request's `Origin`; it is kept only if allow-listed, so the callback can
+    send the browser back to the FE that started the flow (stage vs www on one API)."""
     if not google_oidc.configured():
         raise google_oidc.GoogleSignInNotConfigured()
     if invite_token and invitation_by_token(db, invite_token) is None:
@@ -154,6 +159,7 @@ def start(
         "invite": invite_token,
         "next": safe_next(next_path),
         "terms": bool(accepted_terms),
+        "fe": trusted_origin(fe_origin),
     }
     get_redis().setex(f"{_STATE_KEY}{jti}", STATE_TTL_SECONDS, json.dumps(record))
     url = google_oidc.build_auth_url(state=_sign(STATE_TYP, jti), nonce=nonce, challenge=challenge)
@@ -203,38 +209,41 @@ def complete_callback(
     error: str | None,
     proof: str | None,
     ip: str | None,
-) -> tuple[str | None, str | None, str | None]:
-    """Finish the round trip. Returns (ticket, error_code, next_path); exactly one of the first
-    two is set. The route is public, so identity comes ONLY from the verified id_token."""
+) -> tuple[str | None, str | None, str | None, str | None]:
+    """Finish the round trip. Returns (ticket, error_code, next_path, fe_origin); exactly one of
+    the first two is set. The route is public, so identity comes ONLY from the verified id_token.
+    `fe_origin` comes from the server-side state (None when the state is unusable); the caller
+    re-checks it against the allow-list before redirecting."""
     jti = _read_jti(state, STATE_TYP)
     # Consume the state first, whatever happens next: a state is good for one callback.
     record = _pop(f"{_STATE_KEY}{jti}") if jti else None
     if record is None or _read_jti(proof, PROOF_TYP) != jti:
-        return None, ERR_STATE, None
+        return None, ERR_STATE, None, None
     next_path = cast("str | None", record.get("next"))
+    fe = cast("str | None", record.get("fe"))
     if error or not code:
-        return None, ERR_DENIED, next_path
+        return None, ERR_DENIED, next_path, fe
     try:
         claims = google_oidc.verify_id_token(
             google_oidc.exchange_code(code, verifier=str(record["verifier"])),
             nonce=str(record["nonce"]),
         )
     except google_oidc.GoogleIdentityError:
-        return None, _reject(db, ERR_EXCHANGE, ip=ip), next_path
+        return None, _reject(db, ERR_EXCHANGE, ip=ip), next_path, fe
     sub = str(claims["sub"])
     email = str(claims.get("email") or "").strip().lower()
     verified = claims.get("email_verified") in (True, "true")
     if not email or not verified:
-        return None, _reject(db, ERR_EMAIL_UNVERIFIED, ip=ip), next_path
+        return None, _reject(db, ERR_EMAIL_UNVERIFIED, ip=ip), next_path, fe
 
     invite_token = cast("str | None", record.get("invite"))
     inv = None
     if invite_token:
         inv = invitation_by_token(db, invite_token)
         if inv is None:
-            return None, _reject(db, ERR_INVITE_INVALID, ip=ip), next_path
+            return None, _reject(db, ERR_INVITE_INVALID, ip=ip), next_path, fe
         if inv.email.lower() != email:
-            return None, _reject(db, ERR_INVITE_MISMATCH, ip=ip), next_path
+            return None, _reject(db, ERR_INVITE_MISMATCH, ip=ip), next_path, fe
 
     try:
         outcome = _resolve_user(
@@ -247,17 +256,18 @@ def complete_callback(
         )
     except IntegrityError:
         db.rollback()  # two first sign-ins raced; the loser tries again and finds the winner
-        return None, ERR_CONFLICT, next_path
+        return None, ERR_CONFLICT, next_path, fe
     if isinstance(outcome, str):
-        return None, outcome, next_path
+        return None, outcome, next_path, fe
     user, new_user = outcome
     if inv is not None and user.email.lower() != inv.email.lower():
         # Signed in through an older Google identity whose account email is not the invited one.
-        return None, _reject(db, ERR_INVITE_MISMATCH, ip=ip, user=user), next_path
+        return None, _reject(db, ERR_INVITE_MISMATCH, ip=ip, user=user), next_path, fe
     return (
         _ticket(user, jti=str(jti), new_user=new_user, invite=invite_token, next_path=next_path),
         None,
         next_path,
+        fe,
     )
 
 

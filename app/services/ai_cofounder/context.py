@@ -41,16 +41,23 @@ from app.db.models.startup import Startup
 from app.services.ai_cofounder.finance_context import finance_summary
 from app.services.business.canvas_defs import CANVAS_BLOCKS
 from app.services.health_score.service import latest_completed_result
+from app.services.idea_brief.areas import AREAS, effective_level
+from app.services.idea_brief.service import find_brief
 
 _CAP = 160  # characters kept from any one user-authored string
+# The founder's own description of the idea is the one thing worth sending in full, so the chat
+# can discuss it instead of guessing. Bounded to the onboarding field limits (1000 / 2000) and
+# kept well inside the history budget; still escaped and fenced like every other string.
+_ONE_LINER_CAP = 1000
+_NOTES_CAP = 1500
 _MAX_ITEMS = 5
 
 
 def _clip(value: Any, cap: int = _CAP) -> str:
     """Clip user-authored text for the prompt. Angle brackets are escaped so workspace data can
     never contain the closing `</workspace_data>` fence (or any other tag) and break out of it."""
-    flat = " ".join(str(value).split()).replace("<", "&lt;").replace(">", "&gt;")
-    return flat[:cap]
+    flat = " ".join(str(value).split())[:cap]  # cut first, so a cut never splits an entity
+    return flat.replace("<", "&lt;").replace(">", "&gt;")
 
 
 @dataclass(frozen=True)
@@ -64,11 +71,15 @@ class Section:
 def _profile(db: Session, s: Startup) -> str | None:
     p = s.profile
     goals = "; ".join(_clip(g) for g in (p.goals if p and p.goals else [])[:_MAX_ITEMS])
-    return (
+    text = (
         f"Startup: {_clip(s.name or 'unspecified', 80)}. Industry: {_clip(s.industry or 'unspecified', 60)}. "
         f"Stage: {s.stage.value if s.stage else 'unspecified'}. "
-        f"One-liner: {_clip(s.description or 'unspecified')}. Current goals: {goals or 'not specified'}."
+        f"One-liner: {_clip(s.description or 'unspecified', _ONE_LINER_CAP)}. "
+        f"Current goals: {goals or 'not specified'}."
     )
+    if p and p.notes:
+        text += f"\nFounder's notes on the idea (from onboarding): {_clip(p.notes, _NOTES_CAP)}"
+    return text
 
 
 def _open_milestones(db: Session, s: Startup) -> tuple[Roadmap, int, list[RoadmapMilestone]] | None:
@@ -168,6 +179,76 @@ def _assessment(db: Session, s: Startup) -> str | None:
     return f"Latest assessment: overall {res.overall_provisional}/100; dimensions: {dims}."
 
 
+# The Idea Brief (Idea Clarity slice A). Areas are capped at 1000 chars when written, so each one
+# goes in whole (like the one-liner since #257); still escaped, and the whole context is fenced as
+# untrusted data by the prompt builder.
+_BRIEF_AREA_CAP = 1000
+
+
+def _brief_has_text(db: Session, s: Startup) -> bool:
+    brief = find_brief(db, s.id)
+    return brief is not None and any((a or {}).get("text") for a in (brief.areas or {}).values())
+
+
+def _brief(db: Session, s: Startup) -> str | None:
+    brief = find_brief(db, s.id)
+    if brief is None:
+        return None
+    areas = brief.areas or {}
+    if not any((a or {}).get("text") for a in areas.values()):
+        return None
+    lines, clear = [], 0
+    for d in AREAS:
+        area = areas.get(d.key) or {}
+        text = area.get("text") or ""
+        level, _hint = effective_level(d.key, text, area.get("assessed_level"))
+        clear += level == "clear"
+        body = _clip(text, _BRIEF_AREA_CAP) if text else "not written yet"
+        lines.append(f"- {d.label} [{level}]: {body}")
+    assumptions = "; ".join(
+        f"{_clip(a.get('statement', ''))} ({a.get('risk', 'medium')} risk)"
+        for a in (brief.assumptions or [])[:_MAX_ITEMS]
+    )
+    head = f"Idea brief (the founder's own description of the idea; {clear} of {len(AREAS)} areas clear):"
+    return "\n".join(
+        [head, *lines, *([f"Candidate assumptions: {assumptions}"] if assumptions else [])]
+    )
+
+
+def _in_brief(value: str | None, brief_text: str) -> bool:
+    """True when the brief already holds this onboarding text in full (whitespace-insensitive)."""
+    flat = " ".join((value or "").split())
+    return bool(flat) and flat in " ".join(brief_text.split())
+
+
+def _profile_with_brief(db: Session, s: Startup) -> str:
+    """The profile once the brief carries the idea: the one-liner and the onboarding notes are left
+    out only when the brief holds them in full (as the seed does), so the idea is never in the
+    prompt twice and nothing the brief dropped is lost."""
+    p = s.profile
+    brief = find_brief(db, s.id)
+    brief_text = "\n".join(
+        (a or {}).get("text") or "" for a in ((brief.areas or {}).values() if brief else ())
+    )
+    goals = "; ".join(_clip(g) for g in (p.goals if p and p.goals else [])[:_MAX_ITEMS])
+    text = (
+        f"Startup: {_clip(s.name or 'unspecified', 80)}. Industry: {_clip(s.industry or 'unspecified', 60)}. "
+        f"Stage: {s.stage.value if s.stage else 'unspecified'}. "
+    )
+    if s.description and not _in_brief(s.description, brief_text):
+        text += f"One-liner: {_clip(s.description, _ONE_LINER_CAP)}. "
+    text += f"Current goals: {goals or 'not specified'}. The idea is in the idea brief below."
+    if p and p.notes and not _in_brief(p.notes, brief_text):
+        text += f"\nFounder's notes on the idea (from onboarding): {_clip(p.notes, _NOTES_CAP)}"
+    return text
+
+
+def _profile_section(db: Session, s: Startup) -> str | None:
+    """The full profile (with the one-liner and notes) until the workspace has an idea brief with
+    text; from then on the brief section carries the idea instead."""
+    return _profile_with_brief(db, s) if _brief_has_text(db, s) else _profile(db, s)
+
+
 def _canvas(db: Session, s: Startup) -> str | None:
     c = db.query(BusinessCanvas).filter_by(startup_id=s.id, type=CanvasType.business_model).first()
     if c is None or not c.blocks:
@@ -225,7 +306,8 @@ def _finance(db: Session, s: Startup) -> str | None:
 SECTIONS: dict[str, Section] = {
     sec.key: sec
     for sec in (
-        Section("profile", "Your startup profile", None, _profile),
+        Section("profile", "Your startup profile", None, _profile_section),
+        Section("brief", "Your idea brief", None, _brief),
         Section("roadmap", "Your roadmap", MISSION_ROLES, _roadmap),
         Section("mission", "Today's mission", MISSION_ROLES, _mission),
         Section("health", "Your health score", MISSION_ROLES, _health),

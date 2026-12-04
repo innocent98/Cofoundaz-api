@@ -1,6 +1,6 @@
 import math
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -363,6 +363,12 @@ def test_reuse_when_nothing_changed_costs_no_tokens(db, ws, llm):
     # Pressed again at once, nothing changed: the same check, no new row.
     same, outcome0 = narrative.create_check(db, s, u.id)
     assert outcome0 == "reused" and same.id == first.id
+    # created_at is Postgres now(), fixed at transaction start, and this whole test is one
+    # transaction: every check would share a timestamp and `latest()` would pick either at random.
+    # Real presses are separate requests; backdate the first so "latest" means the next one.
+    # (The reuse cooldown reads checked_at, which is untouched.)
+    first.created_at = first.created_at - timedelta(seconds=5)
+    db.flush()
     # The founder fixes the books (2M a month in, 500k a month net out); the text is unchanged.
     txn(db, s, TransactionDirection.inflow, 300_000_000)
     txn(db, s, TransactionDirection.outflow, 750_000_000)

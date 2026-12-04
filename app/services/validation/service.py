@@ -21,6 +21,7 @@ from app.db.models.enums import (
     RiskLevel,
     SurveyStatus,
 )
+from app.db.models.startup import Startup
 from app.db.models.validation import (
     Assumption,
     Experiment,
@@ -31,6 +32,7 @@ from app.db.models.validation import (
 )
 from app.platform.events import event_bus
 from app.services.auth.sessions import hash_token
+from app.services.idea_brief.service import clarity_summary
 from app.services.validation import smoke
 from app.services.validation.questions import validate_questions
 
@@ -676,6 +678,10 @@ def overview(db: Session, startup_id: uuid.UUID) -> dict[str, Any]:
         "live_experiments": int(live),
         # Survey answers plus smoke-test waitlist signups: everything a real person sent in.
         "responses_collected": int(responses) + int(signups),
+        # Idea Clarity: the Validation banner nudges (never blocks) while the brief is rough.
+        "idea_clarity": clarity_summary(
+            db, db.query(Startup).filter(Startup.id == startup_id).one()
+        ),
         "riskiest_untested": (
             {"id": str(riskiest.id), "statement": riskiest.statement, "risk": riskiest.risk.value}
             if riskiest is not None

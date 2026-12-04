@@ -23,6 +23,7 @@ from app.core.errors import (
     NotFound,
     TokenInvalid,
 )
+from app.core.fe_origin import trusted_origin
 from app.core.logger import log
 from app.db.models.calendar import (
     CalendarConnection,
@@ -66,14 +67,20 @@ def check_provider(provider: str) -> None:
         raise NotFound()
 
 
-def sign_state(user_id: uuid.UUID, startup_id: uuid.UUID, nonce: str) -> str:
-    claims = {
+def sign_state(
+    user_id: uuid.UUID, startup_id: uuid.UUID, nonce: str, fe_origin: str | None = None
+) -> str:
+    claims: dict[str, Any] = {
         "typ": STATE_TYP,
         "sub": str(user_id),
         "sid": str(startup_id),
         "nonce": nonce,
         "exp": _now() + timedelta(seconds=STATE_TTL_SECONDS),
     }
+    origin = trusted_origin(fe_origin)
+    if origin:
+        # Signed with SECRET_KEY, so it cannot be swapped; the callback re-checks the allow-list.
+        claims["fe"] = origin
     return jwt.encode(claims, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
@@ -85,6 +92,18 @@ def read_state(token: str) -> dict[str, Any]:
     if claims.get("typ") != STATE_TYP or not claims.get("nonce"):
         raise TokenInvalid()
     return claims
+
+
+def state_fe_origin(state: str | None) -> str | None:
+    """The FE origin the connect flow started from, read from the SIGNED state (None if the state
+    is missing, forged, expired or carries none). Only picks the redirect target; the caller still
+    passes it through `fe_base`, so an origin dropped from the allow-list since is not honoured."""
+    try:
+        claims = read_state(state or "")
+    except TokenInvalid:
+        return None
+    fe = claims.get("fe")
+    return fe if isinstance(fe, str) else None
 
 
 def get_connection(
@@ -149,7 +168,12 @@ def proof_matches(proof: str | None, nonce: str) -> bool:
 
 
 def start_connect(
-    db: Session, *, user_id: uuid.UUID, startup_id: uuid.UUID, provider: str
+    db: Session,
+    *,
+    user_id: uuid.UUID,
+    startup_id: uuid.UUID,
+    provider: str,
+    fe_origin: str | None = None,
 ) -> tuple[dict[str, Any], str]:
     check_provider(provider)
     if not (google.configured() and encryption_configured()):
@@ -166,7 +190,7 @@ def start_connect(
     conn.startup_id = startup_id
     db.flush()
     result = {
-        "auth_url": google.build_auth_url(sign_state(user_id, startup_id, nonce)),
+        "auth_url": google.build_auth_url(sign_state(user_id, startup_id, nonce, fe_origin)),
         "expires_in": STATE_TTL_SECONDS,
     }
     return result, nonce_cookie_value(nonce)
