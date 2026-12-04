@@ -60,6 +60,7 @@ AGENTS: dict[str, Agent] = {
             ),
             sections=(
                 "profile",
+                "brief",
                 "roadmap",
                 "mission",
                 "health",
@@ -81,7 +82,7 @@ AGENTS: dict[str, Agent] = {
                 "unclear (which period, which figure, what decision it feeds), ask before you "
                 "calculate. If there is no ledger data yet, say what to record first."
             ),
-            sections=("profile", "finance", "pipeline"),
+            sections=("profile", "brief", "finance", "pipeline"),
             actions=("draft_document",),
             disclaimer=FINANCIAL_DISCLAIMER,
         ),
@@ -97,7 +98,7 @@ AGENTS: dict[str, Agent] = {
                 "they want to protect), ask for it first. You are not a lawyer: flag "
                 "jurisdiction-dependent points and when a lawyer is needed."
             ),
-            sections=("profile",),
+            sections=("profile", "brief"),
             actions=("draft_document",),
             disclaimer=LEGAL_DISCLAIMER,
         ),
@@ -114,7 +115,7 @@ AGENTS: dict[str, Agent] = {
                 "action when they are ready for it. Use their mission and health data to be "
                 "specific."
             ),
-            sections=("profile", "mission", "health", "roadmap"),
+            sections=("profile", "brief", "mission", "health", "roadmap"),
             actions=("add_task",),
         ),
     )

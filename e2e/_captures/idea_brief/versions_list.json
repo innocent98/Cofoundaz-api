@@ -1,0 +1,73 @@
+{
+  "data": {
+    "versions": [
+      {
+        "version": 3,
+        "actor_kind": "team_member",
+        "actor": {
+          "id": "47a5b9aa-e232-4c45-bba3-16316d734377",
+          "name": "A team member"
+        },
+        "created_at": "2026-12-03T20:29:10.804872+00:00",
+        "clarity": {
+          "clear_count": 0,
+          "total": 6,
+          "rough_keys": [
+            "problem",
+            "customer",
+            "solution",
+            "alternatives"
+          ],
+          "missing_keys": [
+            "why_now",
+            "riskiest_assumption"
+          ]
+        }
+      },
+      {
+        "version": 2,
+        "actor_kind": "founder",
+        "actor": {
+          "id": "3ca8e9c6-7ae8-4569-bf6d-986b24c7ece8",
+          "name": "Placeholder Founder"
+        },
+        "created_at": "2026-12-03T20:29:10.737416+00:00",
+        "clarity": {
+          "clear_count": 0,
+          "total": 6,
+          "rough_keys": [
+            "problem",
+            "customer",
+            "alternatives"
+          ],
+          "missing_keys": [
+            "solution",
+            "why_now",
+            "riskiest_assumption"
+          ]
+        }
+      },
+      {
+        "version": 1,
+        "actor_kind": "onboarding",
+        "actor": null,
+        "created_at": "2026-12-03T20:29:10.718654+00:00",
+        "clarity": {
+          "clear_count": 0,
+          "total": 6,
+          "rough_keys": [
+            "problem"
+          ],
+          "missing_keys": [
+            "customer",
+            "solution",
+            "alternatives",
+            "why_now",
+            "riskiest_assumption"
+          ]
+        }
+      }
+    ]
+  },
+  "meta": null
+}

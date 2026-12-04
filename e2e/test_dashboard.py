@@ -46,6 +46,7 @@ _SUMMARY_KEYS = {
     "upcoming",
     "kpis",
     "calibration",
+    "idea_clarity",  # Idea Clarity slice A: every role, docs/fe-integration-guide-idea-brief.md
     "briefing",
     "risks",
     "opportunities",

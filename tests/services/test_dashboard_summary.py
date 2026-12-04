@@ -29,6 +29,7 @@ def test_summary_has_all_sections_and_greeting(db):
         "upcoming",
         "kpis",
         "calibration",
+        "idea_clarity",
         "briefing",
         "risks",
         "opportunities",

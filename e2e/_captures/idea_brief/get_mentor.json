@@ -1,0 +1,107 @@
+{
+  "data": {
+    "id": "27317500-6113-4ad5-9b07-3c01d13a2283",
+    "version": 4,
+    "clarity": {
+      "clear_count": 0,
+      "total": 6,
+      "rough_keys": [
+        "problem"
+      ],
+      "missing_keys": [
+        "customer",
+        "solution",
+        "alternatives",
+        "why_now",
+        "riskiest_assumption"
+      ]
+    },
+    "areas": [
+      {
+        "key": "problem",
+        "label": "Problem",
+        "question": "What painful, frequent problem exists, and what happens today when someone hits it?",
+        "text": "Placeholder: an app that helps market traders restock without wasted trips\n\nPlaceholder notes: suppliers rarely confirm stock, so traders travel and come back empty.",
+        "level": "rough",
+        "hint": "Not checked yet.",
+        "source": "onboarding",
+        "updated_by": null,
+        "updated_at": "2026-12-03T20:29:10.724271+00:00",
+        "edited_since_check": true,
+        "suggestion": null
+      },
+      {
+        "key": "customer",
+        "label": "Customer",
+        "question": "Who exactly has this problem, and who pays?",
+        "text": "",
+        "level": "missing",
+        "hint": "Who exactly has this problem, and who pays?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "solution",
+        "label": "Solution",
+        "question": "What will you offer, and what is the core promise?",
+        "text": "",
+        "level": "missing",
+        "hint": "What will you offer, and what is the core promise?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "alternatives",
+        "label": "Alternatives",
+        "question": "What do they use today (competitors, workarounds, doing nothing), and why is yours better?",
+        "text": "",
+        "level": "missing",
+        "hint": "What do they use today (competitors, workarounds, doing nothing), and why is yours better?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "why_now",
+        "label": "Why now",
+        "question": "What changed that makes this possible or urgent now, and why are you the one to do it?",
+        "text": "",
+        "level": "missing",
+        "hint": "What changed that makes this possible or urgent now, and why are you the one to do it?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "riskiest_assumption",
+        "label": "Riskiest assumption",
+        "question": "Which belief, if wrong, kills the idea, and how would you test it cheaply?",
+        "text": "",
+        "level": "missing",
+        "hint": "Which belief, if wrong, kills the idea, and how would you test it cheaply?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      }
+    ],
+    "assumptions": [],
+    "updated_at": "2026-12-03T20:29:10.865258+00:00",
+    "updated_by": {
+      "id": "3ca8e9c6-7ae8-4569-bf6d-986b24c7ece8",
+      "name": "Placeholder Founder"
+    }
+  },
+  "meta": null
+}

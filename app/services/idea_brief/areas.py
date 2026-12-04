@@ -1,0 +1,99 @@
+"""The Idea Brief's six areas (D-IDEA-8) and the clarity floors code applies (D-IDEA-3).
+
+The areas are a code registry, like `CANVAS_BLOCKS`: keys, labels, the question each answers and
+its floor rules live here, so adding an area is a code change, not a migration.
+
+Levels: `missing` < `rough` < `clear`. A level comes from an assessment (the coach, slice B, or a
+re-check) and is then capped by the floor, which code always enforces: an assessment can never
+make an area clearer than its floor allows. Without an assessment (this slice) a non-empty area
+is at most `rough`.
+"""
+
+import re
+from dataclasses import dataclass
+
+LEVELS = ("missing", "rough", "clear")
+_RANK = {lvl: i for i, lvl in enumerate(LEVELS)}
+MIN_WORDS_CLEAR = 12
+MAX_AREA_CHARS = 1000
+
+
+@dataclass(frozen=True)
+class AreaDef:
+    key: str
+    label: str
+    question: str
+
+
+AREAS: tuple[AreaDef, ...] = (
+    AreaDef(
+        "problem",
+        "Problem",
+        "What painful, frequent problem exists, and what happens today when someone hits it?",
+    ),
+    AreaDef("customer", "Customer", "Who exactly has this problem, and who pays?"),
+    AreaDef("solution", "Solution", "What will you offer, and what is the core promise?"),
+    AreaDef(
+        "alternatives",
+        "Alternatives",
+        "What do they use today (competitors, workarounds, doing nothing), and why is yours better?",
+    ),
+    AreaDef(
+        "why_now",
+        "Why now",
+        "What changed that makes this possible or urgent now, and why are you the one to do it?",
+    ),
+    AreaDef(
+        "riskiest_assumption",
+        "Riskiest assumption",
+        "Which belief, if wrong, kills the idea, and how would you test it cheaply?",
+    ),
+)
+AREA_KEYS: tuple[str, ...] = tuple(a.key for a in AREAS)
+AREAS_BY_KEY: dict[str, AreaDef] = {a.key: a for a in AREAS}
+
+# A riskiest assumption is only clear when it says how it will be tested.
+_TEST_WORDS = re.compile(
+    r"\b(test|tests|testing|experiment|interview|interviews|survey|pilot|pre-?order|"
+    r"landing page|waitlist|prototype|ask|asking|trial|measure|sign-?ups?)\b",
+    re.IGNORECASE,
+)
+_LIST_SPLIT = re.compile(r"[\n,;]|\band\b|\bor\b", re.IGNORECASE)
+
+
+def words(text: str) -> int:
+    return len(text.split())
+
+
+def floor(key: str, text: str) -> tuple[str, str | None]:
+    """(the clearest level this text can reach, the hint when it can't reach `clear`)."""
+    text = text.strip()
+    if not text:
+        return "missing", AREAS_BY_KEY[key].question
+    if words(text) < MIN_WORDS_CLEAR:
+        return "rough", f"Say more: at least {MIN_WORDS_CLEAR} words, with a concrete example."
+    if key == "alternatives":
+        items = [i for i in _LIST_SPLIT.split(text) if i.strip()]
+        if len(items) < 2:
+            return (
+                "rough",
+                "Name at least two alternatives, including the workaround people use now.",
+            )
+    if key == "riskiest_assumption" and not _TEST_WORDS.search(text):
+        return "rough", "Say how you would test it cheaply (interviews, a landing page, a pilot)."
+    return "clear", None
+
+
+def cap(level: str, ceiling: str) -> str:
+    return level if _RANK[level] <= _RANK[ceiling] else ceiling
+
+
+def effective_level(key: str, text: str, assessed: str | None) -> tuple[str, str | None]:
+    """The level shown: the assessment (or `rough` when none) capped by the floor."""
+    ceiling, hint = floor(key, text)
+    if ceiling == "missing":
+        return "missing", hint
+    level = cap(assessed if assessed in _RANK else "rough", ceiling)
+    if level != ceiling and hint is None:
+        hint = "Not checked yet."
+    return level, hint

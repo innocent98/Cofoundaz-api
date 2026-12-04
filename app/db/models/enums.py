@@ -97,6 +97,12 @@ ASSESSMENT_ROLES: frozenset[MembershipRole] = frozenset(
 DOCUMENT_ROLES: frozenset[MembershipRole] = frozenset(
     {MembershipRole.founder, MembershipRole.team_member}
 )
+# Idea Brief (D-IDEA-2): every member reads it, like the Business Builder canvases it feeds;
+# founders and team members edit it.
+IDEA_BRIEF_READ_ROLES: frozenset[MembershipRole] = frozenset(MembershipRole)
+IDEA_BRIEF_WRITE_ROLES: frozenset[MembershipRole] = frozenset(
+    {MembershipRole.founder, MembershipRole.team_member}
+)
 
 
 class MembershipStatus(enum.StrEnum):
