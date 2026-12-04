@@ -1,0 +1,122 @@
+{
+  "data": {
+    "id": "392fc883-ff82-4600-bdc9-a00cf7ce573a",
+    "version": 4,
+    "clarity": {
+      "clear_count": 0,
+      "total": 6,
+      "rough_keys": [
+        "problem",
+        "customer"
+      ],
+      "missing_keys": [
+        "solution",
+        "alternatives",
+        "why_now",
+        "riskiest_assumption"
+      ]
+    },
+    "areas": [
+      {
+        "key": "problem",
+        "label": "Problem",
+        "question": "What painful, frequent problem exists, and what happens today when someone hits it?",
+        "text": "Placeholder: an app that helps market traders restock without wasted trips",
+        "level": "rough",
+        "hint": "Say more: at least 12 words, with a concrete example.",
+        "source": "onboarding",
+        "updated_by": null,
+        "updated_at": "2026-12-04T09:42:30.005308+00:00",
+        "edited_since_check": true,
+        "suggestion": null
+      },
+      {
+        "key": "customer",
+        "label": "Customer",
+        "question": "Who exactly has this problem, and who pays?",
+        "text": "Placeholder: fabric traders in one city market, written by the founder",
+        "level": "rough",
+        "hint": "Say more: at least 12 words, with a concrete example.",
+        "source": "founder",
+        "updated_by": {
+          "id": "8db79727-f2db-4f8b-89d8-229a16823923",
+          "name": "Placeholder Founder"
+        },
+        "updated_at": "2026-12-04T09:42:30.216019+00:00",
+        "edited_since_check": true,
+        "suggestion": {
+          "text": "[stub-llm] Market traders in one city market who restock weekly from a few suppliers; the trader pays.",
+          "level": "rough",
+          "suggested_at": "2026-12-04T09:42:30.274424+00:00"
+        }
+      },
+      {
+        "key": "solution",
+        "label": "Solution",
+        "question": "What will you offer, and what is the core promise?",
+        "text": "",
+        "level": "missing",
+        "hint": "What will you offer, and what is the core promise?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "alternatives",
+        "label": "Alternatives",
+        "question": "What do they use today (competitors, workarounds, doing nothing), and why is yours better?",
+        "text": "",
+        "level": "missing",
+        "hint": "What do they use today (competitors, workarounds, doing nothing), and why is yours better?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "why_now",
+        "label": "Why now",
+        "question": "What changed that makes this possible or urgent now, and why are you the one to do it?",
+        "text": "",
+        "level": "missing",
+        "hint": "What changed that makes this possible or urgent now, and why are you the one to do it?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      },
+      {
+        "key": "riskiest_assumption",
+        "label": "Riskiest assumption",
+        "question": "Which belief, if wrong, kills the idea, and how would you test it cheaply?",
+        "text": "",
+        "level": "missing",
+        "hint": "Which belief, if wrong, kills the idea, and how would you test it cheaply?",
+        "source": null,
+        "updated_by": null,
+        "updated_at": null,
+        "edited_since_check": false,
+        "suggestion": null
+      }
+    ],
+    "assumptions": [
+      {
+        "risk": "high",
+        "statement": "[stub-llm] Traders will pay a monthly fee to avoid stockouts."
+      }
+    ],
+    "updated_at": "2026-12-04T09:42:30.255933+00:00",
+    "updated_by": null,
+    "coach_conversation_id": "6164fe91-1df0-4a0e-bf46-c734e2a5584e",
+    "coach_allowance": {
+      "free_tokens": 60000,
+      "used": 3000,
+      "left": 57000
+    }
+  },
+  "meta": null
+}

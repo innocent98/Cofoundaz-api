@@ -37,8 +37,9 @@ def test_common_rules_keep_the_existing_guardrails():
     assert "if the data you need is missing, say so" in text
 
 
-def test_every_agent_is_on_prompt_v2():
-    assert {a.version for a in AGENTS.values()} == {
+def test_every_routable_agent_is_on_prompt_v2():
+    # the pinned-only Idea Coach has its own prompt (agent.idea_coach@v1, Idea Clarity slice B)
+    assert {a.version for a in AGENTS.values() if not a.pinned_only} == {
         "agent.strategist@v2",
         "agent.finance@v2",
         "agent.legal@v2",

@@ -245,7 +245,7 @@ def post_message_endpoint(
 ) -> dict[str, Any]:
     startup = _startup(db, membership)
     conv = get_conversation(db, startup, user, conversation_id)
-    assistant = post_message(db, conv, payload.content)
+    assistant = post_message(db, conv, payload.content, focus=payload.focus)
     db.commit()
     return success_response(serialize_message(assistant))
 

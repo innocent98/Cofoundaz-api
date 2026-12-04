@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Open the Idea Coach from your idea brief to talk to it.",
+    "field_errors": []
+  }
+}

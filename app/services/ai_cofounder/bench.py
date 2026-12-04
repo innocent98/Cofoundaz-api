@@ -47,6 +47,8 @@ _SOON: tuple[tuple[str, str, str, str], ...] = (
 def list_agents() -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for key, agent in AGENTS.items():
+        if agent.pinned_only:  # the Idea Coach is opened from the idea brief, not the bench
+            continue
         category, line = _LIVE[key]
         out.append(
             {

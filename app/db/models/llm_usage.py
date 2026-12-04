@@ -20,6 +20,11 @@ class LlmUsageDaily(UUIDMixin, TimestampMixin, Base):
     )
     usage_date: Mapped[date] = mapped_column(Date, nullable=False)
     tokens_used: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    # The part of `tokens_used` that is free of plan credits (D-IDEA-7, the Idea Coach allowance).
+    # Never above `tokens_used`. The daily budget ignores it; the credit meter subtracts it.
+    credit_exempt_tokens: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
 
     __table_args__ = (
         UniqueConstraint("startup_id", "usage_date", name="uq_llm_usage_startup_date"),
