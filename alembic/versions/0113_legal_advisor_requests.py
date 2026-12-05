@@ -1,7 +1,7 @@
 """legal advisor requests
 
-Revision ID: 0112_legal_advisor_requests
-Revises: 0111_idea_briefs
+Revision ID: 0113_legal_advisor_requests
+Revises: 0112_idea_coach_allowance
 Create Date: 2026-11-20
 
 Module 13 (Legal & Compliance) Slice 2 schema: one new table, `advisor_requests` (PRD 13.6, gap
@@ -35,8 +35,8 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision = "0112_legal_advisor_requests"
-down_revision = "0111_idea_briefs"
+revision = "0113_legal_advisor_requests"
+down_revision = "0112_idea_coach_allowance"
 branch_labels = None
 depends_on = None
 

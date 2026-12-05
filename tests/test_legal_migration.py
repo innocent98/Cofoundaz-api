@@ -4,7 +4,7 @@ REVISION = "0106_legal"
 PREVIOUS = "0105_analytics_custom_metrics"
 # Slice 2. Its own revision, chained on whatever the head was at push time; the round trip
 # below already covers it, because it downgrades past both and comes back up.
-REVISION_SLICE2 = "0112_legal_advisor_requests"
+REVISION_SLICE2 = "0113_legal_advisor_requests"
 
 
 def _alembic(*args: str) -> subprocess.CompletedProcess:

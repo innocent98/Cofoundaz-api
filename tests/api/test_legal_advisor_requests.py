@@ -1070,3 +1070,97 @@ def test_a_mentor_cannot_see_the_returned_notification(db):
     # Narrower than the rest of Legal on purpose: not even the advisor who sent it.
     assert audience_visible(MembershipRole.legal_advisor, event, {}) is False
     assert audience_visible(MembershipRole.mentor, event, {}) is False
+
+
+# --- Med-3: the version path for a rich attachment (D-LEG-12, settled 2026-12-04) -------------
+
+
+def test_returning_a_draft_writes_a_document_version_for_a_rich_attachment(
+    client, db, _local_storage
+):
+    from app.db.models.document import DocumentVersion
+
+    w = _workspace(db)
+    doc = _doc(db, w["startup"])
+    before = doc.version
+    rid = _make(client, w, document_id=str(doc.id))
+
+    returned = _send_draft(
+        client,
+        rid,
+        w["ah"],
+        name="reviewed.docx",
+        ct="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        body=_docx_bytes(),
+    )
+    assert returned.status_code == 200, returned.text
+
+    db.refresh(doc)
+    assert doc.version == before + 1
+    version = db.query(DocumentVersion).filter_by(document_id=doc.id, version=doc.version).one()
+    # Same sections: nothing converts an uploaded file into `sections`, so the version records
+    # that the review happened rather than carrying the advisor's content.
+    assert version.sections == doc.sections
+    assert version.note == "Reviewed draft returned by A team member"
+    # Written on the FOUNDER's behalf: an advisor can author no version by any path.
+    assert version.author_id == w["founder"].id
+    # And the draft itself is still a file linked to the request, not the version's content.
+    assert returned.json()["data"]["returned_file"]["filename"] == "reviewed.docx"
+
+
+def test_the_version_note_never_carries_an_email_address(client, db, _local_storage):
+    from app.db.models.document import DocumentVersion
+
+    w = _workspace(db)
+    doc = _doc(db, w["startup"])
+    rid = _make(client, w, document_id=str(doc.id))
+    sent = _send_draft(client, rid, w["ah"])
+    assert sent.status_code == 200, sent.text
+
+    db.refresh(doc)
+    note = db.query(DocumentVersion).filter_by(document_id=doc.id, version=doc.version).one().note
+    # D-LEG-15: display name only. `owner_map` substitutes "A team member" and never emits any
+    # part of an address, which is why the note is built from it.
+    assert "@" not in note
+
+
+def test_a_file_attachment_writes_no_document_version(client, db, _local_storage):
+    from app.db.models.document import DocumentVersion
+
+    w = _workspace(db)
+    rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
+    sent = _send_draft(client, rid, w["ah"])
+    assert sent.status_code == 200, sent.text
+    # There is no document to version: the attachment is an uploaded file.
+    assert db.query(DocumentVersion).count() == 0
+
+
+def test_the_draft_leaves_source_document_id_null(client, db, _local_storage):
+    from app.db.models.document import DocumentFile
+
+    w = _workspace(db)
+    rid = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
+    sent = _send_draft(client, rid, w["ah"], name="reviewed.pdf")
+    assert sent.status_code == 200, sent.text
+
+    draft = db.query(DocumentFile).filter_by(filename="reviewed.pdf").one()
+    # Its documented meaning is "an export of a rich document, at a version". The advisor's
+    # draft is an upload, so filling it in would make the column lie (agreed 2026-12-04).
+    assert draft.source_document_id is None
+    assert draft.source_version is None
+
+
+def test_a_nameless_comment_author_reads_the_same_as_everywhere_else(client, db):
+    w = _workspace(db)
+    rid = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
+    said = _say(client, rid, w["ah"], "Clause 7 is unenforceable as drafted.")
+    assert said.status_code == 200, said.text
+
+    thread = _comments(client, rid, w["fh"])
+    assert thread.status_code == 200, thread.text
+    # Low-7: the advisor has no profile name. They used to read "A team member" in the request
+    # shape (owner_map) and `null` here (team_svc._names). One fallback now.
+    assert thread.json()["data"]["comments"][0]["author"]["name"] == "A team member"
+    detail = client.get(f"{REQUESTS}/{rid}", headers=w["fh"])
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["data"]["advisor"]["name"] == "A team member"

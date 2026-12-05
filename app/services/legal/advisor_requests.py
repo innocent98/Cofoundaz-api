@@ -20,6 +20,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, FileNotClean, NotFound
+from app.core.names import NAMELESS_MEMBER
 from app.db.models.comment import Comment
 from app.db.models.document import Document, DocumentFile
 from app.db.models.enums import (
@@ -37,6 +38,7 @@ from app.services.documents.common import owner_map
 from app.services.documents.export import render_pdf
 from app.services.documents.files import upload_file
 from app.services.documents.template_defs import disclaimer_for
+from app.services.documents.versions import snapshot
 from app.services.legal.errors import _validation
 from app.services.team import service as team_svc
 
@@ -151,7 +153,7 @@ def _comment_counts(db: Session, rows: list[AdvisorRequest]) -> dict[uuid.UUID, 
         db.query(Comment.entity_id, func.count(Comment.id))
         .filter(Comment.entity_type == ENTITY_TYPE, Comment.entity_id.in_(ids))
         .group_by(Comment.entity_id)
-        .all()
+        .tuples()
     )
 
 
@@ -410,6 +412,22 @@ def _external_comment(c: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _author_names(db: Session, rows: list[Comment]) -> dict[uuid.UUID, str | None]:
+    """`{author_id: display name}` with ONE fallback for a nameless member (Low-7).
+
+    `team_svc._names` returns the raw `full_name`, so a member who never set one came back as
+    `null` here while the same person read "A team member" in the request shape, which comes
+    from `owner_map`. Both now use `owner_map`'s fallback, which the lead confirmed on
+    2026-12-04 is the right text for a nameless advisor too.
+
+    No value is ever `None`; the annotation matches `team_svc._names` because `serialize_comment`
+    takes that exact dict type and `dict` is invariant in its value.
+    """
+    ids = {c.author_id for c in rows if c.author_id}
+    raw = team_svc._names(db, ids)
+    return {i: (raw.get(i) or NAMELESS_MEMBER) for i in ids}
+
+
 def list_comments(
     db: Session, *, row: AdvisorRequest, viewer_id: uuid.UUID, viewer_role: MembershipRole
 ) -> list[dict[str, Any]]:
@@ -422,8 +440,7 @@ def list_comments(
         .order_by(Comment.created_at.asc(), Comment.id.asc())
         .all()
     )
-    names = team_svc._names(db, {c.author_id for c in rows if c.author_id})
-    out = [team_svc.serialize_comment(c, names, viewer_id) for c in rows]
+    out = [team_svc.serialize_comment(c, _author_names(db, rows), viewer_id) for c in rows]
     return [_external_comment(c) for c in out] if is_advisor(viewer_role) else out
 
 
@@ -460,8 +477,7 @@ def add_comment(
     if is_advisor(viewer_role) and row.status == AdvisorRequestStatus.requested:
         row.status = AdvisorRequestStatus.in_review
     db.flush()
-    names = team_svc._names(db, {author_id})
-    out = team_svc.serialize_comment(c, names, author_id)
+    out = team_svc.serialize_comment(c, _author_names(db, [c]), author_id)
     return _external_comment(out) if is_advisor(viewer_role) else out
 
 
@@ -484,14 +500,28 @@ def return_reviewed_draft(
 ) -> AdvisorRequest:
     """Store the advisor's marked-up draft and mark the request `returned` (gap row 45).
 
-    It goes through Documents' own upload (`upload_file`): private from the first byte, scanned,
-    and an ordinary library file afterwards, per the lead's condition 2. It is a NEW file, never
-    a `DocumentVersion`, because `ShareAccess` has no edit level and every document write route
-    is founder + team member, so an advisor can author no version by any path. That supersedes
-    the version half of D-LEG-12.
+    Shaped by D-LEG-12 as settled with the lead on 2026-12-04:
 
-    A draft that fails the scan refuses the return (D-LEG-18) and leaves the status alone. The
-    file row stays in the library marked `blocked`, which is how Documents treats one anyway.
+    * The draft is a **new `DocumentFile`** through Documents' own upload: private from the first
+      byte, sniffed and scanned, and an ordinary library file afterwards. It is never the content
+      of a `DocumentVersion`, because nothing in the repo turns an uploaded file into `sections`,
+      and an advisor could not author one anyway (`ShareAccess` has no edit level and every
+      document write route is founder + team member).
+    * When the attachment is a **rich document**, the server also writes a `DocumentVersion` of
+      it on the founder's behalf, carrying the same sections and a note naming the advisor, so
+      the review shows up in the document's own history. `source_document_id` on the draft stays
+      NULL: its documented meaning is an export of a document, and this is an upload.
+
+    `announce=False` on that snapshot: the founder already gets `legal.advisor_request.returned`,
+    and Documents' own `document.version.created` would tell them the same thing twice. The lead
+    raised double-notifying as a concern on IP renewals in slice 1.
+
+    Scan states (D-LEG-18, Low-3). A `blocked` draft refuses the return, and its stored object
+    is deleted first, because the error rolls the `DocumentFile` row back and would otherwise
+    leave bytes nothing points at. A `pending` draft is ACCEPTED: `NoopScanner` returns `clean`
+    today, but the scanner interface allows `pending`, and refusing it would mean every draft
+    return breaks the day a real async scanner lands. Documents' own download route already
+    refuses a file that is not `clean`, so the gate is there rather than here.
 
     A second upload moves the pointer; earlier drafts remain ordinary library files, so nothing
     the advisor sent is ever destroyed.
@@ -515,13 +545,49 @@ def return_reviewed_draft(
         content=content,
         folder=None,
     )
-    if file.scan_status != ScanStatus.clean:
+    if file.scan_status == ScanStatus.blocked:
+        # Low-3: the row and the stored blob would be rolled back with this error, so drop the
+        # object first rather than orphaning bytes nothing points at.
+        get_storage().delete_private(file.storage_key)
         raise FileNotClean()
     row.returned_file_id = file.id
     row.status = AdvisorRequestStatus.returned
     row.returned_at = datetime.now(UTC)
+    _record_review_version(db, row, actor_id=actor_id)
     db.flush()
     return row
+
+
+def _record_review_version(db: Session, row: AdvisorRequest, *, actor_id: uuid.UUID) -> None:
+    """Write a `DocumentVersion` of a rich attachment on the founder's behalf (D-LEG-12).
+
+    Follows `update_document`'s order exactly: take the row lock, bump `version`, flush, then
+    `snapshot`, whose own contract is that the caller has already done both.
+
+    The note names the advisor by DISPLAY NAME only, from `owner_map`, which substitutes
+    "A team member" when they have none and never emits any part of an address (D-LEG-15).
+    Attributed to the founder who raised the request, because the advisor cannot author a
+    version and this is written for them.
+    """
+    if row.document_id is None:
+        return
+    doc = (
+        db.query(Document)
+        .filter(
+            Document.id == row.document_id,
+            Document.startup_id == row.startup_id,
+            Document.trashed_at.is_(None),
+        )
+        .with_for_update()
+        .first()
+    )
+    if doc is None:
+        return
+    who = owner_map(db, {actor_id}).get(actor_id)
+    note = f"Reviewed draft returned by {who['name'] if who else 'A team member'}"
+    doc.version += 1
+    db.flush()
+    snapshot(db, doc, author_id=row.created_by, note=note[:200], announce=False)
 
 
 # --- cancel (gap row 44 area, D-LEG-14) ---------------------------------------------------------
