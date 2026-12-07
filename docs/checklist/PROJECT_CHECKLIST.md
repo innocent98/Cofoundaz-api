@@ -43,7 +43,7 @@
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
 | 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests with Victoria (D-LEG-9..15 accepted 2026-11-18); slice 3 Backlog |
-| Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B `feature/idea-coach-api-b` (0112) PR open; C, FE planned |
+| Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B merged (#263, 0112); API C `feature/idea-brief-api-c` (0114) PR open; FE 1 merged (#282), FE 2 planned |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251; FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
 | Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (not executed). Testers re-register, prod starts empty (decided 2026-12-03). Blocked on: prod env PR, sync PR so `main` can fast-forward. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
 
@@ -3404,13 +3404,13 @@ fan-out are unit-verified only (no live capture).
 
 ---
 
-## 🟡 Idea Clarity (Idea Coach + Idea Brief) — *slice A merged (#261, `0111`); slice B PR open on `feature/idea-coach-api-b` (2026-12-04, `0112_idea_coach_allowance`)*
+## 🟡 Idea Clarity (Idea Coach + Idea Brief) — *slice A merged (#261, `0111`); slice B merged (#263, `0112`); slice C PR open on `feature/idea-brief-api-c` (2026-12-04, `0114`)*
 
 Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clarity-design.md`, `docs/checklist/idea-clarity-plan.md`
 (D-IDEA-1..8 accepted 2026-12-03). SOP `docs/sop/2026-12-03-idea-brief-api-a.md`; FE guide `docs/fe-integration-guide-idea-brief.md`.
 
 - [x] **API A** (merged #261, develop c9283246, 2026-12-04): `idea_briefs` + `idea_brief_versions`; area registry + floors; seed from onboarding on first read; `GET/PATCH /idea-brief`, versions, restore; `IDEA_BRIEF_READ_ROLES` (all) / `IDEA_BRIEF_WRITE_ROLES` (F + TM); `idea_brief.updated`; `brief` context section for the 4 agents (profile drops the idea line once the brief has text); `idea_clarity` on dashboard summary + Validation overview; tests (7-role matrix), live e2e + FE guide, SOP
-- [ ] **API B** (PR open, not merged; Opus review of the parser + billing meter pending): SOP `docs/sop/2026-12-04-idea-coach-api-b.md`, FE guide Part 2
+- [x] **API B** (merged #263, develop 1a3cd0eb, 2026-12-04; review Lows L1-L4 fixed): SOP `docs/sop/2026-12-04-idea-coach-api-b.md`, FE guide Part 2
   - [x] `idea_coach` pinned-only agent (`agent.idea_coach@v1`); router, Ask-agent and bench exclude it
   - [x] `POST /idea-brief/coach` start (201, canned opener) / resume (200); `coach_conversation_id` on the brief
   - [x] `<brief>` parser (allow-list, caps, never raises, always hidden) + apply rules in the final write (live vs suggestion)
@@ -3421,7 +3421,14 @@ Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clari
   - [x] restore rule (slice A review L2) + hint rule
   - [x] tests (7-role matrix), migration round trip, live e2e captures, FE guide Part 2, SOP
   - [ ] real-model dogfood (3 placeholder founders) before FE 2
-- [ ] **API C:** push to canvas / Validation assumptions, stage suggestion, `idea_brief.all_clear`, mission nudge
+- [ ] **API C** (PR open on `feature/idea-brief-api-c`, `0114_idea_brief_push_stage`, 2026-12-04; not merged): SOP `docs/sop/2026-12-04-idea-brief-api-c.md`, FE guide Part 3
+  - [x] `POST /idea-brief/push/canvas` (Lean / BMC, append-only, canvas version `idea_brief`, `dry_run`, 409 repeat)
+  - [x] `POST /idea-brief/push/assumptions` (brief candidates + riskiest as `high`, `skipped`, `dry_run`, 409 / 422)
+  - [x] first all-clear (6/6 or 5/6 with riskiest): `first_all_clear_at`, `stage_suggestion`, `idea_brief.all_clear` in-app notification F + TM (no email)
+  - [x] `POST /idea-brief/stage-suggestion/{accept|dismiss}` founder only; accept → stage `validation` + `roadmap_offer` (templates, not applied)
+  - [x] Today's Mission nudge "Clarify your {area} (10 min)" with `action` (brief must exist; stage idea/validation/unset)
+  - [x] tests (7-role matrix), migration round trip, live e2e captures (grades faked), FE guide Part 3, SOP
+  - [x] lead calls accepted (lead 30, 2026-12-07); Opus review: no High, M1-M3 + L4-L6 fixed; L7 re-chain + L8 deferred
 - [ ] FE 1 / FE 2 and the every-control re-walk (tracked in the FE repo `buildout-status.md`)
 
 ## ⬜ Upcoming (from PRD — mapped as we reach each)

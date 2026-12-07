@@ -22,6 +22,8 @@ from app.db.models.roadmap import Roadmap, RoadmapMilestone, RoadmapPhase, Roadm
 from app.db.models.startup import Startup
 from app.platform.events import event_bus
 from app.platform.jobs import job_dispatcher
+from app.services.idea_brief.nudge import ACTION_TYPE as _COACH_ACTION
+from app.services.idea_brief.nudge import mission_nudge
 from app.services.roadmap.service import recompute_milestone_progress
 
 _DEFAULT_MISSION_SIZE = 3
@@ -146,6 +148,36 @@ def _enqueue_mission_reason(db: Session, mission: Mission, startup: Startup, ord
         job_dispatcher.enqueue(db, "ai.mission.reason", {"mission_id": str(mission.id)}, startup.id)
 
 
+def _add_coach_nudge(
+    db: Session,
+    mission: Mission,
+    startup: Startup,
+    carried: list[MissionTask],
+    order: int,
+    mission_size: int,
+) -> int:
+    """Idea Clarity slice C: one "Clarify your {area}" task while the brief is under 4/6 clear,
+    unless a snoozed one was just carried forward. Takes a slot like any task. Returns how many
+    tasks it added (0 or 1)."""
+    if order >= mission_size or any((t.action or {}).get("type") == _COACH_ACTION for t in carried):
+        return 0
+    nudge = mission_nudge(db, startup)
+    if nudge is None:
+        return 0
+    db.add(
+        MissionTask(
+            mission_id=mission.id,
+            roadmap_task_id=None,
+            title=nudge.title,
+            reason=nudge.reason,
+            effort=TaskEffort.small,
+            order=order,
+            action=nudge.action,
+        )
+    )
+    return 1
+
+
 def get_or_generate_today(db: Session, startup: Startup) -> Mission | None:
     today = _today()
 
@@ -189,11 +221,14 @@ def get_or_generate_today(db: Session, startup: Startup) -> Mission | None:
                 reason=snoozed.reason,
                 effort=snoozed.effort,
                 order=order,
+                action=snoozed.action,
             )
         )
         if snoozed.roadmap_task_id is not None:
             carried_roadmap_ids.add(snoozed.roadmap_task_id)
         order += 1
+
+    order += _add_coach_nudge(db, mission, startup, carried, order, mission_size)
 
     if order < mission_size:
         milestones_by_id: dict[uuid.UUID, RoadmapMilestone] = {}
@@ -370,6 +405,9 @@ def serialize_task(t: MissionTask, milestone: dict | None = None) -> dict:
         "order": t.order,
         "completed_at": t.completed_at.isoformat() if t.completed_at else None,
         "reject_reason": t.reject_reason,
+        # What the task opens besides its roadmap task: null, or the Idea Coach nudge
+        # `{"type": "idea_coach", "focus": "<area key>"}` (start the coach focused on that area).
+        "action": t.action,
         # The roadmap milestone this task advances (null for custom tasks): PRD 04.1 chip.
         "milestone": milestone,
     }

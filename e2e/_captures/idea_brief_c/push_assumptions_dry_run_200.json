@@ -1,0 +1,13 @@
+{
+  "data": {
+    "dry_run": true,
+    "added": [
+      {
+        "statement": "Placeholder: traders will pay a small monthly fee",
+        "risk": "low"
+      }
+    ],
+    "skipped": []
+  },
+  "meta": null
+}

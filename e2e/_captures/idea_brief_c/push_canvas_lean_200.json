@@ -1,0 +1,102 @@
+{
+  "data": {
+    "dry_run": false,
+    "added": {
+      "problem": [
+        "Placeholder: market traders lose a day each week restocking because suppliers never confirm stock before the trip"
+      ],
+      "customer_segments": [
+        "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+      ],
+      "solution": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ],
+      "unique_value_proposition": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ]
+    },
+    "canvas": {
+      "id": "3a7614d1-7782-430c-b046-4c5e7de7fded",
+      "type": "lean",
+      "version": 2,
+      "blocks": {
+        "problem": [
+          "Placeholder: market traders lose a day each week restocking because suppliers never confirm stock before the trip"
+        ],
+        "solution": [
+          "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+        ],
+        "key_metrics": [],
+        "unique_value_proposition": [
+          "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+        ],
+        "unfair_advantage": [],
+        "channels": [],
+        "customer_segments": [
+          "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+        ],
+        "cost_structure": [],
+        "revenue_streams": []
+      },
+      "block_defs": [
+        {
+          "key": "problem",
+          "label": "Problem",
+          "kind": "list"
+        },
+        {
+          "key": "solution",
+          "label": "Solution",
+          "kind": "list"
+        },
+        {
+          "key": "key_metrics",
+          "label": "Key Metrics",
+          "kind": "list"
+        },
+        {
+          "key": "unique_value_proposition",
+          "label": "Unique Value Proposition",
+          "kind": "list"
+        },
+        {
+          "key": "unfair_advantage",
+          "label": "Unfair Advantage",
+          "kind": "list"
+        },
+        {
+          "key": "channels",
+          "label": "Channels",
+          "kind": "list"
+        },
+        {
+          "key": "customer_segments",
+          "label": "Customer Segments",
+          "kind": "list"
+        },
+        {
+          "key": "cost_structure",
+          "label": "Cost Structure",
+          "kind": "list"
+        },
+        {
+          "key": "revenue_streams",
+          "label": "Revenue Streams",
+          "kind": "list"
+        }
+      ],
+      "completion": {
+        "filled_blocks": 4,
+        "total_blocks": 9,
+        "completion_pct": 44,
+        "status": "continue"
+      },
+      "updated_at": "2026-12-07T20:53:10.850534+00:00",
+      "updated_by": {
+        "id": "68953710-8e91-46ad-9380-905ac853f18a",
+        "name": "Placeholder Founder"
+      }
+    }
+  },
+  "meta": null
+}

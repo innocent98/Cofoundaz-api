@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Your idea brief has no riskiest assumption yet.",
+    "field_errors": [
+      {
+        "field": "include_riskiest",
+        "message": "Your idea brief has no riskiest assumption yet."
+      }
+    ]
+  }
+}

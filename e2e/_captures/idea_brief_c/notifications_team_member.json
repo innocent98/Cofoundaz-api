@@ -1,0 +1,40 @@
+{
+  "data": {
+    "notifications": [
+      {
+        "id": "da297f16-c0e5-4759-8422-ddd6be65576c",
+        "type": "idea_brief.all_clear",
+        "title": "Your idea brief is clear. Ready to test it?",
+        "body": "Open your idea brief",
+        "data": {
+          "startup_id": "d41323b4-cd10-4932-b343-f9b60105fa67",
+          "clear_count": 6,
+          "stage_suggested": true
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "business",
+        "created_at": "2026-12-07T20:53:11.148930+00:00"
+      },
+      {
+        "id": "6b448b33-b3cf-4392-877e-1588c5ccbe71",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "mentor",
+          "user_id": "697a765b-3e66-4e6f-8366-3f60775945fe",
+          "startup_id": "d41323b4-cd10-4932-b343-f9b60105fa67"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-07T20:53:09.720399+00:00"
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": null
+}
