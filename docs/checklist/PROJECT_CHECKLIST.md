@@ -4044,6 +4044,7 @@ SOP `docs/sop/2026-11-02-admin-reports.md`, FE guide `docs/fe-integration-guide-
 - [x] `critical` e2e marker on 10 journeys; PRs run critical + touched areas; push/nightly run all
 - [x] Poetry `.venv` cache (already in place) and PR `concurrency` cancel-in-progress verified
 - [ ] Enable Dependency graph + set `ENABLE_CODE_SCANNING=true` (Adebayo; SOP `docs/sop/2026-11-05-ci-pipeline-speed.md`)
+- [x] Date-dependent tests fixed (2026-12-07, `fix/develop-red-billing-e2e`): billing e2e fixed `paid_at` lapsed the plan from 2026-12-04; marketplace slots e2e + unit broke on Saturdays. SOP `docs/sop/2026-12-07-date-bomb-tests-billing-marketplace.md`
 
 ---
 
