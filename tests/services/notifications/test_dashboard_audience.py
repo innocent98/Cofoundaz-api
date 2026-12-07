@@ -36,6 +36,8 @@ READ_ROLES: dict[str, frozenset[MembershipRole]] = {
     "legal.compliance.due_soon": LEGAL_ROLES,
     "legal.compliance.overdue": LEGAL_ROLES,
     "legal.ip.renewal_due_soon": LEGAL_ROLES,
+    # The return is for the workspace's writers only; the advisor who sent it is not told.
+    "legal.advisor_request.returned": CORE,
     # Marketing hub: founder + team member
     "marketing.post.published": CORE,
     "marketing.campaign.launched": CORE,
@@ -112,6 +114,9 @@ DIRECT = {
     "analytics.report.generated",
     "analytics.report.shared",
     "analytics.export.created",  # the requester; tests/api/test_analytics_exports.py
+    # Legal (row 47): the one named advisor, re-checked against a live legal_advisor membership;
+    # see tests/api/test_legal_notifications.py
+    "legal.advisor_request.created",
 }
 
 
