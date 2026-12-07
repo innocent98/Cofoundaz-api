@@ -3428,7 +3428,7 @@ Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clari
   - [x] `POST /idea-brief/stage-suggestion/{accept|dismiss}` founder only; accept → stage `validation` + `roadmap_offer` (templates, not applied)
   - [x] Today's Mission nudge "Clarify your {area} (10 min)" with `action` (brief must exist; stage idea/validation/unset)
   - [x] tests (7-role matrix), migration round trip, live e2e captures (grades faked), FE guide Part 3, SOP
-  - [ ] lead calls: nudge scope, candidate risk, roadmap offer = templates; Opus review of `stage.py` + trigger
+  - [x] lead calls accepted (lead 30, 2026-12-07); Opus review: no High, M1-M3 + L4-L6 fixed; L7 re-chain + L8 deferred
 - [ ] FE 1 / FE 2 and the every-control re-walk (tracked in the FE repo `buildout-status.md`)
 
 ## ⬜ Upcoming (from PRD — mapped as we reach each)

@@ -203,6 +203,7 @@ def push_canvas(
         db,
         _startup(db, membership),
         CanvasType(body.canvas_type),
+        expected_version=body.version,
         user_id=user.id,
         dry_run=body.dry_run,
     )
@@ -225,6 +226,7 @@ def push_assumptions(
         _startup(db, membership),
         statements=body.statements,
         include_riskiest=body.include_riskiest,
+        expected_version=body.version,
         dry_run=body.dry_run,
     )
     db.commit()
@@ -240,7 +242,12 @@ def answer_stage_suggestion(
 ) -> dict[str, Any]:
     """Answer "Move to the Validation stage?". Accept moves the stage and returns `roadmap_offer` (the
     validation templates to offer; nothing is applied). Dismiss hides the question for good.
-    404 when no question is pending; 409 STAGE_ALREADY_CHANGED on accept when the stage moved."""
-    out = stage.resolve(db, _startup(db, membership), accept=op == "accept")
+    404 when no question is pending; 409 STAGE_ALREADY_CHANGED on accept when the stage moved
+    (the question is then closed as dismissed)."""
+    try:
+        out = stage.resolve(db, _startup(db, membership), accept=op == "accept", user_id=user.id)
+    except stage.StageAlreadyChanged:
+        db.commit()  # the stale question stays closed (dismissed) even though we answer 409
+        raise
     db.commit()
     return success_response(out)

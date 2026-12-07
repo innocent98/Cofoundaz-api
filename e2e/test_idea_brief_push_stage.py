@@ -4,7 +4,7 @@ notification, the Today's Mission nudge).
 A founder onboards at stage `idea` with a placeholder one-liner and invites a team member and a
 mentor, then: today's mission carries the "Clarify your …" nudge; candidate assumptions are saved
 on the brief; the brief is sent to the Lean and Business Model canvases (dry run, write, 409 on a
-repeat, 422 for another canvas) and to Validation (dry run, 201, partial repeat with `skipped`,
+repeat, 409 when the brief changed since the version the founder saw, 422 for another canvas) and to Validation (dry run, 201, partial repeat with `skipped`,
 409, 422, 403 for the mentor); a founder's PATCH then makes the brief clear, which raises the
 stage question and the in-app notification (founder + team member, never the mentor, no email);
 the team member reads the question but is refused the answer (403); the founder accepts (stage
@@ -163,35 +163,40 @@ def test_idea_brief_push_and_stage_journey(  # noqa: PLR0915 - one journey, read
         r = c.patch(B, headers=fo, json={"version": v, "assumptions": CANDIDATES})
         assert r.status_code == 200, r.text
         _grade(fo["X-Workspace-Id"])  # FAKED grades; nothing is all-clear until a write
-        capture(G, "brief_before_push", c.get(B, headers=fo))
+        r = c.get(B, headers=fo)
+        capture(G, "brief_before_push", r)
+        bv = r.json()["data"]["version"]  # every push carries the brief version the founder saw
 
         # --- push to canvas ----------------------------------------------------------------------
-        r = c.post(f"{B}/push/canvas", headers=fo, json={"canvas_type": "lean", "dry_run": True})
+        r = c.post(f"{B}/push/canvas", headers=fo, json={"version": bv, "canvas_type": "lean", "dry_run": True})
         assert r.status_code == 200, r.text
         capture(G, "push_canvas_lean_dry_run_200", r)
-        r = c.post(f"{B}/push/canvas", headers=fo, json={"canvas_type": "lean"})
+        r = c.post(f"{B}/push/canvas", headers=fo, json={"version": bv, "canvas_type": "lean"})
         assert r.status_code == 200, r.text
         assert r.json()["data"]["canvas"]["blocks"]["unfair_advantage"] == []
         capture(G, "push_canvas_lean_200", r)
         r = c.get("/api/v1/business-builder/canvases/lean/versions", headers=fo)
         assert r.status_code == 200, r.text
         capture(G, "lean_versions_after_push", r)
-        r = c.post(f"{B}/push/canvas", headers=tm, json={"canvas_type": "lean"})
+        r = c.post(f"{B}/push/canvas", headers=tm, json={"version": bv, "canvas_type": "lean"})
         assert r.status_code == 409, r.text
         capture(G, "push_canvas_repeat_409", r)
-        r = c.post(f"{B}/push/canvas", headers=tm, json={"canvas_type": "business_model"})
+        r = c.post(f"{B}/push/canvas", headers=tm, json={"version": bv, "canvas_type": "business_model"})
         assert r.status_code == 200, r.text
         capture(G, "push_canvas_bmc_200_team_member", r)
-        r = c.post(f"{B}/push/canvas", headers=fo, json={"canvas_type": "value_prop"})
+        r = c.post(f"{B}/push/canvas", headers=fo, json={"version": bv, "canvas_type": "value_prop"})
         assert r.status_code == 422, r.text
         capture(G, "push_canvas_bad_type_422", r)
-        r = c.post(f"{B}/push/canvas", headers=mentor, json={"canvas_type": "lean"})
+        r = c.post(f"{B}/push/canvas", headers=mentor, json={"version": bv, "canvas_type": "lean"})
         assert r.status_code == 403, r.text
         capture(G, "push_canvas_mentor_403", r)
+        r = c.post(f"{B}/push/canvas", headers=fo, json={"version": bv - 1, "canvas_type": "lean"})
+        assert r.status_code == 409, r.text
+        capture(G, "push_stale_version_409", r)
 
         # --- push to Validation ------------------------------------------------------------------
         first = CANDIDATES[0]["statement"]
-        body = {"statements": [first], "include_riskiest": True, "dry_run": True}
+        body = {"version": bv, "statements": [first], "include_riskiest": True, "dry_run": True}
         # the riskiest area has no text yet (the founder writes it below): 422 first
         r = c.post(f"{B}/push/assumptions", headers=fo, json=body)
         assert r.status_code == 422, r.text
@@ -199,22 +204,22 @@ def test_idea_brief_push_and_stage_journey(  # noqa: PLR0915 - one journey, read
         r = c.post(f"{B}/push/assumptions", headers=fo, json={**body, "include_riskiest": False})
         assert r.status_code == 200, r.text
         capture(G, "push_assumptions_dry_run_200", r)
-        r = c.post(f"{B}/push/assumptions", headers=fo, json={"statements": [first]})
+        r = c.post(f"{B}/push/assumptions", headers=fo, json={"version": bv, "statements": [first]})
         assert r.status_code == 201, r.text
         capture(G, "push_assumptions_201", r)
         both = [c_["statement"] for c_ in CANDIDATES]
-        r = c.post(f"{B}/push/assumptions", headers=fo, json={"statements": both})
+        r = c.post(f"{B}/push/assumptions", headers=fo, json={"version": bv, "statements": both})
         assert r.status_code == 201 and r.json()["data"]["skipped"] == [first], r.text
         capture(G, "push_assumptions_partial_201", r)
-        r = c.post(f"{B}/push/assumptions", headers=fo, json={"statements": both})
+        r = c.post(f"{B}/push/assumptions", headers=fo, json={"version": bv, "statements": both})
         assert r.status_code == 409, r.text
         capture(G, "push_assumptions_repeat_409", r)
         r = c.post(
-            f"{B}/push/assumptions", headers=fo, json={"statements": ["Placeholder: not on brief"]}
+            f"{B}/push/assumptions", headers=fo, json={"version": bv, "statements": ["Placeholder: not on brief"]}
         )
         assert r.status_code == 422, r.text
         capture(G, "push_assumptions_unknown_422", r)
-        r = c.post(f"{B}/push/assumptions", headers=mentor, json={"statements": [first]})
+        r = c.post(f"{B}/push/assumptions", headers=mentor, json={"version": bv, "statements": [first]})
         assert r.status_code == 403, r.text
         r = c.get("/api/v1/validation/assumptions", headers=fo)
         assert r.status_code == 200, r.text
@@ -228,7 +233,8 @@ def test_idea_brief_push_and_stage_journey(  # noqa: PLR0915 - one journey, read
         assert r.status_code == 200, r.text
         assert r.json()["data"]["stage_suggestion"]["status"] == "pending"
         capture(G, "patch_that_clears_the_brief", r)
-        r = c.post(f"{B}/push/assumptions", headers=fo, json={"include_riskiest": True})
+        bv = r.json()["data"]["version"]
+        r = c.post(f"{B}/push/assumptions", headers=fo, json={"version": bv, "include_riskiest": True})
         assert r.status_code == 201, r.text
         assert r.json()["data"]["added"][0]["risk"] == "high"
         capture(G, "push_assumptions_riskiest_201", r)

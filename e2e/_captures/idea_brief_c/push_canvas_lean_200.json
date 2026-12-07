@@ -16,7 +16,7 @@
       ]
     },
     "canvas": {
-      "id": "789d942a-2082-469d-b232-86b938791340",
+      "id": "3a7614d1-7782-430c-b046-4c5e7de7fded",
       "type": "lean",
       "version": 2,
       "blocks": {
@@ -91,9 +91,9 @@
         "completion_pct": 44,
         "status": "continue"
       },
-      "updated_at": "2026-12-04T12:13:17.159326+00:00",
+      "updated_at": "2026-12-07T20:53:10.850534+00:00",
       "updated_by": {
-        "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+        "id": "68953710-8e91-46ad-9380-905ac853f18a",
         "name": "Placeholder Founder"
       }
     }

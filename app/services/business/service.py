@@ -53,6 +53,20 @@ def get_or_create_canvas(db: Session, startup: Startup, canvas_type: CanvasType)
     return row
 
 
+def lock_canvas_for_write(db: Session, startup: Startup, canvas_type: CanvasType) -> BusinessCanvas:
+    """The canvas, created if needed, re-read under a row lock (`SELECT ... FOR UPDATE`) with fresh
+    column values. Every writer (PUT, restore, the Idea Brief push) takes it, so two saves on the
+    same version run one after the other and the second gets 409 instead of racing."""
+    row = get_or_create_canvas(db, startup, canvas_type)
+    return (
+        db.query(BusinessCanvas)
+        .filter(BusinessCanvas.id == row.id)
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
+
+
 def validate_blocks(canvas_type: CanvasType, blocks: dict) -> None:
     kinds = {b.key: b.kind for b in _defs(canvas_type)}
     for key, value in blocks.items():
@@ -154,10 +168,18 @@ def save_canvas(
     was_complete = completion(canvas.type, canvas.blocks)["status"] == "complete"
     merged = empty_blocks(canvas.type)
     merged.update(blocks)
-    canvas.blocks = merged
-    canvas.version += 1
-    db.flush()
-    snapshot_canvas(db, canvas, user_id=user_id, source=source)
+    try:
+        with db.begin_nested():
+            canvas.blocks = merged
+            canvas.version += 1
+            db.flush()
+            snapshot_canvas(db, canvas, user_id=user_id, source=source)
+    except IntegrityError:
+        # Safety net behind `lock_canvas_for_write`: a concurrent save already took this version
+        # number (`uq_business_canvas_version`). Report it as the conflict it is, never a 500.
+        raise CanvasVersionConflict(
+            message="This canvas was changed elsewhere. Reload and reapply your edits."
+        ) from None
     now_complete = completion(canvas.type, canvas.blocks)["status"] == "complete"
     if now_complete and not was_complete:
         event_bus.publish(

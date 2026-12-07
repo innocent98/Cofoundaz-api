@@ -10,7 +10,7 @@
       ]
     },
     "canvas": {
-      "id": "2964b335-9473-48a3-a90f-326ad49a19aa",
+      "id": "06989fca-e5ac-4423-87df-f81611fc2226",
       "type": "business_model",
       "version": 2,
       "blocks": {
@@ -81,9 +81,9 @@
         "completion_pct": 22,
         "status": "continue"
       },
-      "updated_at": "2026-12-04T12:13:17.214271+00:00",
+      "updated_at": "2026-12-07T20:53:10.913518+00:00",
       "updated_by": {
-        "id": "7abbe457-6ce3-4e58-87d5-ee01934d4f1d",
+        "id": "628f30d2-5df2-4781-a375-595b999b8e4e",
         "name": "A team member"
       }
     }

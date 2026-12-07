@@ -8,6 +8,7 @@ it for good.
 """
 
 import datetime as dt
+import uuid
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -17,6 +18,7 @@ from app.db.models.enums import StartupStage
 from app.db.models.idea_brief import IdeaBrief
 from app.db.models.roadmap import Roadmap
 from app.db.models.startup import Startup
+from app.platform.audit import write_audit
 from app.platform.events import event_bus
 from app.services.idea_brief.service import lock_brief_for_write
 from app.services.roadmap.gallery import GALLERY_TEMPLATES, template_counts
@@ -59,34 +61,61 @@ def roadmap_offer(db: Session, startup: Startup) -> dict[str, Any]:
     return {"stage": TO_STAGE.value, "has_roadmap": roadmap is not None, "templates": templates}
 
 
-def resolve(db: Session, startup: Startup, *, accept: bool) -> dict[str, Any]:
-    """Answer the pending question. 404 when none is pending; 409 STAGE_ALREADY_CHANGED on a yes
-    when the stage is no longer `idea` (the suggestion is then closed as dismissed)."""
+class StageAlreadyChanged(AppError):  # noqa: N818
+    """Raised after the stale question was closed: the caller commits, then lets it propagate."""
+
+    code, http_status = "STAGE_ALREADY_CHANGED", 409
+    message = "Your stage was already changed, so there is nothing to move."
+
+
+def resolve(db: Session, startup: Startup, *, accept: bool, user_id: uuid.UUID) -> dict[str, Any]:
+    """Answer the pending question. 404 when none is pending.
+
+    Locks the brief and then the startup row (review L4), so a concurrent Settings change of the
+    stage is either seen here or waits for this to finish, never silently undone. A yes when the
+    stage is no longer `idea` closes the question as `dismissed` (flushed) and raises
+    `StageAlreadyChanged` (409); the endpoint commits before re-raising so it stays closed
+    (review L5). A yes writes a `workspace.updated` audit row with the founder as actor, like the
+    Settings route (review M3)."""
     brief = lock_brief_for_write(db, startup)
     if brief.stage_suggestion != "pending":
         raise NotFound()
-    now = dt.datetime.now(dt.UTC)
+    startup = (
+        db.query(Startup)
+        .filter(Startup.id == startup.id)
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
+    brief.stage_suggestion_resolved_at = dt.datetime.now(dt.UTC)
     if accept and startup.stage != StartupStage.idea:
-        raise AppError(
-            "STAGE_ALREADY_CHANGED",
-            "Your stage was already changed, so there is nothing to move.",
-            409,
-        )
+        brief.stage_suggestion = "dismissed"
+        db.flush()
+        raise StageAlreadyChanged()
     brief.stage_suggestion = "accepted" if accept else "dismissed"
-    brief.stage_suggestion_resolved_at = now
     out: dict[str, Any] = {"stage_suggestion": brief.stage_suggestion, "stage": None}
     if accept:
         previous = startup.stage
         startup.stage = TO_STAGE
+        details = {
+            "field": "stage",
+            "from": previous.value if previous else None,
+            "to": TO_STAGE.value,
+            "source": "idea_brief",
+        }
+        write_audit(
+            db,
+            "workspace.updated",
+            actor_user_id=user_id,
+            startup_id=startup.id,
+            entity_type="startup",
+            entity_id=startup.id,
+            details=details,
+        )
         event_bus.publish(
             db,
             "startup.stage.changed",
-            {
-                "startup_id": str(startup.id),
-                "from": previous.value if previous else None,
-                "to": TO_STAGE.value,
-                "source": "idea_brief",
-            },
+            {"startup_id": str(startup.id), **{k: v for k, v in details.items() if k != "field"}},
         )
         out["roadmap_offer"] = roadmap_offer(db, startup)
     db.flush()

@@ -1,11 +1,11 @@
 {
   "data": {
-    "mission_date": "2026-12-04",
+    "mission_date": "2026-12-07",
     "status": "pending",
     "streak": 0,
     "tasks": [
       {
-        "id": "1ada5b8c-65da-408c-982c-bf520123a3e2",
+        "id": "73c17fe7-9af6-4568-a161-e0911b5d6ed3",
         "roadmap_task_id": null,
         "title": "Clarify your customer (10 min)",
         "reason": "Your idea brief has 0 of 6 areas clear. The Idea Coach will ask you a few questions.",
@@ -21,8 +21,8 @@
         "milestone": null
       },
       {
-        "id": "faa92e18-0ed5-4326-aa4c-a00c9762579a",
-        "roadmap_task_id": "e84c045d-a6df-4128-93df-d97c837c6d27",
+        "id": "de36f7fa-9a60-4013-82f0-8b065e24aa45",
+        "roadmap_task_id": "3a818132-21fd-4731-8c5b-911a19b39add",
         "title": "Describe the problem in one paragraph",
         "reason": "From your 'Write your problem statement' milestone.",
         "effort": "small",
@@ -32,14 +32,14 @@
         "reject_reason": null,
         "action": null,
         "milestone": {
-          "id": "3b6711cb-13fd-41df-a2d1-a6bd394e0ab4",
+          "id": "76e452c6-98de-4c24-9a11-316993d4c93d",
           "title": "Write your problem statement",
-          "due_on": "2026-12-11"
+          "due_on": "2026-12-14"
         }
       },
       {
-        "id": "51d5a629-9e74-41dd-bae2-330ac3e2f926",
-        "roadmap_task_id": "38ef44a7-aa97-4920-a33a-881ce5aa59a0",
+        "id": "4feec55f-6008-44ea-8cc0-189786a3cff5",
+        "roadmap_task_id": "bcd88aab-d54d-47d6-bf59-10815b23840f",
         "title": "List who has this problem",
         "reason": "From your 'Write your problem statement' milestone.",
         "effort": "small",
@@ -49,9 +49,9 @@
         "reject_reason": null,
         "action": null,
         "milestone": {
-          "id": "3b6711cb-13fd-41df-a2d1-a6bd394e0ab4",
+          "id": "76e452c6-98de-4c24-9a11-316993d4c93d",
           "title": "Write your problem statement",
-          "due_on": "2026-12-11"
+          "due_on": "2026-12-14"
         }
       }
     ],

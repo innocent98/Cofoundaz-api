@@ -2,24 +2,24 @@
   "data": {
     "assumptions": [
       {
-        "id": "9a642bb5-8c95-4279-bdc2-3c85c545feeb",
+        "id": "a0f3c0fe-76a0-4bb2-a0fd-c576edaf9d69",
         "statement": "Placeholder: suppliers already use a business chat app",
         "risk": "medium",
         "status": "untested",
         "evidence_count": 0,
         "linked_experiments": [],
-        "created_at": "2026-12-04T12:13:17.313198+00:00",
-        "updated_at": "2026-12-04T12:13:17.313198+00:00"
+        "created_at": "2026-12-07T20:53:11.029527+00:00",
+        "updated_at": "2026-12-07T20:53:11.029527+00:00"
       },
       {
-        "id": "d3d4f337-e26a-44d4-aa3f-725f104c77bd",
+        "id": "5c88cb68-da74-4650-8253-a73fe72b7fda",
         "statement": "Placeholder: traders will pay a small monthly fee",
         "risk": "low",
         "status": "untested",
         "evidence_count": 0,
         "linked_experiments": [],
-        "created_at": "2026-12-04T12:13:17.292881+00:00",
-        "updated_at": "2026-12-04T12:13:17.292881+00:00"
+        "created_at": "2026-12-07T20:53:11.006654+00:00",
+        "updated_at": "2026-12-07T20:53:11.006654+00:00"
       }
     ]
   },

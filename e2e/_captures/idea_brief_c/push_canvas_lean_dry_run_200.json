@@ -15,77 +15,7 @@
         "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
       ]
     },
-    "canvas": {
-      "id": "789d942a-2082-469d-b232-86b938791340",
-      "type": "lean",
-      "version": 1,
-      "blocks": {
-        "problem": [],
-        "channels": [],
-        "solution": [],
-        "key_metrics": [],
-        "cost_structure": [],
-        "revenue_streams": [],
-        "unfair_advantage": [],
-        "customer_segments": [],
-        "unique_value_proposition": []
-      },
-      "block_defs": [
-        {
-          "key": "problem",
-          "label": "Problem",
-          "kind": "list"
-        },
-        {
-          "key": "solution",
-          "label": "Solution",
-          "kind": "list"
-        },
-        {
-          "key": "key_metrics",
-          "label": "Key Metrics",
-          "kind": "list"
-        },
-        {
-          "key": "unique_value_proposition",
-          "label": "Unique Value Proposition",
-          "kind": "list"
-        },
-        {
-          "key": "unfair_advantage",
-          "label": "Unfair Advantage",
-          "kind": "list"
-        },
-        {
-          "key": "channels",
-          "label": "Channels",
-          "kind": "list"
-        },
-        {
-          "key": "customer_segments",
-          "label": "Customer Segments",
-          "kind": "list"
-        },
-        {
-          "key": "cost_structure",
-          "label": "Cost Structure",
-          "kind": "list"
-        },
-        {
-          "key": "revenue_streams",
-          "label": "Revenue Streams",
-          "kind": "list"
-        }
-      ],
-      "completion": {
-        "filled_blocks": 0,
-        "total_blocks": 9,
-        "completion_pct": 0,
-        "status": "start"
-      },
-      "updated_at": "2026-12-04T12:13:17.140488+00:00",
-      "updated_by": null
-    }
+    "canvas": null
   },
   "meta": null
 }

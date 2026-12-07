@@ -1165,7 +1165,8 @@ Accept / Dismiss buttons.
 
 Every body below is copied from a live run of `e2e/test_idea_brief_push_stage.py` (real uvicorn, scratch
 Postgres + Redis; captures in `e2e/_captures/idea_brief_c/`). All text is **placeholder**. Long objects are
-trimmed with `…`; no field was retyped.
+trimmed with `…`; no field was retyped. Re-captured 2026-12-07 after the review fixes (pushes carry the
+brief `version`; a dry run writes nothing).
 
 **FAKED in this run:** the area **grades**. The stub model cannot grade an area `clear`, so the journey
 writes five areas and their `clear` grades straight into the database (as the coach would) and then the
@@ -1177,7 +1178,8 @@ notification, every endpoint and status code) ran live. Nothing in this slice ca
 - **"Send to Lean Canvas" / "Send to Business Model Canvas"** (Business Builder, D-IDEA-5): copies the
   brief's Problem, Customer and Solution into the canvas, **adding** items, never replacing or
   reordering what is there. Confirm first: call with `dry_run: true`, show `added`, then call again
-  without it. The canvas gets a new version (`source: "idea_brief"` in its history).
+  without it **with the same brief `version`**. The canvas gets a new version (`source: "idea_brief"` in
+  its history).
 - **"Add to Validation"**: the founder ticks which candidate assumptions (the brief's `assumptions`) to
   add, and optionally "my riskiest assumption" (the sixth area, added as **high** risk). They become
   Validation assumptions, `untested`.
@@ -1195,14 +1197,17 @@ notification, every endpoint and status code) ran live. Nothing in this slice ca
 
 | Method + path | Who | Body | Success |
 |---|---|---|---|
-| `POST /idea-brief/push/canvas` | founder, team member | `{canvas_type: "lean" \| "business_model", dry_run?: bool}` | 200 |
-| `POST /idea-brief/push/assumptions` | founder, team member | `{statements?: string[] (≤10), include_riskiest?: bool, dry_run?: bool}` | 201, or 200 for a dry run |
+| `POST /idea-brief/push/canvas` | founder, team member | `{version: int, canvas_type: "lean" \| "business_model", dry_run?: bool}` | 200 |
+| `POST /idea-brief/push/assumptions` | founder, team member | `{version: int, statements?: string[] (≤10), include_riskiest?: bool, dry_run?: bool}` | 201, or 200 for a dry run |
 | `POST /idea-brief/stage-suggestion/accept` | founder | none | 200 |
 | `POST /idea-brief/stage-suggestion/dismiss` | founder | none | 200 |
 | `GET /idea-brief` | every member | | gains `first_all_clear_at` + `stage_suggestion` |
 | `GET /missions/today` | (unchanged) | | each task gains `action` |
 
-All need `Authorization` + `X-Workspace-Id`, like the rest of the brief.
+All need `Authorization` + `X-Workspace-Id`, like the rest of the brief. `version` is **required** on both
+pushes: the brief's `version` as the founder saw it (from the last `GET`/`PATCH`). If the brief changed
+since (another member, the coach, a re-check), the push is **409 `BRIEF_VERSION_CONFLICT`** and nothing is
+written: re-read the brief, re-run the dry run, show it again.
 
 ### 17.1 Push to a canvas
 
@@ -1211,7 +1216,9 @@ Mapping: `problem` → Lean `problem`; `customer` → `customer_segments` (both 
 riskiest assumption are never sent (the Lean `unfair_advantage` is the founder's to write). An area is sent
 as one item, its whole text. An item already on the canvas (ignoring case and spaces) is not added again.
 
-Dry run, `{"canvas_type": "lean", "dry_run": true}` → **200**, nothing written (`canvas.version` still 1):
+Dry run, `{"version": 2, "canvas_type": "lean", "dry_run": true}` → **200**. A dry run writes nothing;
+here the Lean Canvas had never been opened, so `canvas` is **`null`** (an opened canvas comes back as the
+full canvas object, as in the real push below):
 
 ```json
 {
@@ -1231,39 +1238,13 @@ Dry run, `{"canvas_type": "lean", "dry_run": true}` → **200**, nothing written
         "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
       ]
     },
-    "canvas": {
-      "id": "789d942a-2082-469d-b232-86b938791340",
-      "type": "lean",
-      "version": 1,
-      "blocks": {
-        "problem": [],
-        "channels": [],
-        "solution": [],
-        "key_metrics": [],
-        "cost_structure": [],
-        "revenue_streams": [],
-        "unfair_advantage": [],
-        "customer_segments": [],
-        "unique_value_proposition": []
-      },
-      "block_defs": [
-        "…9 block definitions, unchanged…"
-      ],
-      "completion": {
-        "filled_blocks": 0,
-        "total_blocks": 9,
-        "completion_pct": 0,
-        "status": "start"
-      },
-      "updated_at": "2026-12-04T12:13:17.140488+00:00",
-      "updated_by": null
-    }
+    "canvas": null
   },
   "meta": null
 }
 ```
 
-The real push, `{"canvas_type": "lean"}` → **200**:
+The real push, `{"version": 2, "canvas_type": "lean"}` → **200**:
 
 ```json
 {
@@ -1284,7 +1265,7 @@ The real push, `{"canvas_type": "lean"}` → **200**:
       ]
     },
     "canvas": {
-      "id": "789d942a-2082-469d-b232-86b938791340",
+      "id": "3a7614d1-7782-430c-b046-4c5e7de7fded",
       "type": "lean",
       "version": 2,
       "blocks": {
@@ -1315,9 +1296,9 @@ The real push, `{"canvas_type": "lean"}` → **200**:
         "completion_pct": 44,
         "status": "continue"
       },
-      "updated_at": "2026-12-04T12:13:17.159326+00:00",
+      "updated_at": "2026-12-07T20:53:10.850534+00:00",
       "updated_by": {
-        "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+        "id": "68953710-8e91-46ad-9380-905ac853f18a",
         "name": "Placeholder Founder"
       }
     }
@@ -1336,10 +1317,10 @@ The canvas history now shows the push (`GET /business-builder/canvases/lean/vers
         "version": 2,
         "source": "idea_brief",
         "edited_by": {
-          "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+          "id": "68953710-8e91-46ad-9380-905ac853f18a",
           "name": "Placeholder Founder"
         },
-        "created_at": "2026-12-04T12:13:17.159326+00:00"
+        "created_at": "2026-12-07T20:53:10.850534+00:00"
       }
     ]
   },
@@ -1347,7 +1328,7 @@ The canvas history now shows the push (`GET /business-builder/canvases/lean/vers
 }
 ```
 
-A team member sending to the Business Model Canvas, `{"canvas_type": "business_model"}` → **200**:
+A team member sending to the Business Model Canvas, `{"version": 2, "canvas_type": "business_model"}` → **200**:
 
 ```json
 {
@@ -1362,7 +1343,7 @@ A team member sending to the Business Model Canvas, `{"canvas_type": "business_m
       ]
     },
     "canvas": {
-      "id": "2964b335-9473-48a3-a90f-326ad49a19aa",
+      "id": "06989fca-e5ac-4423-87df-f81611fc2226",
       "type": "business_model",
       "version": 2,
       "blocks": {
@@ -1389,9 +1370,9 @@ A team member sending to the Business Model Canvas, `{"canvas_type": "business_m
         "completion_pct": 22,
         "status": "continue"
       },
-      "updated_at": "2026-12-04T12:13:17.214271+00:00",
+      "updated_at": "2026-12-07T20:53:10.913518+00:00",
       "updated_by": {
-        "id": "7abbe457-6ce3-4e58-87d5-ee01934d4f1d",
+        "id": "628f30d2-5df2-4781-a375-595b999b8e4e",
         "name": "A team member"
       }
     }
@@ -1406,7 +1387,7 @@ A team member sending to the Business Model Canvas, `{"canvas_type": "business_m
 A candidate keeps the risk stored on the brief; `include_riskiest` adds the sixth area's text as `high`.
 Already-present statements are left out and listed in `skipped`.
 
-Dry run, `{"statements": ["Placeholder: traders will pay a small monthly fee"], "dry_run": true}` → **200**:
+Dry run, `{"version": 2, "statements": ["Placeholder: traders will pay a small monthly fee"], "dry_run": true}` → **200**:
 
 ```json
 {
@@ -1432,14 +1413,14 @@ Real, same statement → **201** (rows in the Validation shape):
     "dry_run": false,
     "added": [
       {
-        "id": "d3d4f337-e26a-44d4-aa3f-725f104c77bd",
+        "id": "5c88cb68-da74-4650-8253-a73fe72b7fda",
         "statement": "Placeholder: traders will pay a small monthly fee",
         "risk": "low",
         "status": "untested",
         "evidence_count": 0,
         "linked_experiments": [],
-        "created_at": "2026-12-04T12:13:17.292881+00:00",
-        "updated_at": "2026-12-04T12:13:17.292881+00:00"
+        "created_at": "2026-12-07T20:53:11.006654+00:00",
+        "updated_at": "2026-12-07T20:53:11.006654+00:00"
       }
     ],
     "skipped": []
@@ -1456,14 +1437,14 @@ Both candidates, one already added → **201** with `skipped`:
     "dry_run": false,
     "added": [
       {
-        "id": "9a642bb5-8c95-4279-bdc2-3c85c545feeb",
+        "id": "a0f3c0fe-76a0-4bb2-a0fd-c576edaf9d69",
         "statement": "Placeholder: suppliers already use a business chat app",
         "risk": "medium",
         "status": "untested",
         "evidence_count": 0,
         "linked_experiments": [],
-        "created_at": "2026-12-04T12:13:17.313198+00:00",
-        "updated_at": "2026-12-04T12:13:17.313198+00:00"
+        "created_at": "2026-12-07T20:53:11.029527+00:00",
+        "updated_at": "2026-12-07T20:53:11.029527+00:00"
       }
     ],
     "skipped": [
@@ -1474,7 +1455,7 @@ Both candidates, one already added → **201** with `skipped`:
 }
 ```
 
-After the riskiest area has text, `{"include_riskiest": true}` → **201**, `risk: "high"`:
+After the riskiest area has text, `{"version": <new>, "include_riskiest": true}` → **201**, `risk: "high"`:
 
 ```json
 {
@@ -1482,14 +1463,14 @@ After the riskiest area has text, `{"include_riskiest": true}` → **201**, `ris
     "dry_run": false,
     "added": [
       {
-        "id": "fdf82079-74e6-41af-917e-92217362ff9d",
+        "id": "199aaa64-5890-43f8-8e52-82bc0a72d780",
         "statement": "Placeholder: suppliers will answer stock questions within an hour; we will test it with ten supplier interviews",
         "risk": "high",
         "status": "untested",
         "evidence_count": 0,
         "linked_experiments": [],
-        "created_at": "2026-12-04T12:13:17.464662+00:00",
-        "updated_at": "2026-12-04T12:13:17.464662+00:00"
+        "created_at": "2026-12-07T20:53:11.181050+00:00",
+        "updated_at": "2026-12-07T20:53:11.181050+00:00"
       }
     ],
     "skipped": []
@@ -1511,12 +1492,12 @@ The response to the founder's `PATCH` that made the brief clear (other fields as
     "rough_keys": [],
     "missing_keys": []
   },
-  "first_all_clear_at": "2026-12-04T12:13:17.438186+00:00",
+  "first_all_clear_at": "2026-12-07T20:53:11.158452+00:00",
   "stage_suggestion": {
     "status": "pending",
     "from_stage": "idea",
     "to_stage": "validation",
-    "raised_at": "2026-12-04T12:13:17.438186+00:00",
+    "raised_at": "2026-12-07T20:53:11.158452+00:00",
     "can_answer": true
   }
 }
@@ -1531,13 +1512,14 @@ e.g. "Your founder can move the stage"):
     "status": "pending",
     "from_stage": "idea",
     "to_stage": "validation",
-    "raised_at": "2026-12-04T12:13:17.438186+00:00",
+    "raised_at": "2026-12-07T20:53:11.158452+00:00",
     "can_answer": false
   }
 }
 ```
 
-`POST /idea-brief/stage-suggestion/accept` (founder) → **200**:
+`POST /idea-brief/stage-suggestion/accept` (founder) → **200** (the stage change is also recorded in the
+workspace audit log as `workspace.updated`, with the founder as actor):
 
 ```json
 {
@@ -1570,7 +1552,7 @@ After accepting, the brief shows no question:
 
 ```json
 {
-  "first_all_clear_at": "2026-12-04T12:13:17.438186+00:00",
+  "first_all_clear_at": "2026-12-07T20:53:11.158452+00:00",
   "stage_suggestion": null
 }
 ```
@@ -1593,12 +1575,12 @@ In `GET /notifications` of the team member (the founder gets the same row; the m
 
 ```json
 {
-  "id": "5814d8ba-09ef-402b-a9c2-cee4ea87bab5",
+  "id": "da297f16-c0e5-4759-8422-ddd6be65576c",
   "type": "idea_brief.all_clear",
   "title": "Your idea brief is clear. Ready to test it?",
   "body": "Open your idea brief",
   "data": {
-    "startup_id": "d455a639-05a5-4bd3-bd31-893547a3a4aa",
+    "startup_id": "d41323b4-cd10-4932-b343-f9b60105fa67",
     "clear_count": 6,
     "stage_suggested": true
   },
@@ -1606,7 +1588,7 @@ In `GET /notifications` of the team member (the founder gets the same row; the m
   "archived": false,
   "priority": "normal",
   "module": "business",
-  "created_at": "2026-12-04T12:13:17.425942+00:00"
+  "created_at": "2026-12-07T20:53:11.148930+00:00"
 }
 ```
 
@@ -1620,12 +1602,12 @@ Idea Brief on click. `data.stage_suggested` says whether a stage question is wai
 ```json
 {
   "data": {
-    "mission_date": "2026-12-04",
+    "mission_date": "2026-12-07",
     "status": "pending",
     "streak": 0,
     "tasks": [
       {
-        "id": "1ada5b8c-65da-408c-982c-bf520123a3e2",
+        "id": "73c17fe7-9af6-4568-a161-e0911b5d6ed3",
         "roadmap_task_id": null,
         "title": "Clarify your customer (10 min)",
         "reason": "Your idea brief has 0 of 6 areas clear. The Idea Coach will ask you a few questions.",
@@ -1641,8 +1623,8 @@ Idea Brief on click. `data.stage_suggested` says whether a stage question is wai
         "milestone": null
       },
       {
-        "id": "faa92e18-0ed5-4326-aa4c-a00c9762579a",
-        "roadmap_task_id": "e84c045d-a6df-4128-93df-d97c837c6d27",
+        "id": "de36f7fa-9a60-4013-82f0-8b065e24aa45",
+        "roadmap_task_id": "3a818132-21fd-4731-8c5b-911a19b39add",
         "title": "Describe the problem in one paragraph",
         "reason": "From your 'Write your problem statement' milestone.",
         "effort": "small",
@@ -1652,9 +1634,9 @@ Idea Brief on click. `data.stage_suggested` says whether a stage question is wai
         "reject_reason": null,
         "action": null,
         "milestone": {
-          "id": "3b6711cb-13fd-41df-a2d1-a6bd394e0ab4",
+          "id": "76e452c6-98de-4c24-9a11-316993d4c93d",
           "title": "Write your problem statement",
-          "due_on": "2026-12-11"
+          "due_on": "2026-12-14"
         }
       },
       "…"
@@ -1667,6 +1649,18 @@ Idea Brief on click. `data.stage_suggested` says whether a stage question is wai
 ```
 
 ## 18. Errors (slice C)
+
+`push_stale_version_409`:
+
+```json
+{
+  "error": {
+    "code": "BRIEF_VERSION_CONFLICT",
+    "message": "Your idea brief was changed elsewhere. Reload and reapply your edits.",
+    "field_errors": []
+  }
+}
+```
 
 `push_canvas_repeat_409`:
 
@@ -1779,10 +1773,17 @@ Idea Brief on click. `data.stage_suggested` says whether a stage question is wai
 }
 ```
 
-Also, not captured live (unit-tested): **409 `STAGE_ALREADY_CHANGED`** on accept when the stage was
-changed elsewhere since the question was raised (`test_accept_after_the_stage_moved_elsewhere_is_409`);
-message "Your stage was already changed, so there is nothing to move." The `GET` then shows no question.
-A 422 with `field: "statements"`, "Pick at least one assumption to add.", when the body names nothing.
+Also, not captured live (unit-tested):
+- **409 `STAGE_ALREADY_CHANGED`** on accept when the stage was changed elsewhere since the question was
+  raised (`test_accept_after_the_stage_moved_elsewhere_is_409`); message "Your stage was already changed, so
+  there is nothing to move." The question is then **closed** (`dismissed`): the `GET` shows none and a
+  second answer is 404.
+- **404 `NOT_FOUND`** on a dry run when the workspace has no brief yet (a dry run never creates one; the
+  FE has always read the brief first, which creates it).
+- A 422 with `field: "statements"`, "Pick at least one assumption to add.", when the body names nothing;
+  a plain 422 when `version` is missing.
+- **409 `CANVAS_VERSION_CONFLICT`** (not new, but now also the answer, instead of a 500, when a canvas
+  save and a push race on the same canvas version).
 
 ## 19. Roles (slice C)
 
@@ -1795,8 +1796,11 @@ A 422 with `field: "statements"`, "Pick at least one assumption to add.", when t
 ## 20. UX consequences the FE must surface (slice C)
 
 - **Always confirm before a push.** Show the dry run's `added` ("These 4 items will be added to your Lean
-  Canvas"); a push cannot be undone from the brief (restore an older canvas version instead).
-- **409 on a push is not an error to the user.** Say "Everything is already on your canvas" /
+  Canvas"), then send the real push with the **same `version`**; a push cannot be undone from the brief
+  (restore an older canvas version instead).
+- **409 `BRIEF_VERSION_CONFLICT` on a push means the brief changed under the dialog.** Say "Your idea
+  brief changed, here is the updated list", re-read, re-run the dry run, show it again.
+- **409 on a repeat is not an error to the user.** Say "Everything is already on your canvas" /
   "These are already in Validation". Prefer disabling the button after a dry run comes back 409.
 - **Pushed text is a copy.** Editing the brief later does not change the canvas or the assumptions;
   sending again adds the new wording as a new item next to the old one. Say so near the buttons.
@@ -1812,11 +1816,14 @@ A 422 with `field: "statements"`, "Pick at least one assumption to add.", when t
 
 - `stage_suggestion` is an **object or null** on `GET /idea-brief`, but a **string** (`"accepted"` /
   `"dismissed"`) in the accept/dismiss response.
-- `added` is an **object keyed by canvas block** for the canvas push, and an **array** (of strings in a
-  dry run, of full assumption rows in a real push) for the Validation push.
-- In the assumptions dry run `added` items are `{statement, risk}` only (no `id`); the real push returns
-  full rows with `id`, `status`, `evidence_count`.
+- `canvas` in a canvas **dry run** is `null` when that canvas was never opened; after a real push it is
+  always the full canvas object.
+- `added` is an **object keyed by canvas block** for the canvas push, and an **array** (of
+  `{statement, risk}` in a dry run, of full assumption rows with `id`, `status`, `evidence_count` in a real
+  push) for the Validation push.
 - `skipped` lists statements exactly as stored on the brief, not as sent.
+- `version` in the push body is the **brief's** version, not the canvas's (the canvas version is on the
+  returned `canvas`).
 - `action` on mission tasks is `null` for every task but the nudge; `roadmap_task_id` is null for the
   nudge.
 - `first_all_clear_at` is set once and never cleared; it is not "the brief is clear now" (read
@@ -1826,8 +1833,11 @@ A 422 with `field: "statements"`, "Pick at least one assumption to add.", when t
 
 | Behaviour | Verified live | Where |
 |---|---|---|
-| Push Lean: dry run writes nothing; push appends, version + snapshot `idea_brief`; `unfair_advantage` untouched | ✅ | `push_canvas_lean_dry_run_200.json`, `push_canvas_lean_200.json`, `lean_versions_after_push.json` |
+| Push Lean: dry run writes nothing (`canvas: null`); push appends, version + snapshot `idea_brief`; `unfair_advantage` untouched | ✅ | `push_canvas_lean_dry_run_200.json`, `push_canvas_lean_200.json`, `lean_versions_after_push.json` |
+| Push with a stale brief `version` → 409 `BRIEF_VERSION_CONFLICT`, nothing written | ✅ (canvas live; assumptions unit) | `push_stale_version_409.json`, `test_a_push_on_a_brief_changed_since_the_dry_run_is_409` |
 | Push repeat 409, bad canvas 422, mentor 403, team member allowed (BMC) | ✅ | `push_canvas_repeat_409.json`, `push_canvas_bad_type_422.json`, `push_canvas_mentor_403.json`, `push_canvas_bmc_200_team_member.json` |
+| Dry run creates no brief and no canvas; 404 without a brief | ⬜ unit only | `test_a_dry_run_writes_nothing` |
+| Canvas save racing a push → 409, not 500; PUT / restore / push take the row lock | ⬜ unit only | `test_a_canvas_save_racing_on_the_same_version_is_409_not_500`, `test_canvas_writers_take_the_row_lock` |
 | De-dup ignores case/spaces; existing items never rewritten | ⬜ unit only | `test_push_appends_only_what_is_new_ignoring_case_and_spaces` |
 | Validation push: dry run, 201, partial `skipped`, 409, unknown 422, no riskiest 422, riskiest `high` | ✅ | the `push_assumptions_*.json` files, `validation_assumptions_after_push.json` |
 | First all-clear: `first_all_clear_at`, question pending, `can_answer` per role | ✅ (grades FAKED in DB) | `patch_that_clears_the_brief.json`, `brief_team_member_sees_question.json` |
@@ -1837,7 +1847,8 @@ A 422 with `field: "statements"`, "Pick at least one assumption to add.", when t
 | 5/6 counts only with the riskiest assumption clear | ⬜ unit only | `test_five_of_six_counts_only_with_the_riskiest_assumption_clear` |
 | Past `idea` stage: notified, not asked | ⬜ unit only | `test_a_brief_clearing_past_the_idea_stage_notifies_but_does_not_ask` |
 | Accept 200 (stage moves, templates offered, not applied), repeat 404, team member 403, nothing pending 404 | ✅ | `stage_accept_200.json`, `stage_accept_team_member_403.json`, `stage_accept_nothing_pending_404.json`, `brief_after_accept.json` |
+| Accept writes a `workspace.updated` audit row (founder as actor) | ⬜ unit only | `test_accept_moves_the_stage_and_offers_the_roadmap_without_applying_it` |
 | Dismiss 200, repeat 404 | ✅ | `stage_dismiss_200.json` |
-| 409 `STAGE_ALREADY_CHANGED` | ⬜ unit only | `test_accept_after_the_stage_moved_elsewhere_is_409` |
+| 409 `STAGE_ALREADY_CHANGED`, question closed as dismissed, no audit row | ⬜ unit only | `test_accept_after_the_stage_moved_elsewhere_is_409` |
 | Mission nudge with `action`, weakest area | ✅ | `mission_today_with_nudge.json` |
 | No nudge without a brief / at 4+ clear / past validation; snoozed nudge not duplicated | ⬜ unit only | `test_mission_does_not_nudge`, `test_a_snoozed_nudge_carries_forward_without_a_duplicate` |

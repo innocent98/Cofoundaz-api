@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from app.core.security import create_access_token
+from app.db.models.audit import AuditLog
 from app.db.models.business import BusinessCanvas, BusinessCanvasVersion
 from app.db.models.enums import (
     CanvasType,
@@ -117,7 +118,9 @@ def test_push_to_lean_canvas_dry_run_then_append_then_409(client, db):
     u, s, h = _workspace(db)
     _set_areas(client, db, s, h, ["problem", "customer", "solution", "alternatives"])
     dry = client.post(
-        f"{URL}/push/canvas", headers=h, json={"canvas_type": "lean", "dry_run": True}
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "lean", "dry_run": True},
     )
     assert dry.status_code == 200, dry.text
     assert dry.json()["data"]["dry_run"] is True
@@ -127,10 +130,14 @@ def test_push_to_lean_canvas_dry_run_then_append_then_409(client, db):
         "solution": [TEXT["solution"]],
         "unique_value_proposition": [TEXT["solution"]],
     }
-    assert dry.json()["data"]["canvas"]["version"] == 1  # nothing written
+    assert dry.json()["data"]["canvas"] is None  # never opened: nothing written, nothing created
     assert db.query(BusinessCanvasVersion).count() == 0
 
-    r = client.post(f"{URL}/push/canvas", headers=h, json={"canvas_type": "lean"})
+    r = client.post(
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "lean"},
+    )
     assert r.status_code == 200, r.text
     canvas = r.json()["data"]["canvas"]
     assert canvas["version"] == 2
@@ -140,7 +147,11 @@ def test_push_to_lean_canvas_dry_run_then_append_then_409(client, db):
     snap = db.query(BusinessCanvasVersion).filter_by(canvas_id=row.id).one()
     assert (snap.version, snap.source, snap.edited_by_id) == (2, "idea_brief", u.id)
 
-    again = client.post(f"{URL}/push/canvas", headers=h, json={"canvas_type": "lean"})
+    again = client.post(
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "lean"},
+    )
     assert again.status_code == 409
     assert again.json()["error"]["code"] == "NOTHING_NEW_TO_PUSH"
 
@@ -155,7 +166,11 @@ def test_push_appends_only_what_is_new_ignoring_case_and_spaces(client, db):
         "problem": ["An item the founder wrote", "  " + TEXT["problem"].upper() + " "],
     }
     db.flush()
-    r = client.post(f"{URL}/push/canvas", headers=h, json={"canvas_type": "lean"})
+    r = client.post(
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "lean"},
+    )
     assert r.status_code == 200, r.text
     assert r.json()["data"]["added"] == {"customer_segments": [TEXT["customer"]]}
     blocks = r.json()["data"]["canvas"]["blocks"]
@@ -166,7 +181,11 @@ def test_push_appends_only_what_is_new_ignoring_case_and_spaces(client, db):
 def test_push_to_business_model_canvas_maps_customer_and_solution(client, db):
     _u, s, h = _workspace(db)
     _set_areas(client, db, s, h, ["problem", "customer", "solution"])
-    r = client.post(f"{URL}/push/canvas", headers=h, json={"canvas_type": "business_model"})
+    r = client.post(
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "business_model"},
+    )
     assert r.status_code == 200, r.text
     assert r.json()["data"]["added"] == {
         "customer_segments": [TEXT["customer"]],
@@ -176,9 +195,17 @@ def test_push_to_business_model_canvas_maps_customer_and_solution(client, db):
 
 def test_push_an_empty_brief_is_409_and_a_bad_canvas_is_422(client, db):
     _u, _s, h = _workspace(db)
-    r = client.post(f"{URL}/push/canvas", headers=h, json={"canvas_type": "lean"})
+    r = client.post(
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "lean"},
+    )
     assert r.status_code == 409 and r.json()["error"]["code"] == "NOTHING_NEW_TO_PUSH"
-    bad = client.post(f"{URL}/push/canvas", headers=h, json={"canvas_type": "value_prop"})
+    bad = client.post(
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "value_prop"},
+    )
     assert bad.status_code == 422
 
 
@@ -200,6 +227,7 @@ def test_push_assumptions_creates_rows_with_risks_then_409(client, db):
         f"{URL}/push/assumptions",
         headers=h,
         json={
+            "version": _version(client, h),
             "statements": ["traders will pay 2,000 naira a month"],
             "include_riskiest": True,
             "dry_run": True,
@@ -215,7 +243,11 @@ def test_push_assumptions_creates_rows_with_risks_then_409(client, db):
     r = client.post(
         f"{URL}/push/assumptions",
         headers=h,
-        json={"statements": ["Traders will pay 2,000 naira a month"], "include_riskiest": True},
+        json={
+            "version": _version(client, h),
+            "statements": ["Traders will pay 2,000 naira a month"],
+            "include_riskiest": True,
+        },
     )
     assert r.status_code == 201, r.text
     added = r.json()["data"]["added"]
@@ -229,10 +261,11 @@ def test_push_assumptions_creates_rows_with_risks_then_409(client, db):
         f"{URL}/push/assumptions",
         headers=h,
         json={
+            "version": _version(client, h),
             "statements": [
                 "Traders will pay 2,000 naira a month",
                 "Suppliers already use WhatsApp Business",
-            ]
+            ],
         },
     )
     assert partial.status_code == 201
@@ -242,7 +275,11 @@ def test_push_assumptions_creates_rows_with_risks_then_409(client, db):
     again = client.post(
         f"{URL}/push/assumptions",
         headers=h,
-        json={"statements": ["Suppliers already use WhatsApp Business"], "include_riskiest": True},
+        json={
+            "version": _version(client, h),
+            "statements": ["Suppliers already use WhatsApp Business"],
+            "include_riskiest": True,
+        },
     )
     assert again.status_code == 409
     assert again.json()["error"]["code"] == "ASSUMPTIONS_ALREADY_ADDED"
@@ -261,8 +298,114 @@ def test_push_assumptions_creates_rows_with_risks_then_409(client, db):
 def test_bad_assumption_pushes_are_422(client, db, body):
     _u, _s, h = _workspace(db)
     _set_assumptions(client, h, [{"statement": "Traders will pay 2,000 naira a month"}])
-    r = client.post(f"{URL}/push/assumptions", headers=h, json=body)
+    r = client.post(
+        f"{URL}/push/assumptions", headers=h, json={"version": _version(client, h), **body}
+    )
     assert r.status_code == 422, r.text
+
+
+# --- review fixes (Opus M1, M2, L6) ------------------------------------------------------------
+
+
+def test_a_push_on_a_brief_changed_since_the_dry_run_is_409(client, db):
+    """M2: the push adds exactly what the dry run showed, or nothing."""
+    _u, s, h = _workspace(db)
+    _set_areas(client, db, s, h, ["problem"])
+    seen = _version(client, h)
+    client.patch(URL, headers=h, json={"version": seen, "areas": {"customer": {"text": "New"}}})
+    for path, extra in (
+        ("canvas", {"canvas_type": "lean"}),
+        ("assumptions", {"include_riskiest": True}),
+    ):
+        r = client.post(f"{URL}/push/{path}", headers=h, json={"version": seen, **extra})
+        assert r.status_code == 409, r.text
+        assert r.json()["error"]["code"] == "BRIEF_VERSION_CONFLICT"
+    assert db.query(BusinessCanvasVersion).count() == 0
+    assert db.query(Assumption).filter_by(startup_id=s.id).count() == 0
+
+
+def test_a_push_without_version_is_422(client, db):
+    _u, _s, h = _workspace(db)
+    assert (
+        client.post(f"{URL}/push/canvas", headers=h, json={"canvas_type": "lean"}).status_code
+        == 422
+    )
+    assert client.post(f"{URL}/push/assumptions", headers=h, json={}).status_code == 422
+
+
+def test_a_dry_run_writes_nothing(client, db):
+    """L6: no brief, no canvas, no lock taken; a canvas never opened is reported as null."""
+    _u, s, h = _workspace(db)
+    r = client.post(
+        f"{URL}/push/canvas", headers=h, json={"version": 1, "canvas_type": "lean", "dry_run": True}
+    )
+    assert r.status_code == 404  # no brief yet, and the dry run does not create one
+    assert db.query(IdeaBrief).filter_by(startup_id=s.id).count() == 0
+    _set_areas(client, db, s, h, ["problem"])  # creates the brief (a GET), grades one area
+    r = client.post(
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "lean", "dry_run": True},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["data"]["canvas"] is None
+    assert r.json()["data"]["added"] == {"problem": [TEXT["problem"]]}
+    assert db.query(BusinessCanvas).filter_by(startup_id=s.id).count() == 0
+
+
+def test_a_canvas_save_racing_on_the_same_version_is_409_not_500(client, db):
+    """M1: behind the row lock, a version number already taken is reported as a conflict."""
+    _u, s, h = _workspace(db)
+    canvas = client.get("/api/v1/business-builder/canvases/lean", headers=h).json()["data"]
+    row = db.query(BusinessCanvas).filter_by(startup_id=s.id, type=CanvasType.lean).one()
+    # another writer already took version 2 (as a push racing this save would)
+    db.add(BusinessCanvasVersion(canvas_id=row.id, version=2, blocks={}, source="idea_brief"))
+    db.flush()
+    r = client.put(
+        "/api/v1/business-builder/canvases/lean",
+        headers=h,
+        json={"version": canvas["version"], "blocks": {"problem": ["Placeholder item"]}},
+    )
+    assert r.status_code == 409, r.text
+    assert r.json()["error"]["code"] == "CANVAS_VERSION_CONFLICT"
+
+
+@pytest.mark.parametrize("route", ["put", "restore", "push"])
+def test_canvas_writers_take_the_row_lock(client, db, monkeypatch, route):
+    """M1: PUT, restore and the push all read the canvas through `lock_canvas_for_write`, which
+    re-reads it FOR UPDATE with fresh values."""
+    from app.api.v1.endpoints import business as business_ep
+    from app.services.business import service as business_service
+    from app.services.idea_brief import push as push_service
+
+    _u, s, h = _workspace(db)
+    _set_areas(client, db, s, h, ["problem"])
+    client.get("/api/v1/business-builder/canvases/lean", headers=h)
+    row = db.query(BusinessCanvas).filter_by(startup_id=s.id, type=CanvasType.lean).one()
+    db.query(BusinessCanvas).filter_by(id=row.id).update({"version": 7})  # changed underneath
+    assert business_service.lock_canvas_for_write(db, s, CanvasType.lean).version == 7
+    calls = []
+    real = business_service.lock_canvas_for_write
+
+    def spy(*args, **kwargs):
+        calls.append(1)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(business_ep, "lock_canvas_for_write", spy)
+    monkeypatch.setattr(push_service, "lock_canvas_for_write", spy)
+    if route == "put":
+        body = {"version": 7, "blocks": {"problem": ["Placeholder item"]}}
+        r = client.put("/api/v1/business-builder/canvases/lean", headers=h, json=body)
+    elif route == "restore":
+        r = client.post(
+            "/api/v1/business-builder/canvases/lean/versions/1/restore",
+            headers=h,
+            json={"version": 7},
+        )
+    else:
+        body = {"version": _version(client, h), "canvas_type": "lean"}
+        r = client.post(f"{URL}/push/canvas", headers=h, json=body)
+    assert calls == [1], r.text
 
 
 # --- roles ------------------------------------------------------------------------------------
@@ -273,8 +416,16 @@ def test_role_matrix(client, db, role):
     _owner, s, owner_h = _workspace(db)
     _set_areas(client, db, s, owner_h, ["problem", "riskiest_assumption"])
     h = owner_h if role == MembershipRole.founder else _join(db, s, role)[1]
-    canvas = client.post(f"{URL}/push/canvas", headers=h, json={"canvas_type": "lean"})
-    assumptions = client.post(f"{URL}/push/assumptions", headers=h, json={"include_riskiest": True})
+    canvas = client.post(
+        f"{URL}/push/canvas",
+        headers=h,
+        json={"version": _version(client, h), "canvas_type": "lean"},
+    )
+    assumptions = client.post(
+        f"{URL}/push/assumptions",
+        headers=h,
+        json={"version": _version(client, h), "include_riskiest": True},
+    )
     stage = client.post(f"{URL}/stage-suggestion/dismiss", headers=h)
     if role in (MembershipRole.founder, MembershipRole.team_member):
         assert (canvas.status_code, assumptions.status_code) == (200, 201)
@@ -409,6 +560,14 @@ def test_accept_moves_the_stage_and_offers_the_roadmap_without_applying_it(clien
     ) in event_bus.published
     assert client.get(URL, headers=h).json()["data"]["stage_suggestion"] is None
     assert client.post(f"{URL}/stage-suggestion/accept", headers=h).status_code == 404
+    audit = db.query(AuditLog).filter_by(startup_id=s.id, action="workspace.updated").one()
+    assert audit.actor_user_id == u.id and audit.entity_type == "startup"
+    assert audit.details == {
+        "field": "stage",
+        "from": "idea",
+        "to": "validation",
+        "source": "idea_brief",
+    }
 
 
 def test_dismiss_hides_the_question_for_good(client, db):
@@ -433,6 +592,12 @@ def test_accept_after_the_stage_moved_elsewhere_is_409(client, db):
     assert r.status_code == 409 and r.json()["error"]["code"] == "STAGE_ALREADY_CHANGED"
     db.refresh(s)
     assert s.stage == StartupStage.build
+    # L5: the stale question is closed, not left pending behind the 409
+    brief = db.query(IdeaBrief).filter_by(startup_id=s.id).one()
+    db.refresh(brief)
+    assert brief.stage_suggestion == "dismissed"
+    assert client.post(f"{URL}/stage-suggestion/dismiss", headers=h).status_code == 404
+    assert db.query(AuditLog).filter_by(startup_id=s.id, action="workspace.updated").count() == 0
 
 
 # --- Today's Mission nudge --------------------------------------------------------------------

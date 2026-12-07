@@ -1,6 +1,6 @@
 {
   "data": {
-    "id": "24bb7b98-1aca-451b-a579-1ad0276d1984",
+    "id": "65f8e42b-a666-47cd-851c-3f466ad33ee8",
     "version": 3,
     "clarity": {
       "clear_count": 6,
@@ -18,7 +18,7 @@
         "hint": null,
         "source": "coach",
         "updated_by": null,
-        "updated_at": "2026-12-04T12:13:17.037555+00:00",
+        "updated_at": "2026-12-07T20:53:10.724652+00:00",
         "edited_since_check": false,
         "suggestion": null
       },
@@ -83,10 +83,10 @@
         "hint": null,
         "source": "founder",
         "updated_by": {
-          "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+          "id": "68953710-8e91-46ad-9380-905ac853f18a",
           "name": "Placeholder Founder"
         },
-        "updated_at": "2026-12-04T12:13:17.432874+00:00",
+        "updated_at": "2026-12-07T20:53:11.154513+00:00",
         "edited_since_check": true,
         "suggestion": null
       }
@@ -101,9 +101,9 @@
         "statement": "Placeholder: suppliers already use a business chat app"
       }
     ],
-    "updated_at": "2026-12-04T12:13:17.425942+00:00",
+    "updated_at": "2026-12-07T20:53:11.148930+00:00",
     "updated_by": {
-      "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+      "id": "68953710-8e91-46ad-9380-905ac853f18a",
       "name": "Placeholder Founder"
     },
     "coach_conversation_id": null,
@@ -112,12 +112,12 @@
       "used": 0,
       "left": 60000
     },
-    "first_all_clear_at": "2026-12-04T12:13:17.438186+00:00",
+    "first_all_clear_at": "2026-12-07T20:53:11.158452+00:00",
     "stage_suggestion": {
       "status": "pending",
       "from_stage": "idea",
       "to_stage": "validation",
-      "raised_at": "2026-12-04T12:13:17.438186+00:00",
+      "raised_at": "2026-12-07T20:53:11.158452+00:00",
       "can_answer": false
     }
   },

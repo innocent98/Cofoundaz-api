@@ -1,6 +1,6 @@
 {
   "data": {
-    "id": "24bb7b98-1aca-451b-a579-1ad0276d1984",
+    "id": "65f8e42b-a666-47cd-851c-3f466ad33ee8",
     "version": 2,
     "clarity": {
       "clear_count": 5,
@@ -20,7 +20,7 @@
         "hint": null,
         "source": "coach",
         "updated_by": null,
-        "updated_at": "2026-12-04T12:13:17.037555+00:00",
+        "updated_at": "2026-12-07T20:53:10.724652+00:00",
         "edited_since_check": false,
         "suggestion": null
       },
@@ -100,9 +100,9 @@
         "statement": "Placeholder: suppliers already use a business chat app"
       }
     ],
-    "updated_at": "2026-12-04T12:13:17.116398+00:00",
+    "updated_at": "2026-12-07T20:53:10.812300+00:00",
     "updated_by": {
-      "id": "174f6f76-a27a-442c-a212-5b5ea2302642",
+      "id": "68953710-8e91-46ad-9380-905ac853f18a",
       "name": "Placeholder Founder"
     },
     "coach_conversation_id": null,

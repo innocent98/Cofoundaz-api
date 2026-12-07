@@ -30,12 +30,14 @@ class BriefRestore(BaseModel):
 
 class PushCanvas(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    version: int  # the brief's CURRENT version, as shown (409 when it changed since)
     canvas_type: Literal["lean", "business_model"]
     dry_run: bool = False  # true: return what would be added, write nothing (the confirm dialog)
 
 
 class PushAssumptions(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    version: int  # the brief's CURRENT version, as shown (409 when it changed since)
     # candidate statements from the brief's `assumptions`, as shown
     statements: list[Annotated[str, Field(max_length=400)]] = Field(default=[], max_length=10)
     include_riskiest: bool = False  # also add the "Riskiest assumption" area, as high risk
