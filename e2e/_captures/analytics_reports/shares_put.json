@@ -1,0 +1,31 @@
+{
+  "data": {
+    "shares": [
+      {
+        "user_id": "f27f53c9-8af1-4312-b4ee-3e773bfb2512",
+        "name": "A team member",
+        "role": "accountant",
+        "locked_hubs": [
+          "marketing"
+        ]
+      },
+      {
+        "user_id": "ebd668ba-23d4-4f3e-bd28-e99681edb38d",
+        "name": "A team member",
+        "role": "mentor",
+        "locked_hubs": [
+          "finance"
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "user_id": "e9213bbb-c874-4b80-ba26-21d3579f7dc4",
+        "name": "A team member",
+        "role": "team_member",
+        "locked_hubs": []
+      }
+    ]
+  },
+  "meta": null
+}

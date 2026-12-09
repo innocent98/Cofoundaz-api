@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
+    "filename": "supplier-agreement.pdf",
+    "content_type": "application/pdf",
+    "mime": "application/pdf",
+    "type": "file",
+    "origin": "upload",
+    "source_document_id": null,
+    "source_version": null,
+    "size_bytes": 42,
+    "folder": null,
+    "tags": [],
+    "owner": {
+      "id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f",
+      "name": "Ada Founder"
+    },
+    "share_count": 0,
+    "scan_status": "clean",
+    "uploaded_at": "2026-12-07T12:55:26.686312+00:00",
+    "trashed_at": null,
+    "purges_at": null
+  },
+  "meta": null
+}

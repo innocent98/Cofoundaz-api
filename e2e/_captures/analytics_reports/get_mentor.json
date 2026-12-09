@@ -1,0 +1,59 @@
+{
+  "data": {
+    "id": "538af75c-35e3-438c-82af-9f85fd85879a",
+    "name": "Board pack Q4",
+    "description": "For the board",
+    "owner": {
+      "id": "b21b88d4-5835-4c0f-af52-3a323cbe7e58",
+      "name": "Ada F"
+    },
+    "template_key": null,
+    "default_range": {
+      "to": null,
+      "from": null,
+      "range": "30d",
+      "compare": "previous"
+    },
+    "block_count": 3,
+    "version": 2,
+    "can_edit": false,
+    "can_share": false,
+    "is_owner": false,
+    "shared_with_me": true,
+    "last_run": {
+      "id": "79b92b97-b102-4cd3-86e5-d9befc5b7ea5",
+      "status": "ready",
+      "as_of": "2026-11-18T15:48:32.123736+00:00",
+      "error": null,
+      "created_at": "2026-11-18T15:48:32.096762+00:00"
+    },
+    "created_at": "2026-11-18T15:48:32.030894+00:00",
+    "updated_at": "2026-11-18T15:48:32.080172+00:00",
+    "blocks": [
+      {
+        "id": "7e5045c1",
+        "type": "metric",
+        "locked": true,
+        "needs": "finance",
+        "needs_label": "Finance"
+      },
+      {
+        "id": "324e2469",
+        "hub": "marketing",
+        "viz": "number",
+        "type": "metric",
+        "range": null,
+        "title": null,
+        "metric": "marketing.clicks",
+        "compare": null
+      },
+      {
+        "id": "4d367af0",
+        "text": "Clicks are paid plus organic.",
+        "type": "text",
+        "title": "Note"
+      }
+    ]
+  },
+  "meta": null
+}

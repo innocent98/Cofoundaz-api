@@ -9,6 +9,10 @@ import uuid
 
 import httpx
 import pyotp
+import pytest
+
+# A request whose only credential is the refresh cookie must say so (CSRF guard).
+COOKIE_MODE = {"X-Auth-Mode": "cookie"}
 
 
 def _pw() -> str:
@@ -16,6 +20,7 @@ def _pw() -> str:
     return f"Ev-{uuid.uuid4().hex[:12]}-7"
 
 
+@pytest.mark.critical
 def test_signup_verify_login_me(http: httpx.Client, make_verified_user):
     u = make_verified_user(http)
 
@@ -51,7 +56,7 @@ def test_mfa_enable_then_challenge_login(http: httpx.Client, make_verified_user)
     assert verify.status_code == 200, verify.text
     assert len(verify.json()["data"]["backup_codes"]) == 10
 
-    assert http.post("/api/v1/auth/logout").status_code == 200
+    assert http.post("/api/v1/auth/logout", headers=COOKIE_MODE).status_code == 200
 
     # Re-login now demands MFA: ticket, no tokens.
     relogin = http.post("/api/v1/auth/login", json=u)
@@ -78,9 +83,20 @@ def test_refresh_rotation_and_reuse_revokes_family(http: httpx.Client, make_veri
     assert rot.status_code == 200, rot.text
     assert rot.json()["data"]["refresh_token"] != r0
 
+    # r0 -> r1 -> r2: r0 is now two rotations back, so it gets no grace window
+    # (the immediate predecessor of the head does; see test_refresh_grace_window).
+    r1 = rot.json()["data"]["refresh_token"]
+    http.cookies.clear()
+    rot2 = http.post("/api/v1/auth/refresh", json={"refresh_token": r1})
+    assert rot2.status_code == 200, rot2.text
+    r2 = rot2.json()["data"]["refresh_token"]
+
     http.cookies.clear()
     reuse = http.post("/api/v1/auth/refresh", json={"refresh_token": r0})
     assert reuse.status_code == 401, "reused (rotated) refresh token must be rejected"
+    http.cookies.clear()
+    head = http.post("/api/v1/auth/refresh", json={"refresh_token": r2})
+    assert head.status_code == 401, "reuse must revoke the whole family, live head included"
 
 
 def test_cookie_only_refresh(http: httpx.Client, make_verified_user):
@@ -88,7 +104,7 @@ def test_cookie_only_refresh(http: httpx.Client, make_verified_user):
     login = http.post("/api/v1/auth/login", json=u)
     assert login.status_code == 200
     # No body at all — relies purely on the httpOnly cookie set by login.
-    r = http.post("/api/v1/auth/refresh")
+    r = http.post("/api/v1/auth/refresh", headers=COOKIE_MODE)
     assert r.status_code == 200, r.text
     assert r.json()["data"]["access_token"]
 
@@ -139,15 +155,23 @@ def test_password_reset_revokes_existing_sessions(http: httpx.Client, make_verif
 def test_duplicate_email_409(http: httpx.Client, unique_email):
     email, pw = unique_email(), _pw()
     assert (
-        http.post("/api/v1/auth/signup", json={"email": email, "password": pw}).status_code == 201
+        http.post(
+            "/api/v1/auth/signup", json={"email": email, "password": pw, "accepted_terms": True}
+        ).status_code
+        == 201
     )
-    dup = http.post("/api/v1/auth/signup", json={"email": email, "password": pw})
+    dup = http.post(
+        "/api/v1/auth/signup", json={"email": email, "password": pw, "accepted_terms": True}
+    )
     assert dup.status_code == 409
     assert dup.json()["error"]["code"] == "EMAIL_TAKEN"
 
 
 def test_weak_password_422(http: httpx.Client, unique_email):
-    r = http.post("/api/v1/auth/signup", json={"email": unique_email(), "password": "short"})
+    r = http.post(
+        "/api/v1/auth/signup",
+        json={"email": unique_email(), "password": "short", "accepted_terms": True},
+    )
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "WEAK_PASSWORD"
 
@@ -168,7 +192,10 @@ def test_resend_is_throttled_within_60s(
     # Fresh pending user (signup sends email #1).
     email, pw = unique_email(), _pw()
     assert (
-        http.post("/api/v1/auth/signup", json={"email": email, "password": pw}).status_code == 201
+        http.post(
+            "/api/v1/auth/signup", json={"email": email, "password": pw, "accepted_terms": True}
+        ).status_code
+        == 201
     )
 
     http.post("/api/v1/auth/verify/resend", json={"email": email})

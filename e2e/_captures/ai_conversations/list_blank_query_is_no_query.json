@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "1e932833-6902-4ec2-bd3f-fab025048943",
+      "title": "Anything on my mind",
+      "topic": null,
+      "pinned_agent_key": null,
+      "archived_at": null,
+      "created_at": "2026-11-06T19:06:30.211154+00:00",
+      "updated_at": "2026-11-06T19:06:30.220491+00:00"
+    },
+    {
+      "id": "64e62cf8-6757-4a2b-b529-5dbb32a8a6c6",
+      "title": "Draft an NDA for a contractor",
+      "topic": "legal",
+      "pinned_agent_key": null,
+      "archived_at": null,
+      "created_at": "2026-11-06T19:06:29.904660+00:00",
+      "updated_at": "2026-11-06T19:06:30.194963+00:00"
+    },
+    {
+      "id": "1bb2d882-5088-4653-9e56-6a04834288d3",
+      "title": "How long is my runway?",
+      "topic": "finance",
+      "pinned_agent_key": null,
+      "archived_at": null,
+      "created_at": "2026-11-06T19:06:29.965568+00:00",
+      "updated_at": "2026-11-06T19:06:29.992949+00:00"
+    }
+  ],
+  "meta": null
+}

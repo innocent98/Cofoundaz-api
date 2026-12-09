@@ -1,0 +1,38 @@
+{
+  "data": {
+    "range": 30,
+    "points": [
+      {
+        "at": "2026-11-05T14:17:36.696981+00:00",
+        "score": 1,
+        "band": "not_yet",
+        "capped": false,
+        "dimensions": {
+          "team": 8,
+          "story": 0,
+          "market": 0,
+          "product": 0,
+          "traction": 0,
+          "financials": 0
+        }
+      },
+      {
+        "at": "2026-11-05T14:17:36.994486+00:00",
+        "score": 29,
+        "band": "not_yet",
+        "capped": false,
+        "dimensions": {
+          "team": 8,
+          "story": 40,
+          "market": 56,
+          "product": 25,
+          "traction": 12,
+          "financials": 42
+        }
+      }
+    ],
+    "markers": [],
+    "log": []
+  },
+  "meta": null
+}

@@ -1,0 +1,17 @@
+{
+  "data": {
+    "id": "92a3d380-6fdf-4aed-b74e-3c3312fe0095",
+    "type": "idea.brief.assess",
+    "status": "succeeded",
+    "result": {
+      "status": "ready",
+      "checked": [
+        "problem",
+        "customer"
+      ],
+      "version": 10
+    },
+    "error": null
+  },
+  "meta": null
+}

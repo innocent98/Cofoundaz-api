@@ -1,0 +1,81 @@
+{
+  "data": {
+    "id": "e7d1939e-7af0-4742-99f9-044e688ac76a",
+    "name": "Monthly investor snapshot",
+    "description": "Revenue, burn, runway, cash and pipeline for the month, with the change on the month before.",
+    "owner": {
+      "id": "b21b88d4-5835-4c0f-af52-3a323cbe7e58",
+      "name": "Ada F"
+    },
+    "template_key": "monthly_investor",
+    "default_range": {
+      "to": null,
+      "from": null,
+      "range": "30d",
+      "compare": "previous"
+    },
+    "block_count": 5,
+    "version": 1,
+    "can_edit": true,
+    "can_share": true,
+    "is_owner": true,
+    "shared_with_me": false,
+    "last_run": null,
+    "created_at": "2026-11-18T15:48:32.013685+00:00",
+    "updated_at": "2026-11-18T15:48:32.013685+00:00",
+    "share_count": 0,
+    "blocks": [
+      {
+        "id": "0617910a",
+        "hub": "finance",
+        "viz": "line",
+        "type": "metric",
+        "range": null,
+        "title": null,
+        "metric": "finance.revenue",
+        "compare": null
+      },
+      {
+        "id": "409105fe",
+        "hub": "finance",
+        "viz": "number",
+        "type": "metric",
+        "range": null,
+        "title": null,
+        "metric": "finance.net_burn",
+        "compare": null
+      },
+      {
+        "id": "9fb0d164",
+        "hub": "finance",
+        "viz": "number",
+        "type": "metric",
+        "range": null,
+        "title": null,
+        "metric": "finance.runway_months",
+        "compare": null
+      },
+      {
+        "id": "0d6ebef0",
+        "hub": "finance",
+        "viz": "number",
+        "type": "metric",
+        "range": null,
+        "title": null,
+        "metric": "finance.cash_balance",
+        "compare": null
+      },
+      {
+        "id": "cc3f5d98",
+        "hub": "sales",
+        "viz": "number",
+        "type": "metric",
+        "range": null,
+        "title": null,
+        "metric": "sales.pipeline_value",
+        "compare": null
+      }
+    ]
+  },
+  "meta": null
+}

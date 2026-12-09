@@ -1,0 +1,17 @@
+{
+  "data": {
+    "id": "91a8cf69-764e-4f87-a5ac-b308adb16bde",
+    "role": "assistant",
+    "status": "generating",
+    "content": "",
+    "removed_by_moderation": false,
+    "agent": null,
+    "reasoning_summary": null,
+    "disclaimer": null,
+    "sources": null,
+    "actions": [],
+    "feedback": null,
+    "created_at": "2026-12-04T09:42:30.054533+00:00"
+  },
+  "meta": null
+}

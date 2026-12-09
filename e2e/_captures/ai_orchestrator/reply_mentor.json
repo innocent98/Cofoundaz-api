@@ -1,0 +1,58 @@
+{
+  "data": {
+    "id": "e4a5c840-8868-42ec-8828-bc165c4bd97d",
+    "title": "I feel overwhelmed and stuck this week",
+    "topic": "mentoring",
+    "pinned_agent_key": null,
+    "archived_at": null,
+    "created_at": "2026-11-06T19:06:22.856858+00:00",
+    "updated_at": "2026-11-06T19:06:24.659797+00:00",
+    "messages": [
+      {
+        "id": "41941148-a3f7-4d5e-b3bc-211cc99de798",
+        "role": "user",
+        "status": "ready",
+        "content": "I feel overwhelmed and stuck this week",
+        "removed_by_moderation": false,
+        "agent": null,
+        "reasoning_summary": null,
+        "disclaimer": null,
+        "sources": null,
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-11-06T19:06:22.863755+00:00"
+      },
+      {
+        "id": "0036781b-51f3-4d66-8837-23bbe571102e",
+        "role": "assistant",
+        "status": "ready",
+        "content": "[stub-llm] AI-generated assessment narrative.",
+        "removed_by_moderation": false,
+        "agent": {
+          "key": "mentor",
+          "name": "Mentor"
+        },
+        "reasoning_summary": "Answered by the Mentor because your message is about mentoring. I used: Your startup profile, Today's mission, Your roadmap.",
+        "disclaimer": null,
+        "sources": [
+          {
+            "key": "profile",
+            "label": "Your startup profile"
+          },
+          {
+            "key": "mission",
+            "label": "Today's mission"
+          },
+          {
+            "key": "roadmap",
+            "label": "Your roadmap"
+          }
+        ],
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-11-06T19:06:22.864755+00:00"
+      }
+    ]
+  },
+  "meta": null
+}

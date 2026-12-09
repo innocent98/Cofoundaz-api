@@ -1,0 +1,50 @@
+{
+  "data": {
+    "id": "7b02d505-f9d2-4f1d-976c-b7fbddcebfff",
+    "title": "Draft an NDA for a contractor",
+    "topic": "legal",
+    "pinned_agent_key": null,
+    "archived_at": null,
+    "created_at": "2026-11-06T19:06:22.836947+00:00",
+    "updated_at": "2026-11-06T19:06:24.635671+00:00",
+    "messages": [
+      {
+        "id": "906df0b9-8127-4ad3-aa97-d90b26421c5b",
+        "role": "user",
+        "status": "ready",
+        "content": "Draft an NDA for a contractor",
+        "removed_by_moderation": false,
+        "agent": null,
+        "reasoning_summary": null,
+        "disclaimer": null,
+        "sources": null,
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-11-06T19:06:22.843245+00:00"
+      },
+      {
+        "id": "943ae5de-465d-4bb8-9770-7992961297e8",
+        "role": "assistant",
+        "status": "ready",
+        "content": "[stub-llm] AI-generated assessment narrative.",
+        "removed_by_moderation": false,
+        "agent": {
+          "key": "legal",
+          "name": "Legal Assistant"
+        },
+        "reasoning_summary": "Answered by the Legal Assistant because your message is about legal. I used: Your startup profile.",
+        "disclaimer": "I'm an AI, not a lawyer. This is general information, not legal advice. Have a qualified lawyer review anything before you rely on it or sign it.",
+        "sources": [
+          {
+            "key": "profile",
+            "label": "Your startup profile"
+          }
+        ],
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-11-06T19:06:22.844245+00:00"
+      }
+    ]
+  },
+  "meta": null
+}

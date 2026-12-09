@@ -1,0 +1,109 @@
+{
+  "data": {
+    "id": "79b92b97-b102-4cd3-86e5-d9befc5b7ea5",
+    "report_id": "538af75c-35e3-438c-82af-9f85fd85879a",
+    "status": "ready",
+    "triggered_by": "manual",
+    "period": {
+      "from": "2026-10-20",
+      "to": "2026-11-18"
+    },
+    "tz": "UTC",
+    "run_by": {
+      "id": "b21b88d4-5835-4c0f-af52-3a323cbe7e58",
+      "name": "Ada F"
+    },
+    "as_of": "2026-11-18T15:48:32.123736+00:00",
+    "error": null,
+    "created_at": "2026-11-18T15:48:32.096762+00:00",
+    "snapshot": {
+      "report": {
+        "name": "Board pack Q4",
+        "range": {
+          "to": "2026-11-18",
+          "from": "2026-10-20",
+          "range": "custom",
+          "compare": "previous"
+        },
+        "blocks": [
+          {
+            "id": "7e5045c1",
+            "type": "metric",
+            "locked": true,
+            "needs": "finance",
+            "needs_label": "Finance"
+          },
+          {
+            "id": "324e2469",
+            "hub": "marketing",
+            "viz": "number",
+            "type": "metric",
+            "range": null,
+            "title": null,
+            "metric": "marketing.clicks",
+            "compare": null
+          },
+          {
+            "id": "4d367af0",
+            "text": "Clicks are paid plus organic.",
+            "type": "text",
+            "title": "Note"
+          }
+        ],
+        "description": "For the board"
+      },
+      "results": [
+        {
+          "id": "7e5045c1",
+          "type": "metric",
+          "locked": true,
+          "needs": "finance",
+          "needs_label": "Finance"
+        },
+        {
+          "hub": "marketing",
+          "viz": "number",
+          "type": "metric",
+          "title": null,
+          "result": {
+            "hub": "marketing",
+            "key": "marketing.clicks",
+            "good": "up",
+            "kind": "flow",
+            "unit": "count",
+            "as_of": "2026-11-18T15:48:32.008033+00:00",
+            "label": "Clicks",
+            "value": 50,
+            "period": {
+              "to": "2026-11-18",
+              "from": "2026-10-20"
+            },
+            "series": [],
+            "status": "ok",
+            "compare": {
+              "delta": null,
+              "value": null,
+              "period": {
+                "to": "2026-10-19",
+                "from": "2026-09-20"
+              },
+              "delta_pct": null
+            },
+            "currency": null,
+            "hub_path": "/marketing",
+            "definition": "Recorded clicks across channels.",
+            "source_note": "Marketing metrics"
+          },
+          "block_id": "324e2469"
+        },
+        {
+          "text": "Clicks are paid plus organic.",
+          "type": "text",
+          "title": "Note",
+          "block_id": "4d367af0"
+        }
+      ]
+    }
+  },
+  "meta": null
+}

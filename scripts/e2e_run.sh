@@ -45,6 +45,20 @@ export E2E_MAIL_DIR="${MAIL_DIR}"
 # same way a local dev server over http:// would be configured.
 export REFRESH_COOKIE_SECURE="False"
 
+# Auth-surface limits (Module 01 gap 4): every journey signs up and logs in from 127.0.0.1, so
+# keep the per-route counters out of the way, like RATE_LIMIT_PER_MINUTE above. The journeys
+# sign up in bulk without the Terms checkbox, so consent is not enforced on this server either
+# (it is enforced, with the real defaults, by the unit tests and by e2e/test_auth_onboarding_gaps.py
+# when run as described in docs/sop/auth-onboarding-gaps.md).
+export AUTH_LOGIN_PER_IP_15MIN="100000" AUTH_SIGNUP_PER_IP_HOURLY="100000"
+export AUTH_FORGOT_PER_IP_HOURLY="100000" AUTH_FORGOT_PER_EMAIL_HOURLY="100000"
+export AUTH_RESEND_PER_IP_HOURLY="100000" AUTH_RESEND_PER_EMAIL_HOURLY="100000"
+export AUTH_FORGOT_PER_EMAIL_IP_HOURLY="100000" AUTH_RESEND_PER_EMAIL_IP_HOURLY="100000"
+export SIGNUP_REQUIRE_TERMS="false"
+# A short grace window so the refresh journey can wait it out (the production default is 20 s). Both the
+# server and the pytest process read it: the journey sleeps window + 1.5 s before replaying.
+export REFRESH_GRACE_SECONDS="5"
+
 # Self-contained MFA: generate an ephemeral Fernet key so the run never depends on
 # a populated .env. (Note: a real deployment MUST set a persistent MFA_ENCRYPTION_KEY.)
 export MFA_ENCRYPTION_KEY="${MFA_ENCRYPTION_KEY:-$(poetry run python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')}"
@@ -52,6 +66,51 @@ export MFA_ENCRYPTION_KEY="${MFA_ENCRYPTION_KEY:-$(poetry run python -c 'from cr
 # Self-contained journal encryption: same pattern as MFA above, so Module 21's
 # journal writes work in e2e. (A real deployment MUST set a persistent JOURNAL_ENCRYPTION_KEY.)
 export JOURNAL_ENCRYPTION_KEY="${JOURNAL_ENCRYPTION_KEY:-$(poetry run python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')}"
+
+# Finance payments (Paystack / Flutterwave): founder secrets are Fernet-encrypted at rest, so the
+# run needs a key (an existing env value is respected). PAYMENT_PROVIDER_STUB serves canned
+# provider HTTP inside the server, and is IGNORED when ENVIRONMENT=production (http.py); this
+# script is local-only. The sync interval is 0 so the journey can sync twice back to back, and
+# API_PUBLIC_URL makes the webhook_url the API returns point at this e2e server.
+export FINANCE_CONNECTIONS_ENCRYPTION_KEY="${FINANCE_CONNECTIONS_ENCRYPTION_KEY:-$(poetry run python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')}"
+export PAYMENT_PROVIDER_STUB="true"
+export FINANCE_SYNC_MIN_INTERVAL_SECONDS="0"
+export API_PUBLIC_URL="${E2E_BASE_URL}"
+# Cofoundaz Billing (Paystack subscriptions): a throwaway test-mode key generated per run, exported to
+# BOTH the server and the pytest process (the journey signs its webhook with it). It always wins over a
+# developer's real key in .env, and the stubbed HTTP above answers api.paystack.co, so no run reaches Paystack.
+export PAYSTACK_SECRET_KEY="sk_test_e2e_$(poetry run python -c 'import secrets; print(secrets.token_hex(12).replace("b", "c"))')"  # the Paystack stub rejects any key containing "bad"
+export PAYSTACK_TEST_SECRET_KEY=""
+# Marketplace checkout is off by default (D-MP-3, D-MP-9). The journey exercises it against the stubbed
+# Paystack above, with the throwaway test key above signing its webhooks.
+export MARKETPLACE_PAYMENTS_ENABLED="true"
+# Mono bank link: fake sandbox-shaped values, set explicitly so a developer's real sandbox keys
+# in .env are never used (process env beats the env file) and no run can reach Mono. The
+# stubbed HTTP above answers api.withmono.com; the webhook secret is what the journey signs with.
+export MONO_SECRET_KEY="test_sk_e2e_stub_key"
+export MONO_PUBLIC_KEY="test_pk_e2e_stub_key"
+export MONO_WEBHOOK_SECRET="e2e-mono-webhook-secret"
+export MONO_ALLOW_LIVE="false"
+
+# Calendar sync: the e2e server AND the in-process worker drain answer every Google call from the
+# in-process fake (app/services/calendar/stub_transport.py). The client id/secret are placeholders;
+# nothing here can reach Google, and a developer's real values in .env are overridden.
+export CALENDAR_PROVIDER_STUB="true"
+# Google SIGN-IN (OIDC): same idea, an in-process fake that signs real RS256 id_tokens
+# (app/services/auth/google_stub.py). The consent screen itself is NOT exercised.
+export GOOGLE_SIGNIN_STUB="true"
+export GOOGLE_CLIENT_ID="e2e-google-client-id.apps.example"
+export GOOGLE_CLIENT_SECRET="placeholder-not-a-real-secret"
+
+# Sales outreach: the e2e server and test process must NEVER reach a real mailbox, even when a
+# developer's .env holds the cPanel settings. Blank values win over .env (process env beats the
+# env file in pydantic-settings). The journey points the in-process worker at an in-process fake
+# SMTP server by itself.
+for _v in SALES_OUTREACH_PROVIDER SALES_OUTREACH_SMTP_HOST SALES_OUTREACH_SMTP_USERNAME \
+  SALES_OUTREACH_SMTP_PASSWORD SALES_OUTREACH_FROM_EMAIL SALES_OUTREACH_IMAP_HOST \
+  SALES_OUTREACH_UNSUBSCRIBE_KEY; do
+  export "${_v}="
+done
 
 SERVER_PID=""
 SERVER_LOG="$(mktemp -t cfz-e2e-server.XXXXXX.log)"
@@ -117,6 +176,12 @@ docker compose exec -T db psql -U "${PG_USER}" -d "${ADMIN_DB}" \
 echo "==> [sanity] alembic upgrade head on ${E2E_DB}"
 poetry run alembic upgrade head >/dev/null
 
+# The Academy catalog lives in content/academy/*.md and reaches the database through this loader
+# (the deploy `migrate` step runs the same command); the learning journey reads it back over HTTP.
+echo "==> [sanity] load Academy content into ${E2E_DB}"
+poetry run python -m app.services.learning.content
+poetry run python -m app.services.funding.grants_catalogue
+
 echo "==> [sanity] app imports"
 poetry run python -c "import app.main" >/dev/null
 
@@ -142,10 +207,29 @@ if [[ -z "${ready}" ]]; then
 fi
 echo "==> server healthy"
 
-echo "==> running e2e suite (smoke + journeys)"
+# E2E_SELECT=all (default): every journey. E2E_SELECT=critical: only `-m critical` journeys, plus
+# the files in E2E_AREA_FILES (space separated; the app areas a PR touches, from
+# scripts/ci_e2e_select.py). Used by PR runs in CI; nightly and pushes to develop run `all`.
+E2E_SELECT="${E2E_SELECT:-all}"
 set +e
-poetry run pytest e2e/ -o addopts="" -v -p no:cacheprovider
-CODE=$?
+if [[ "${E2E_SELECT}" == "critical" ]]; then
+  echo "==> running e2e suite (critical journeys)"
+  poetry run pytest e2e/ -m critical -o addopts="" -v -p no:cacheprovider --durations=15
+  CODE=$?
+  if [[ -n "${E2E_AREA_FILES:-}" ]]; then
+    echo "==> running e2e suite (touched areas: ${E2E_AREA_FILES})"
+    # shellcheck disable=SC2086
+    poetry run pytest ${E2E_AREA_FILES} -m "not critical" -o addopts="" -v -p no:cacheprovider
+    AREA_CODE=$?
+    # exit 5 = nothing left to collect (a file whose only journey is critical): not a failure
+    [[ "${AREA_CODE}" == "5" ]] && AREA_CODE=0
+    [[ "${CODE}" == "0" ]] && CODE="${AREA_CODE}"
+  fi
+else
+  echo "==> running e2e suite (smoke + journeys)"
+  poetry run pytest e2e/ -o addopts="" -v -p no:cacheprovider --durations=15
+  CODE=$?
+fi
 set -e
 
 echo "==> server log tail:"; tail -15 "${SERVER_LOG}" || true

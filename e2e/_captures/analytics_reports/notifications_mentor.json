@@ -1,0 +1,45 @@
+{
+  "data": {
+    "notifications": [
+      {
+        "id": "ed211e81-488b-4ed2-ba42-87513a1eca2a",
+        "type": "analytics.report.shared",
+        "title": "A report was shared with you: Board pack Q4",
+        "body": "Open",
+        "data": {
+          "actor_id": "b21b88d4-5835-4c0f-af52-3a323cbe7e58",
+          "user_ids": [
+            "ebd668ba-23d4-4f3e-bd28-e99681edb38d",
+            "f27f53c9-8af1-4312-b4ee-3e773bfb2512"
+          ],
+          "report_id": "538af75c-35e3-438c-82af-9f85fd85879a",
+          "startup_id": "d5b776ef-05b6-4101-877f-f3dc225a3957",
+          "report_name": "Board pack Q4"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "other",
+        "created_at": "2026-11-18T15:48:32.214834+00:00"
+      },
+      {
+        "id": "707f387d-6b69-4257-b13a-1a3bc78dfd2d",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "investor",
+          "user_id": "9f43b59c-f719-44b9-9fec-a5ff3aa3bc69",
+          "startup_id": "d5b776ef-05b6-4101-877f-f3dc225a3957"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-11-18T15:48:31.719810+00:00"
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": null
+}

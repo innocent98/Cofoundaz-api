@@ -1,0 +1,15 @@
+{
+  "has_brief": true,
+  "clear_count": 0,
+  "total": 6,
+  "rough_keys": [
+    "problem",
+    "customer"
+  ],
+  "missing_keys": [
+    "solution",
+    "alternatives",
+    "why_now",
+    "riskiest_assumption"
+  ]
+}

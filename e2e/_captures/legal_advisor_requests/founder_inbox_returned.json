@@ -1,0 +1,89 @@
+{
+  "data": {
+    "notifications": [
+      {
+        "id": "5522c518-534d-435a-937c-475cd7cf491a",
+        "type": "legal.advisor_request.returned",
+        "title": "Your legal advisor returned supplier-agreement.pdf with 1 comment",
+        "body": "Open request",
+        "data": {
+          "request_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f",
+          "advisor_name": null,
+          "comment_count": 1,
+          "document_title": "supplier-agreement.pdf"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "legal",
+        "created_at": "2026-12-07T12:55:28.142092+00:00"
+      },
+      {
+        "id": "c23e74fe-59ae-4658-b6f2-8a5ec287ddb8",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "mentor",
+          "user_id": "febad8f8-c999-42d6-a0ca-7a6ee6d56aff",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-07T12:55:26.021240+00:00"
+      },
+      {
+        "id": "3e3a12c6-8f5c-406a-bc67-aacf48dd10a9",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "legal_advisor",
+          "user_id": "a8dcd99c-7197-4a33-a934-623b91ad4e76",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-07T12:55:24.102032+00:00"
+      },
+      {
+        "id": "78036faf-baae-4486-a814-de0bf5e9583b",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "legal_advisor",
+          "user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-07T12:55:21.510779+00:00"
+      },
+      {
+        "id": "a6078f12-b782-4006-bec9-bcf73e94ba2d",
+        "type": "notification.onboarding_complete",
+        "title": "Your workspace is ready",
+        "body": "Your roadmap and Health Score are being set up. Take the Kickoff Assessment to sharpen them.",
+        "data": {
+          "user_id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "other",
+        "created_at": "2026-12-07T12:55:18.599663+00:00"
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": null
+}

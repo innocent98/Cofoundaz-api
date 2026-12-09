@@ -1,0 +1,62 @@
+{
+  "data": {
+    "id": "41764c5f-87e3-4442-88c9-34c213e13b4e",
+    "title": "What should I focus on this week?",
+    "topic": "strategy",
+    "pinned_agent_key": null,
+    "archived_at": null,
+    "created_at": "2026-12-03T20:29:11.149873+00:00",
+    "updated_at": "2026-12-03T20:29:12.159342+00:00",
+    "messages": [
+      {
+        "id": "c4f6f1e4-445d-4032-a120-ea6c6c9e5a89",
+        "role": "user",
+        "status": "ready",
+        "content": "What should I focus on this week?",
+        "removed_by_moderation": false,
+        "agent": null,
+        "reasoning_summary": null,
+        "disclaimer": null,
+        "sources": null,
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-12-03T20:29:11.159786+00:00"
+      },
+      {
+        "id": "aea5ac6d-c794-4e9c-b5c5-a26bbdc95f4e",
+        "role": "assistant",
+        "status": "ready",
+        "content": "[stub-llm] AI-generated assessment narrative.",
+        "removed_by_moderation": false,
+        "agent": {
+          "key": "strategist",
+          "name": "Strategist"
+        },
+        "reasoning_summary": "Answered by the Strategist because your message is about strategy. I used: Your startup profile, Your idea brief, Your roadmap, Today's mission.",
+        "disclaimer": null,
+        "sources": [
+          {
+            "key": "profile",
+            "label": "Your startup profile"
+          },
+          {
+            "key": "brief",
+            "label": "Your idea brief"
+          },
+          {
+            "key": "roadmap",
+            "label": "Your roadmap"
+          },
+          {
+            "key": "mission",
+            "label": "Today's mission"
+          }
+        ],
+        "actions": [],
+        "feedback": null,
+        "created_at": "2026-12-03T20:29:11.160786+00:00"
+      }
+    ]
+  },
+  "meta": null
+}

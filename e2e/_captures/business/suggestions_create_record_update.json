@@ -1,10 +1,10 @@
 {
   "data": {
-    "id": "f69a26c8-4d94-4f8a-a192-409da4475c87",
+    "id": "c8a39f2d-4029-4688-860d-81d85f4d5a8b",
     "op": "record_update",
     "target": {
       "kind": "persona",
-      "record_id": "5d5213c5-ccfe-4dc4-a81d-b2f576b7b998"
+      "record_id": "d1630564-78ee-4e0a-b342-2025b7adf51c"
     },
     "payload": {
       "data": {
@@ -26,13 +26,13 @@
     "note": "Flesh out the persona quote",
     "status": "pending",
     "author": {
-      "id": "d9277642-ed1c-421a-9dd8-d34249270e6f",
+      "id": "eab8e741-edb4-4ad4-9194-074ee5e564fe",
       "name": null,
-      "email": "consultant-ef3da62188e1@example.com"
+      "email": null
     },
     "resolved_by": null,
     "resolved_at": null,
-    "created_at": "2026-09-08T14:03:13.889225+00:00"
+    "created_at": "2026-11-12T21:50:44.711325+00:00"
   },
   "meta": null
 }

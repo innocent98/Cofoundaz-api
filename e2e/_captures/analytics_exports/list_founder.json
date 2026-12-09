@@ -1,0 +1,146 @@
+{
+  "data": {
+    "exports": [
+      {
+        "id": "4d5a3b8d-a3dc-40cf-8a68-bf94a2306041",
+        "name": "Data tables",
+        "artifact_type": "data_tables",
+        "format": "xlsx",
+        "status": "ready",
+        "report_id": null,
+        "run_id": "2a94aaf4-a7f2-46a7-95bc-6dd5d2cbf9bf",
+        "period": {
+          "to": "2026-11-18",
+          "from": "2026-10-20"
+        },
+        "metrics": [
+          "marketing.clicks"
+        ],
+        "filename": "Data tables 2026-10-20 to 2026-11-18.xlsx",
+        "size_bytes": 3564,
+        "download_count": 0,
+        "download_path": "/api/v1/analytics/exports/4d5a3b8d-a3dc-40cf-8a68-bf94a2306041/download",
+        "error": null,
+        "created_by": {
+          "id": "54851bda-811e-4d94-9aa4-ae33ce2d0d62",
+          "name": "A team member"
+        },
+        "created_at": "2026-11-18T15:48:28.652447+00:00",
+        "ready_at": "2026-11-18T15:48:28.677133+00:00",
+        "expires_at": "2026-12-18T15:48:28.659523+00:00"
+      },
+      {
+        "id": "1f2406a8-899b-4128-9be7-fe128db5a1e6",
+        "name": "Data tables",
+        "artifact_type": "data_tables",
+        "format": "csv",
+        "status": "ready",
+        "report_id": null,
+        "run_id": "aa3a4caf-80d8-45ea-93c9-f7eb6815cadb",
+        "period": {
+          "to": "2026-11-18",
+          "from": "2026-10-20"
+        },
+        "metrics": [
+          "finance.revenue",
+          "marketing.clicks"
+        ],
+        "filename": "Data tables 2026-10-20 to 2026-11-18.csv",
+        "size_bytes": 513,
+        "download_count": 1,
+        "download_path": "/api/v1/analytics/exports/1f2406a8-899b-4128-9be7-fe128db5a1e6/download",
+        "error": null,
+        "created_by": {
+          "id": "e7c73611-9bdf-41c7-8816-c59ae4eeef6e",
+          "name": "Ada F"
+        },
+        "created_at": "2026-11-18T15:48:28.596331+00:00",
+        "ready_at": "2026-11-18T15:48:28.623923+00:00",
+        "expires_at": "2026-12-18T15:48:28.601519+00:00"
+      },
+      {
+        "id": "90e567bf-4e21-49ad-af74-0c8916ae47e1",
+        "name": "Board pack",
+        "artifact_type": "report",
+        "format": "xlsx",
+        "status": "ready",
+        "report_id": "e670ef4e-81af-4629-85c1-b8f61e2809c7",
+        "run_id": "44b26513-d313-49e2-81f1-a0a4ef92032f",
+        "period": {
+          "to": "2026-11-18",
+          "from": "2026-10-20"
+        },
+        "metrics": null,
+        "filename": "Board pack 2026-10-20 to 2026-11-18.xlsx",
+        "size_bytes": 4091,
+        "download_count": 1,
+        "download_path": "/api/v1/analytics/exports/90e567bf-4e21-49ad-af74-0c8916ae47e1/download",
+        "error": null,
+        "created_by": {
+          "id": "8ca34e76-34c2-47fa-980b-e43fab9a1667",
+          "name": "A team member"
+        },
+        "created_at": "2026-11-18T15:48:28.529407+00:00",
+        "ready_at": "2026-11-18T15:48:28.552239+00:00",
+        "expires_at": "2026-12-18T15:48:28.534926+00:00"
+      },
+      {
+        "id": "b7a50fc5-fd5b-494c-b5a5-9529a4ab480e",
+        "name": "Board pack",
+        "artifact_type": "report",
+        "format": "xlsx",
+        "status": "ready",
+        "report_id": "e670ef4e-81af-4629-85c1-b8f61e2809c7",
+        "run_id": "3e3d3271-9136-4e49-a8e1-3250fe44553f",
+        "period": {
+          "to": "2026-11-18",
+          "from": "2026-10-20"
+        },
+        "metrics": null,
+        "filename": "Board pack 2026-10-20 to 2026-11-18.xlsx",
+        "size_bytes": 4092,
+        "download_count": 1,
+        "download_path": "/api/v1/analytics/exports/b7a50fc5-fd5b-494c-b5a5-9529a4ab480e/download",
+        "error": null,
+        "created_by": {
+          "id": "e7c73611-9bdf-41c7-8816-c59ae4eeef6e",
+          "name": "Ada F"
+        },
+        "created_at": "2026-11-18T15:48:28.388111+00:00",
+        "ready_at": "2026-11-18T15:48:28.411217+00:00",
+        "expires_at": "2026-12-18T15:48:28.393426+00:00"
+      },
+      {
+        "id": "8f16fc35-7adf-4d3a-9fb5-ab3db1504d89",
+        "name": "Board pack",
+        "artifact_type": "report",
+        "format": "pdf",
+        "status": "ready",
+        "report_id": "e670ef4e-81af-4629-85c1-b8f61e2809c7",
+        "run_id": "6e7f7159-5f8b-4cf9-ae74-54702285cfc6",
+        "period": {
+          "to": "2026-11-18",
+          "from": "2026-10-20"
+        },
+        "metrics": null,
+        "filename": "Board pack 2026-10-20 to 2026-11-18.pdf",
+        "size_bytes": 44142,
+        "download_count": 1,
+        "download_path": "/api/v1/analytics/exports/8f16fc35-7adf-4d3a-9fb5-ab3db1504d89/download",
+        "error": null,
+        "created_by": {
+          "id": "e7c73611-9bdf-41c7-8816-c59ae4eeef6e",
+          "name": "Ada F"
+        },
+        "created_at": "2026-11-18T15:48:27.110722+00:00",
+        "ready_at": "2026-11-18T15:48:28.345437+00:00",
+        "expires_at": "2026-12-18T15:48:27.116359+00:00"
+      }
+    ],
+    "total": 5,
+    "limit": 50,
+    "offset": 0,
+    "retention_days": 30
+  },
+  "meta": null
+}

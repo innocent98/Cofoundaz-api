@@ -81,7 +81,10 @@ def test_notifications_journey(base_url, make_verified_user, mailbox, unique_ema
         # (`_existing_members`) correctly excludes the joiner (B) and
         # notifies existing members (A) -- see module docstring.
         pw_b = "Ev-" + teammate_email.split("-")[-1].split("@")[0] + "-9"
-        b.post("/api/v1/auth/signup", json={"email": teammate_email, "password": pw_b})
+        b.post(
+            "/api/v1/auth/signup",
+            json={"email": teammate_email, "password": pw_b, "accepted_terms": True},
+        )
         vtok = mailbox.latest_token_for(teammate_email, subject_contains="Verify")
         b.post("/api/v1/auth/verify", json={"token": vtok})
         access_b = b.post(
@@ -118,7 +121,9 @@ def test_notifications_journey(base_url, make_verified_user, mailbox, unique_ema
         # different external recipients) -- two real `document.shared`
         # events, giving B two notifications to exercise keyset pagination
         # with.
-        created = a.post("/api/v1/documents", headers=wh_a, json={"template_key": "one_pager"})
+        # D-DOC-1: `document.shared` goes to the document's OWNER (never the whole workspace),
+        # so B (a team member) creates the document and founder A shares it.
+        created = b.post("/api/v1/documents", headers=wh_b, json={"template_key": "one_pager"})
         assert created.status_code == 201, created.text
         doc_id = created.json()["data"]["id"]
         capture("notifications", "trigger_document_create", created)

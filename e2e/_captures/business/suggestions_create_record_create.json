@@ -1,6 +1,6 @@
 {
   "data": {
-    "id": "0652405a-5983-46f8-8608-8760ceaf249c",
+    "id": "a1d3abf9-35e1-4847-8259-1eb9091154d5",
     "op": "record_create",
     "target": {
       "kind": "persona"
@@ -15,13 +15,13 @@
     "note": "Add a persona for our target user",
     "status": "pending",
     "author": {
-      "id": "d9277642-ed1c-421a-9dd8-d34249270e6f",
+      "id": "eab8e741-edb4-4ad4-9194-074ee5e564fe",
       "name": null,
-      "email": "consultant-ef3da62188e1@example.com"
+      "email": null
     },
     "resolved_by": null,
     "resolved_at": null,
-    "created_at": "2026-09-08T14:03:13.857587+00:00"
+    "created_at": "2026-11-12T21:50:44.653089+00:00"
   },
   "meta": null
 }
