@@ -1,10 +1,10 @@
 # FE Integration Guide — Legal Advisor Requests (Module 13, Slice 2)
 
 > **Provenance.** Every response body here is pasted verbatim from a live capture
-> (`e2e/test_legal_advisor_requests.py` → `e2e/_captures/legal_advisor_requests/`, run 2026-11-21
+> (`e2e/test_legal_advisor_requests.py` → `e2e/_captures/legal_advisor_requests/`, run 2026-12-07
 > against a real uvicorn server on an isolated `cofoundaz_e2e` database migrated from zero to
-> `0110_legal_advisor_requests`). IDs, names and timestamps are **placeholders from that run**.
-> Behaviour the live run did not exercise is labelled inline and listed in §9.
+> `0113_legal_advisor_requests`). IDs, names and timestamps are **placeholders from that run**.
+> Behaviour the live run did not exercise is labelled inline and listed in §10.
 
 Base path: `/api/v1/legal`. Every route needs a Bearer access token and an `X-Workspace-Id`
 header (`GET /auth/me` → `data.active_workspace_id`). There are **no public routes**.
@@ -46,10 +46,12 @@ a title and a description. The API requires `advisor_user_id` **and** exactly on
 **6. Nothing in the mock reflects who is looking.** The same endpoint returns a **different
 shape** to a founder and to an advisor (§3). Write two renderers, or one that tolerates both.
 
-**7. `author.name` can be `null`; `requested_by.name` never is.** The request serializer
-substitutes `"A team member"` when a user has no profile name; the comment serializer, shared
-with Documents and Team, returns the raw value and so can be `null`. Render a fallback for
-comment authors.
+**7. A member with no profile name reads as `"A team member"`, never as `null`.** Both the
+request serializer and the comment thread substitute that label, so `author.name` and
+`requested_by.name` are always strings. This was not true before 2026-12-07: the comment thread
+returned the raw value and could be `null`, so an older draft of this guide told you to render
+your own fallback. You no longer need one. The one place a bare `null` still reaches you is
+`GET /team/members` in §1, which is Team's own route and unchanged.
 
 ---
 
@@ -66,44 +68,45 @@ object.
 {
   "data": [
     {
-      "user_id": "3f5c2f74-e9b1-4938-8ab5-da65bf8a4536",
+      "user_id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f",
       "name": "Ada Founder",
       "email": "delivered+e2e-0dacb0849714@resend.dev",
       "role": "founder",
-      "joined_at": "2026-11-21T23:03:55.875648+00:00",
-      "last_active_at": "2026-11-21T23:03:49.254874+00:00"
+      "joined_at": "2026-12-07T12:55:17.561278+00:00",
+      "last_active_at": "2026-12-07T12:55:16.740816+00:00"
     },
     {
-      "user_id": "8a106b45-e8df-4031-a958-5c65e764f2fd",
+      "user_id": "a8dcd99c-7197-4a33-a934-623b91ad4e76",
       "name": null,
       "email": "delivered+legal_advisor-13cefd42c3f0@resend.dev",
       "role": "legal_advisor",
-      "joined_at": "2026-11-21T23:04:19.106902+00:00",
-      "last_active_at": "2026-11-21T23:04:18.330928+00:00"
+      "joined_at": "2026-12-07T12:55:24.120486+00:00",
+      "last_active_at": "2026-12-07T12:55:23.516111+00:00"
     },
     {
-      "user_id": "ef3988fe-b66a-47e0-a05b-c028bf003590",
+      "user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
       "name": null,
       "email": "delivered+legal_advisor-ac631bc52774@resend.dev",
       "role": "legal_advisor",
-      "joined_at": "2026-11-21T23:04:09.814732+00:00",
-      "last_active_at": "2026-11-21T23:04:08.819114+00:00"
+      "joined_at": "2026-12-07T12:55:21.535930+00:00",
+      "last_active_at": "2026-12-07T12:55:20.878094+00:00"
     },
     {
-      "user_id": "1bb51581-2fca-40dc-8731-f139c7cca1ca",
+      "user_id": "febad8f8-c999-42d6-a0ca-7a6ee6d56aff",
       "name": null,
       "email": "delivered+mentor-f356fc165aa1@resend.dev",
       "role": "mentor",
-      "joined_at": "2026-11-21T23:04:21.972907+00:00",
-      "last_active_at": "2026-11-21T23:04:21.193154+00:00"
+      "joined_at": "2026-12-07T12:55:26.036785+00:00",
+      "last_active_at": "2026-12-07T12:55:25.366117+00:00"
     }
   ],
   "meta": null
 }
 ```
 
-Note both advisors have `name: null` here. That is why the picker should fall back to the email
-or a placeholder, and it is the same nullable name that reaches comment authors (§0, point 7).
+Note both advisors have `name: null` here, so the picker does need a fallback of its own: the
+email, or a placeholder. This route is Team's and returns the raw profile name. It is **not** what
+reaches comment authors or `requested_by`, which substitute `"A team member"` (§0, point 7).
 
 Filter to `role === "legal_advisor"` for the picker. Note this list **does** carry email
 addresses, which is exactly why it is founder + team member only.
@@ -117,8 +120,8 @@ addresses, which is exactly why it is founder + team member only.
 ```json
 {
   "subject": "Please check clause 7 before we sign",
-  "advisor_user_id": "ef3988fe-b66a-47e0-a05b-c028bf003590",
-  "file_id": "51ddfce9-af37-4521-ad1c-cb30690a24b8",
+  "advisor_user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
+  "file_id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
   "note": "The non-compete looks far too wide to me."
 }
 ```
@@ -129,28 +132,29 @@ addresses, which is exactly why it is founder + team member only.
 ```json
 {
   "data": {
-    "id": "f7b3e12e-0983-4d58-b5a9-f267027eaa1c",
+    "id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
     "subject": "Please check clause 7 before we sign",
     "note": "The non-compete looks far too wide to me.",
     "status": "requested",
+    "comment_count": 0,
     "attachment": {
       "kind": "file",
-      "id": "51ddfce9-af37-4521-ad1c-cb30690a24b8",
+      "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
       "title": "supplier-agreement.pdf"
     },
     "advisor": {
-      "id": "ef3988fe-b66a-47e0-a05b-c028bf003590",
+      "id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
       "name": "A team member"
     },
     "returned_file": null,
     "returned_at": null,
     "cancelled_at": null,
     "created_by": {
-      "id": "3f5c2f74-e9b1-4938-8ab5-da65bf8a4536",
+      "id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f",
       "name": "Ada Founder"
     },
-    "created_at": "2026-11-21T23:04:28.250334+00:00",
-    "updated_at": "2026-11-21T23:04:28.250334+00:00"
+    "created_at": "2026-12-07T12:55:27.169472+00:00",
+    "updated_at": "2026-12-07T12:55:27.169472+00:00"
   },
   "meta": null
 }
@@ -185,12 +189,13 @@ Optional `?status=`. Newest first.
   "data": {
     "advisor_requests": [
       {
-        "id": "f7b3e12e-0983-4d58-b5a9-f267027eaa1c",
+        "id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
         "subject": "Please check clause 7 before we sign",
         "status": "requested",
-        "attachment": { "kind": "file", "id": "51ddfce9-af37-4521-ad1c-cb30690a24b8", "title": "supplier-agreement.pdf" },
-        "advisor": { "id": "ef3988fe-b66a-47e0-a05b-c028bf003590", "name": "A team member" },
-        "created_by": { "id": "3f5c2f74-e9b1-4938-8ab5-da65bf8a4536", "name": "Ada Founder" }
+        "comment_count": 0,
+        "attachment": { "kind": "file", "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a", "title": "supplier-agreement.pdf" },
+        "advisor": { "id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2", "name": "A team member" },
+        "created_by": { "id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f", "name": "Ada Founder" }
       }
     ]
   },
@@ -207,20 +212,20 @@ Optional `?status=`. Newest first.
   "data": {
     "advisor_requests": [
       {
-        "id": "f7b3e12e-0983-4d58-b5a9-f267027eaa1c",
+        "id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
         "subject": "Please check clause 7 before we sign",
         "note": "The non-compete looks far too wide to me.",
         "status": "requested",
         "attachment": {
           "kind": "file",
-          "id": "51ddfce9-af37-4521-ad1c-cb30690a24b8",
+          "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
           "title": "supplier-agreement.pdf"
         },
         "returned_file": null,
         "returned_at": null,
         "cancelled_at": null,
-        "created_at": "2026-11-21T23:04:28.250334+00:00",
-        "updated_at": "2026-11-21T23:04:28.250334+00:00",
+        "created_at": "2026-12-07T12:55:27.169472+00:00",
+        "updated_at": "2026-12-07T12:55:27.169472+00:00",
         "requested_by": {
           "name": "Ada Founder"
         }
@@ -231,9 +236,15 @@ Optional `?status=`. Newest first.
 }
 ```
 
-Three differences, all deliberate: **`advisor` is gone** (it is always the viewer), **`created_by`
-becomes `requested_by` with a name only**, and **no user id appears anywhere**. Resource ids stay,
-because the advisor needs them to fetch the document.
+Four differences, all deliberate: **`advisor` is gone** (it is always the viewer), **`created_by`
+becomes `requested_by` with a name only**, **`comment_count` is gone**, and **no user id appears
+anywhere**. Resource ids stay, because the advisor needs them to fetch the document.
+
+`comment_count` exists to feed the founder's copy in gap row 46 ("returned with *n* comments").
+The advisor has no copy that needs it and reads the thread itself, so it is not in their shape.
+Do not rely on it being there: the advisor serializer is pinned to exactly the eleven keys above
+by a test, precisely because it works by subtraction and would otherwise inherit every field
+added to the founder's shape.
 
 A second advisor in the same workspace sees:
 
@@ -290,18 +301,18 @@ Oldest first. One thread per request.
   "data": {
     "comments": [
       {
-        "id": "332b96a2-c0bc-4e43-878d-e35f8e9a8d17",
+        "id": "5852f8cc-8928-477d-893b-5130f8b3d68a",
         "entity_type": "advisor_request",
-        "entity_id": "f7b3e12e-0983-4d58-b5a9-f267027eaa1c",
+        "entity_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
         "anchor": null,
         "author": {
-          "id": "ef3988fe-b66a-47e0-a05b-c028bf003590",
-          "name": null
+          "id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
+          "name": "A team member"
         },
         "body": "Clause 7 is unenforceable as drafted. Suggest 12 months, Lagos only.",
         "removed_by_moderation": false,
         "mention_user_ids": [],
-        "created_at": "2026-11-21T23:04:29.119429+00:00",
+        "created_at": "2026-12-07T12:55:27.748768+00:00",
         "edited_at": null,
         "resolved_at": null,
         "is_mine": false
@@ -312,8 +323,9 @@ Oldest first. One thread per request.
 }
 ```
 
-Note `author.name` is **`null`** here: this user has no profile name, and the comment serializer
-returns the raw value. Render a fallback. (§0, point 7.)
+Note `author.name` reads **"A team member"** here: this user has no profile name, and the
+serializer substitutes the house label rather than handing you `null`. You do not need a fallback
+of your own for this field. (§0, point 7.)
 
 ### `POST /api/v1/legal/advisor-requests/{id}/comments` → **200**
 
@@ -328,18 +340,18 @@ returns the raw value. Render a fallback. (§0, point 7.)
 ```json
 {
   "data": {
-    "id": "332b96a2-c0bc-4e43-878d-e35f8e9a8d17",
+    "id": "5852f8cc-8928-477d-893b-5130f8b3d68a",
     "entity_type": "advisor_request",
-    "entity_id": "f7b3e12e-0983-4d58-b5a9-f267027eaa1c",
+    "entity_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
     "anchor": null,
     "body": "Clause 7 is unenforceable as drafted. Suggest 12 months, Lagos only.",
     "removed_by_moderation": false,
-    "created_at": "2026-11-21T23:04:29.119429+00:00",
+    "created_at": "2026-12-07T12:55:27.748768+00:00",
     "edited_at": null,
     "resolved_at": null,
     "is_mine": true,
     "author": {
-      "name": null
+      "name": "A team member"
     }
   },
   "meta": null
@@ -369,23 +381,23 @@ The request moves to `returned` and `returned_file` is populated:
 ```json
 {
   "data": {
-    "id": "f7b3e12e-0983-4d58-b5a9-f267027eaa1c",
+    "id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
     "subject": "Please check clause 7 before we sign",
     "note": "The non-compete looks far too wide to me.",
     "status": "returned",
     "attachment": {
       "kind": "file",
-      "id": "51ddfce9-af37-4521-ad1c-cb30690a24b8",
+      "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
       "title": "supplier-agreement.pdf"
     },
     "returned_file": {
-      "id": "941ca718-33ed-4811-ab55-48ef9e979618",
+      "id": "bb13aa6b-781b-4efb-a289-7aa29c91a8c8",
       "filename": "supplier-agreement-reviewed.docx"
     },
-    "returned_at": "2026-11-21T23:04:30.736037+00:00",
+    "returned_at": "2026-12-07T12:55:28.234579+00:00",
     "cancelled_at": null,
-    "created_at": "2026-11-21T23:04:28.250334+00:00",
-    "updated_at": "2026-11-21T23:04:30.301089+00:00",
+    "created_at": "2026-12-07T12:55:27.169472+00:00",
+    "updated_at": "2026-12-07T12:55:28.142092+00:00",
     "requested_by": {
       "name": "Ada Founder"
     }
@@ -417,18 +429,18 @@ Founder and team member only. **There is no reopen** — raise a new request ins
 ```json
 {
   "data": {
-    "id": "10d82a0f-7626-44b1-a662-27db8a7980f2",
+    "id": "55573995-2f50-40cc-9c57-8f8a5eef0dbd",
     "subject": "Check the NDA too",
     "note": null,
     "status": "cancelled",
-    "attachment": { "kind": "file", "id": "51ddfce9-af37-4521-ad1c-cb30690a24b8", "title": "supplier-agreement.pdf" },
-    "advisor": { "id": "ef3988fe-b66a-47e0-a05b-c028bf003590", "name": "A team member" },
+    "attachment": { "kind": "file", "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a", "title": "supplier-agreement.pdf" },
+    "advisor": { "id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2", "name": "A team member" },
     "returned_file": null,
     "returned_at": null,
-    "cancelled_at": "2026-11-21T23:04:31.504846+00:00",
-    "created_by": { "id": "3f5c2f74-e9b1-4938-8ab5-da65bf8a4536", "name": "Ada Founder" },
-    "created_at": "2026-11-21T23:04:31.104538+00:00",
-    "updated_at": "2026-11-21T23:04:31.482531+00:00"
+    "cancelled_at": "2026-12-07T12:55:29.004912+00:00",
+    "created_by": { "id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f", "name": "Ada Founder" },
+    "created_at": "2026-12-07T12:55:28.574124+00:00",
+    "updated_at": "2026-12-07T12:55:28.984263+00:00"
   },
   "meta": null
 }
@@ -464,7 +476,84 @@ Cancelling a completed review:
 
 ---
 
-## 8. Row 39 — how 13.3 will send a contract to an advisor
+## 8. The two notifications
+
+Both arrive on `GET /api/v1/notifications` in the **`legal`** category and in the `deadlines`
+inbox filter. Both carry **names and titles only**: no address appears in either, which is how
+D-LEG-15 holds by construction rather than by review.
+
+### `legal.advisor_request.created` goes to the named advisor, and to nobody else
+
+```json
+{
+  "id": "d0a9845a-b7b3-4909-affd-51feb7178722",
+  "type": "legal.advisor_request.created",
+  "title": "Ada Founder requested your review of supplier-agreement.pdf",
+  "body": "Open request",
+  "data": {
+    "request_id": "55573995-2f50-40cc-9c57-8f8a5eef0dbd",
+    "startup_id": "16617372-df88-41e8-8995-b449ee61918f",
+    "founder_name": "Ada Founder",
+    "document_title": "supplier-agreement.pdf",
+    "advisor_user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2"
+  },
+  "read": false,
+  "archived": false,
+  "priority": "normal",
+  "module": "legal",
+  "created_at": "2026-12-07T12:55:28.574124+00:00"
+}
+```
+
+The founder who raised it is not told, and neither are the other legal readers: this one is
+addressed to a single person (row 47). The recipient is re-checked against a **live
+`legal_advisor` membership at delivery**, so an advisor removed between the request and the send
+receives nothing.
+
+This is the one notification in the category whose **email is on by default**. Every category
+added after the original five starts with email off (rule D-NOT-2), and `legal` does too, but an
+external lawyer will not be logging in daily, so this single type overrides it. A member who has
+explicitly set their `legal` preference keeps whatever they set.
+
+### `legal.advisor_request.returned` goes to the workspace's writers, not to the advisor
+
+```json
+{
+  "id": "5522c518-534d-435a-937c-475cd7cf491a",
+  "type": "legal.advisor_request.returned",
+  "title": "Your legal advisor returned supplier-agreement.pdf with 1 comment",
+  "body": "Open request",
+  "data": {
+    "request_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+    "startup_id": "16617372-df88-41e8-8995-b449ee61918f",
+    "advisor_name": null,
+    "comment_count": 1,
+    "document_title": "supplier-agreement.pdf"
+  },
+  "read": false,
+  "archived": false,
+  "priority": "normal",
+  "module": "legal",
+  "created_at": "2026-12-07T12:55:28.142092+00:00"
+}
+```
+
+The advisor who returned the draft is **not** told about their own return, so do not expect this
+type in an advisor's inbox.
+
+Two things about the title, both of which the FE will otherwise get wrong:
+
+- It is gap row 46's copy, and the count comes from `data.comment_count`, the same number as the
+  founder shape's `comment_count`. **One comment reads "1 comment"**, not "1 comments".
+- `data.advisor_name` is `null` above because this advisor never set a name, and the title then
+  reads **"Your legal advisor"**. It deliberately does not fall back to the house "A team member"
+  label used for comment authors, because an external lawyer is not a team member and the
+  sentence would read as a factual error. If you render this title yourself from the payload
+  rather than using `title`, reproduce that fallback.
+
+---
+
+## 9. Row 39 — how 13.3 will send a contract to an advisor
 
 **There is no separate endpoint for this, and none is needed.** When AI Contract Review (13.3)
 ships, its "Send to my legal advisor" button calls the same
@@ -484,7 +573,7 @@ then applies unchanged, which is why row 39's API half needed no new code.
 
 ---
 
-## 9. Errors and verification
+## 10. Errors and verification
 
 ### The two 403 bodies you will see
 
@@ -541,12 +630,17 @@ cancel, and a founder on reviewed-draft all return:
 | Cancel ends document access, refuses comments, keeps the thread readable | ✅ verified live |
 | Mentor 403; cross-tenant 404 | ✅ verified live |
 | Advisor notified per request, copy carries no address | ✅ verified live |
+| The workspace is told when a draft returns; the advisor who sent it is not | ✅ verified live |
+| Row 46's copy: one comment reads "1 comment", and a nameless advisor reads "Your legal advisor" | ✅ verified live |
+| The advisor's shape is exactly its eleven keys, so a new founder field cannot leak in | ⚠️ API tests only |
 | Unauthenticated → 401 | ⚠️ the API test accepts 401 **or** 403; handle both |
 
 ### Capture map
 
-Every body above comes from `e2e/_captures/legal_advisor_requests/` (2026-11-21). Re-run
-`e2e/test_legal_advisor_requests.py` against a live server to regenerate.
+Every body above comes from `e2e/_captures/legal_advisor_requests/`, regenerated in full on
+**2026-12-07** against the post-review code. Re-run `e2e/test_legal_advisor_requests.py` against
+a live server to regenerate. Every id and timestamp in this guide comes from that one run, so the
+bodies tell a single consistent story: the same request id runs through sections 2 to 8.
 
 | Section | Capture |
 |---|---|
@@ -564,4 +658,5 @@ Every body above comes from `e2e/_captures/legal_advisor_requests/` (2026-11-21)
 | comment after cancel 409 | `comment_after_cancel_409.json` |
 | mentor 403 | `mentor_forbidden.json` |
 | cross-tenant 404 | `cross_tenant_404.json` |
-| advisor's inbox | `advisor_inbox.json` *(not pasted; §5 covers the notification copy)* |
+| advisor's inbox, `...created` | `advisor_inbox.json` *(pasted in §8)* |
+| founder's inbox, `...returned` | `founder_inbox_returned.json` *(pasted in §8)* |

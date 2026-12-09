@@ -774,7 +774,8 @@ SPECS: dict[str, NotifSpec] = {
         lambda p: (
             f"{p.get('advisor_name') or 'Your legal advisor'} returned "
             f"{p.get('document_title') or 'a document'} with "
-            f"{p.get('comment_count', 0)} comments"
+            f"{p.get('comment_count', 0)} "
+            f"{'comment' if p.get('comment_count') == 1 else 'comments'}"
         ),
         lambda _p: "Open request",
     ),

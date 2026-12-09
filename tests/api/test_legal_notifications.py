@@ -278,6 +278,56 @@ def test_the_request_title_names_the_founder_and_the_document(db):
     assert notes[0].title == "Ada Founder requested your review of Supplier Agreement"
 
 
+RETURNED_PAYLOAD = {
+    "request_id": "22222222-2222-2222-2222-222222222222",
+    "document_title": "Supplier Agreement",
+}
+
+
+def _publish_returned(db, startup, **extra):
+    event_bus.publish(
+        db,
+        "legal.advisor_request.returned",
+        {"startup_id": str(startup.id), **RETURNED_PAYLOAD, **extra},
+    )
+    db.flush()
+    return db.query(Notification).filter_by(type="legal.advisor_request.returned").all()
+
+
+def test_the_return_title_names_the_advisor_when_they_have_one(db):
+    registry.register()
+    _founder, startup, _others = _workspace_with_every_role(db)
+    notes = _publish_returned(db, startup, advisor_name="Bisi Counsel", comment_count=1)
+    assert notes[0].title == "Bisi Counsel returned Supplier Agreement with 1 comment"
+
+
+def test_the_return_title_pluralises_the_comment_count(db):
+    """Gap row 46's copy. One comment reads "comment", and anything else reads "comments",
+    following the registry's own idiom for `funding.grant.matched` two entries above."""
+    registry.register()
+    _founder, startup, _others = _workspace_with_every_role(db)
+
+    many = _publish_returned(db, startup, advisor_name="Bisi Counsel", comment_count=3)
+    assert many[0].title.endswith("with 3 comments")
+
+    for n in many:
+        db.delete(n)
+    db.flush()
+
+    none_yet = _publish_returned(db, startup, advisor_name="Bisi Counsel", comment_count=0)
+    assert none_yet[0].title.endswith("with 0 comments")
+
+
+def test_a_nameless_advisor_is_called_their_role_not_a_team_member(db):
+    """`owner_map` substitutes "A team member" for a member with no name, which is right in a
+    list of comment authors and wrong in this sentence: an external lawyer is not a team member.
+    `returned_payload` therefore passes None so the spec's own fallback can run."""
+    registry.register()
+    _founder, startup, _others = _workspace_with_every_role(db)
+    notes = _publish_returned(db, startup, advisor_name=None, comment_count=2)
+    assert notes[0].title == "Your legal advisor returned Supplier Agreement with 2 comments"
+
+
 def test_the_request_copy_carries_no_email_address(db):
     registry.register()
     _founder, startup, others = _workspace_with_every_role(db)

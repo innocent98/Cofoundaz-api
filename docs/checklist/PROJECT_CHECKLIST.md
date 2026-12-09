@@ -42,7 +42,7 @@
 | 15 Investor Readiness | ✅ A-D | #216 #219 #221 #236; hidden until Adebayo says |
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
-| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests with Victoria (D-LEG-9..15 accepted 2026-11-18); slice 3 Backlog |
+| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests PR #254 (0113), lead-reviewed and remediated 2026-12-07; slice 3 Backlog |
 | Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B `feature/idea-coach-api-b` (0112) PR open; C, FE planned |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251; FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
 | Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (not executed). Testers re-register, prod starts empty (decided 2026-12-03). Blocked on: prod env PR, sync PR so `main` can fast-forward. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
@@ -2447,7 +2447,7 @@ the number Module 09 carried on its branch before being renumbered to `0041_vali
 so Alembic refused to run and the database was also missing all six Finance tables. Rebuilt from
 zero. The test suite builds its own schema from the models, so nothing was lost.
 
-## 🟡 Module 13 — Legal & Compliance — *slice 1 MERGED: #214 (`3386fc06`, 2026-11-13, migration `0106_legal`), disclaimer fix #248; slice 2 (Advisor Requests) BUILT on `feature/legal-advisor-requests` (migration `0110_legal_advisor_requests`, PR pending); slice 3 not started*
+## 🟡 Module 13 — Legal & Compliance — *slice 1 MERGED: #214 (`3386fc06`, 2026-11-13, migration `0106_legal`), disclaimer fix #248; slice 2 (Advisor Requests) BUILT on `feature/legal-advisor-requests` (migration `0113_legal_advisor_requests`, PR #254 open, lead-reviewed and remediated 2026-12-07); slice 3 not started*
 
 _Three data-backed surfaces under `/api/v1/legal`: **entity formation** (a per-jurisdiction
 checklist whose steps live in code — only progress is stored), the **IP tracker** (trademarks,
@@ -2511,13 +2511,13 @@ team member + **legal advisor** read, founder + team member write. Spec
       compliance item (PRD 13.4) · `owner` and linked docs on a compliance item (PRD 13.5) · proof as
       a Documents record (`proof_doc_id`) rather than a key on the row · scheduler batch cap +
       `ScheduledRun` anti-join, deleting stored proof after the commit — see SOP Follow-ups
-**Slice 2 — 13.6 Legal Advisor Requests (gap rows 41 to 47), built 2026-11-22:**
+**Slice 2 — 13.6 Legal Advisor Requests (gap rows 41 to 47), built 2026-11-22, lead-reviewed and remediated 2026-12-07:**
 - [x] Product calls first, as asked: `D-LEG-9..15` (accepted 2026-11-18) and `D-LEG-16..18`
       (accepted 2026-11-19 with two conditions), all in FE repo `docs/checklist/legal-prd-gaps.md`.
       `D-LEG-16` came out of reading Documents before writing code: `DocumentGrant` and
       `DocumentVersion` exist only for rich documents, so neither covers the uploaded PDF a
       founder actually wants reviewed
-- [x] One table + status enum + migration `0110_legal_advisor_requests` — nullable `document_id` /
+- [x] One table + status enum + migration `0113_legal_advisor_requests` — nullable `document_id` /
       `file_id` with `ck_advisor_requests_target` enforcing exactly one, mirroring
       `ck_document_shares_target`; `returned_file_id` for the draft that comes back
 - [x] Founder side: create (validating the attachment, the scan and the advisor's live membership
@@ -2533,22 +2533,41 @@ team member + **legal advisor** read, founder + team member write. Spec
       table; the advisor's **first comment** moves the request to `in_review` (D-LEG-17)
 - [x] Reviewed draft through **Documents' own upload** (15 MB cap, its allowlist, magic-byte sniff,
       virus scan) per the lead's condition 2, which is why a lawyer can return a `.docx` where
-      slice 1's proof sniff took PNG / JPEG / PDF only. **It is a new file, never a
-      `DocumentVersion`** — an advisor can author no version, which supersedes part of `D-LEG-12`
+      slice 1's proof sniff took PNG / JPEG / PDF only. **`D-LEG-12`, settled 2026-12-04 after I
+      was first overruled and then upheld:** a draft against a **rich document** writes a new
+      `DocumentVersion` authored by **the requester** (an advisor can author none, since every
+      document write is founder + team member), with `announce=False` so the return notification
+      is not doubled; a draft against an **uploaded file** writes none, because file versioning
+      does not exist in Documents
 - [x] Cancel, terminal: 409 on a repeat and 409 on a completed review, no reopen (D-LEG-14)
 - [x] Notification to the named advisor (row 47), delivery narrowed by a recipient function and
       listed in `DIRECT` rather than `READ_ROLES` — the coverage test caught that
 - [x] Row 39's API half needs **no new endpoint**: 13.3 calls `POST /advisor-requests` with the
-      contract's id, and finds advisors from `GET /team/members`. Documented as §8 of the FE guide
-- [x] Tests — **74 API** + 7 model + 9 notification · ruff / black / isort / mypy (558 files) clean
-      · `alembic check` reports no new upgrade operations
-- [x] Live E2E `e2e/test_legal_advisor_requests.py` — **passed on the first run**, 15 captures in
-      `e2e/_captures/legal_advisor_requests/`
+      contract's id, and finds advisors from `GET /team/members`. Documented as §9 of the FE guide
+- [x] Tests — **140 legal** (89 API + 29 notification + 22 model and migration) and the **129**
+      notification-subsystem tests, run in full because the copy fix touched shared `registry.py`
+      · ruff / black / isort / mypy (567 files) / bandit clean · pylint 9.84 · `alembic check`
+      reports no new upgrade operations, and the chain applies from an empty database
+- [x] Live E2E `e2e/test_legal_advisor_requests.py` — **passed on the first run**, and
+      **regenerated in full on 2026-12-07** against the post-review code: 16 captures in
+      `e2e/_captures/legal_advisor_requests/`, every id and timestamp in the FE guide traced back
+      to that one run
 - [x] FE guide `docs/fe-integration-guide-legal-advisor-requests.md` (bodies verified against the
       captures) · SOP `docs/sop/2026-11-22-legal-advisor-requests.md`
-- [ ] _Follow-ups:_ `MAX_DRAFT_BYTES` duplicates Documents' private 15 MB cap · `author.name` can
-      be null while `requested_by.name` cannot (two different name helpers) · repeated requests to
-      one advisor do not collapse into a single notification — see SOP Follow-ups
+- [x] **Review remediation (2026-12-07):** row lock on the three mutating paths · `_own_comment`
+      admits `advisor_request` · rate limits on the four write/render routes · an unclean file on
+      create is **422 with a `field_errors` entry**, not 409 · `comment_count` on the founder
+      shape for row 46's copy · the `legal.advisor_request.returned` notification to
+      `CORE_ROLES` · the new category starts with email **off** (D-NOT-2) except the advisor's own
+      `created` mail
+- [x] **Two things the re-capture caught that no test had:** `comment_count` leaked into the
+      advisor's shape, because that serializer works by subtraction and so fails open (now pinned
+      to its exact eleven keys) · the return title read "with 1 comments" and called a nameless
+      external lawyer "A team member". The plural bug had been **asserted as correct** by my own
+      test, which is why review could not see it
+- [ ] _Follow-ups:_ `MAX_DRAFT_BYTES` duplicates Documents' private 15 MB cap · repeated requests
+      to one advisor do not collapse into a single notification · Low-2, Low-4, Low-5, Low-6 and
+      Low-8 left as pre-existing and shared with Documents — see SOP Follow-ups
 
 - [ ] _Backlog:_ 13.2 Contract Templates and 13.3 AI Contract Review (slice 3).
 - [ ] _Not this slice (kept for the record):_ 13.2 / 13.3 / 13.6 Their FE pages exist against the mock hook; the gap list itemises
@@ -3512,7 +3531,7 @@ Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clari
       above. SOPs `docs/sop/2026-09-29-finance-slice{1,2,3}.md` + `docs/sop/2026-09-30-finance-slice4a.md`,
       FE guides `docs/fe-integration-guide-finance-{cashflow,runway,invoices,expenses}.md`.
 - [x] **Module 19 — Calendar** — *✅ merged 2026-10-12 (PR #119); see its own section above* · brief `docs/handoff/module-19-calendar.md`
-- [ ] **Module 13 — Legal & Compliance** — *🟡 Slice 1 merged (#214, migration `0106_legal`, 211 tests, live e2e + 20 captures); Slice 2 (Advisor Requests) built on `feature/legal-advisor-requests` (migration `0110_legal_advisor_requests`, 90 tests, live e2e + 15 captures, PR pending); see its own section above. Slice 3 (templates + AI review) not started* · brief `docs/handoff/module-13-legal-compliance.md` · gap list FE repo `docs/checklist/legal-prd-gaps.md`
+- [ ] **Module 13 — Legal & Compliance** — *🟡 Slice 1 merged (#214, migration `0106_legal`, 211 tests, live e2e + 20 captures); Slice 2 (Advisor Requests) built on `feature/legal-advisor-requests` (migration `0113_legal_advisor_requests`, 140 tests, live e2e + 16 captures, PR #254 open and remediated 2026-12-07); see its own section above. Slice 3 (templates + AI review) not started* · brief `docs/handoff/module-13-legal-compliance.md` · gap list FE repo `docs/checklist/legal-prd-gaps.md`
   - [ ] Slice 1 — Entity Formation checklist (code-defined catalog + per-startup progress) · IP Tracker CRUD ·
         Compliance Calendar CRUD (derived status, optional proof upload) · 14/7/1-day + overdue reminders on the scheduler
         · **settled (#125):** legal_advisor read-only · `legal_entities` deferred · **recurrence IN** (anchor-day

@@ -328,6 +328,45 @@ def test_the_advisors_shape_carries_no_user_ids(client, db):
     # Resource ids DO stay: the advisor needs them to fetch the document.
     assert row["attachment"]["id"]
 
+
+def test_the_advisors_shape_is_exactly_this_key_set(client, db):
+    """`serialize_for_advisor` subtracts from the founder's shape, so it fails open: any field
+    added there arrives in the advisor's view unless it is explicitly stripped.
+
+    The absence assertions above name only the keys that must be gone, so they cannot catch a
+    NEW key. `comment_count` reached the advisor that way once. Pinning the whole set is what
+    makes the narrower shape a decision rather than an accident.
+    """
+    w = _workspace(db)
+    made = client.post(
+        REQUESTS, json=_body(w, document_id=str(_doc(db, w["startup"]).id)), headers=w["fh"]
+    )
+    assert made.status_code == 200, made.text
+
+    listed = client.get(REQUESTS, headers=w["ah"])
+    assert listed.status_code == 200, listed.text
+    row = listed.json()["data"]["advisor_requests"][0]
+
+    expected = {
+        "id",
+        "subject",
+        "note",
+        "status",
+        "attachment",
+        "returned_file",
+        "returned_at",
+        "cancelled_at",
+        "requested_by",
+        "created_at",
+        "updated_at",
+    }
+    assert set(row) == expected
+
+    # The single-request route serves the same shape, so it cannot drift from the list.
+    one = client.get(f"{REQUESTS}/{row['id']}", headers=w["ah"])
+    assert one.status_code == 200, one.text
+    assert set(one.json()["data"]) == expected
+
     # And the founder's own view still carries the fuller shape.
     founder_view = client.get(REQUESTS, headers=w["fh"])
     assert founder_view.status_code == 200, founder_view.text
@@ -1056,8 +1095,12 @@ def test_returning_a_draft_tells_the_writers_and_not_the_advisor(client, db, _lo
     # The workspace's writers, and NOT the advisor: they are the one who returned it.
     assert {n.user_id for n in notes} == {w["founder"].id, w["member"].id}
     assert w["advisor"].id not in {n.user_id for n in notes}
-    # Names and a count, never an address.
-    assert notes[0].title.endswith("with 1 comments")
+    # Names and a count, never an address. ONE comment reads "comment": this assertion said
+    # "1 comments" until 2026-12-07, which is how the plural bug passed review. The advisor here
+    # never set a name, so the title uses the spec's "Your legal advisor" and not owner_map's
+    # "A team member", which would read as a factual error about an external lawyer.
+    assert notes[0].title.startswith("Your legal advisor returned ")
+    assert notes[0].title.endswith("with 1 comment")
     assert "@" not in notes[0].title
 
 

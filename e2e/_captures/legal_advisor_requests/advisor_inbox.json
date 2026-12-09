@@ -2,72 +2,72 @@
   "data": {
     "notifications": [
       {
-        "id": "26acf789-e0ed-48cc-a3ae-858ed00b7b14",
+        "id": "d0a9845a-b7b3-4909-affd-51feb7178722",
         "type": "legal.advisor_request.created",
         "title": "Ada Founder requested your review of supplier-agreement.pdf",
         "body": "Open request",
         "data": {
-          "request_id": "10d82a0f-7626-44b1-a662-27db8a7980f2",
-          "startup_id": "2ffdff79-b9d6-4a19-879b-733e4c6893af",
+          "request_id": "55573995-2f50-40cc-9c57-8f8a5eef0dbd",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f",
           "founder_name": "Ada Founder",
           "document_title": "supplier-agreement.pdf",
-          "advisor_user_id": "ef3988fe-b66a-47e0-a05b-c028bf003590"
+          "advisor_user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "legal",
-        "created_at": "2026-11-21T23:04:31.104538+00:00"
+        "created_at": "2026-12-07T12:55:28.574124+00:00"
       },
       {
-        "id": "53ea6eaa-8697-4be6-9b9c-89817958d85f",
+        "id": "a54f5541-eaf7-463d-aec6-e195b76e5b8f",
         "type": "legal.advisor_request.created",
         "title": "Ada Founder requested your review of supplier-agreement.pdf",
         "body": "Open request",
         "data": {
-          "request_id": "f7b3e12e-0983-4d58-b5a9-f267027eaa1c",
-          "startup_id": "2ffdff79-b9d6-4a19-879b-733e4c6893af",
+          "request_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f",
           "founder_name": "Ada Founder",
           "document_title": "supplier-agreement.pdf",
-          "advisor_user_id": "ef3988fe-b66a-47e0-a05b-c028bf003590"
+          "advisor_user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "legal",
-        "created_at": "2026-11-21T23:04:28.250334+00:00"
+        "created_at": "2026-12-07T12:55:27.169472+00:00"
       },
       {
-        "id": "9800654a-9beb-4d54-b572-5451e8659e67",
+        "id": "cb5503d8-d7e7-43ed-911b-a826079703cb",
         "type": "workspace.member.joined",
         "title": "A new member joined your workspace",
         "body": "",
         "data": {
           "role": "mentor",
-          "user_id": "1bb51581-2fca-40dc-8731-f139c7cca1ca",
-          "startup_id": "2ffdff79-b9d6-4a19-879b-733e4c6893af"
+          "user_id": "febad8f8-c999-42d6-a0ca-7a6ee6d56aff",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "team",
-        "created_at": "2026-11-21T23:04:21.940165+00:00"
+        "created_at": "2026-12-07T12:55:26.021240+00:00"
       },
       {
-        "id": "9e264ae2-ec84-4c2e-84f1-2736753aab90",
+        "id": "6460b3fe-6c1b-4f03-aeec-86660afd438c",
         "type": "workspace.member.joined",
         "title": "A new member joined your workspace",
         "body": "",
         "data": {
           "role": "legal_advisor",
-          "user_id": "8a106b45-e8df-4031-a958-5c65e764f2fd",
-          "startup_id": "2ffdff79-b9d6-4a19-879b-733e4c6893af"
+          "user_id": "a8dcd99c-7197-4a33-a934-623b91ad4e76",
+          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "team",
-        "created_at": "2026-11-21T23:04:19.091919+00:00"
+        "created_at": "2026-12-07T12:55:24.102032+00:00"
       }
     ],
     "next_cursor": null

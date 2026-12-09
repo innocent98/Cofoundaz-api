@@ -225,12 +225,18 @@ def serialize_for_advisor(db: Session, rows: list[AdvisorRequest]) -> list[dict[
     ids to fetch them. `advisor` is dropped entirely, because it is always the viewer and would
     only hand them their own id back. `created_by` becomes `requested_by` with the founder's
     NAME, since the advisor must know who asked, and `owner_map`'s own contract guarantees that
-    is never any part of an address (D-LEG-15).
+    is never any part of an address (D-LEG-15). `comment_count` is dropped because it exists for
+    gap row 46's founder copy ("returned with n comments"); the advisor has no copy needing it and
+    reads the thread itself.
+
+    This serializer SUBTRACTS from the founder's, so it fails open: a field added there arrives
+    here unless it is named below. `test_the_advisors_shape_is_exactly_this_key_set` pins the set
+    so that cannot happen silently again.
     """
     full = serialize_requests(db, rows)
     return [
         {
-            **{k: v for k, v in r.items() if k not in ("advisor", "created_by")},
+            **{k: v for k, v in r.items() if k not in ("advisor", "created_by", "comment_count")},
             "requested_by": {"name": r["created_by"]["name"]} if r["created_by"] else None,
         }
         for r in full
@@ -628,10 +634,15 @@ def returned_payload(db: Session, row: AdvisorRequest) -> dict[str, Any]:
     attachment = _attachment(row, titles)
     people = owner_map(db, {row.advisor_user_id} if row.advisor_user_id else set())
     advisor = people.get(row.advisor_user_id) if row.advisor_user_id else None
+    # `owner_map` substitutes NAMELESS_MEMBER for a member who never set a name, which is right
+    # in a list of comment authors but wrong in this sentence: the title would read "A team
+    # member returned your contract" about an EXTERNAL lawyer. Passing None instead lets the
+    # spec's own fallback ("Your legal advisor") run, which it otherwise never can.
+    advisor_name = advisor["name"] if advisor else None
     return {
         "startup_id": str(row.startup_id),
         "request_id": str(row.id),
-        "advisor_name": advisor["name"] if advisor else None,
+        "advisor_name": None if advisor_name == NAMELESS_MEMBER else advisor_name,
         "document_title": attachment["title"] if attachment else None,
         "comment_count": _comment_counts(db, [row]).get(row.id, 0),
     }

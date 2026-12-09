@@ -278,3 +278,29 @@ def test_advisor_request_journey(base_url, make_verified_user, unique_email, mai
         assert "requested your review of" in mine_notes[0]["title"]
         assert "@" not in mine_notes[0]["title"]
         capture("legal_advisor_requests", "advisor_inbox", inbox)
+
+        # 13. The workspace was told the draft came back. The audience is the workspace's
+        # writers, so the advisor who sent it is NOT told about their own return, and the title
+        # is gap row 46's copy, which is the only thing `comment_count` exists to feed.
+        founder_inbox = c.get("/api/v1/notifications", headers=wh)
+        assert founder_inbox.status_code == 200, founder_inbox.text
+        returned_notes = [
+            n
+            for n in founder_inbox.json()["data"]["notifications"]
+            if n["type"] == "legal.advisor_request.returned"
+        ]
+        assert len(returned_notes) == 1, founder_inbox.text
+        title = returned_notes[0]["title"]
+        # Row 46's copy, pinned exactly. The advisor here never set a name, so the title uses the
+        # spec's "Your legal advisor" rather than owner_map's "A team member", which would read as
+        # a factual error about an external lawyer. One comment reads "comment", not "comments".
+        assert title == "Your legal advisor returned supplier-agreement.pdf with 1 comment", title
+        assert "@" not in title, title
+        capture("legal_advisor_requests", "founder_inbox_returned", founder_inbox)
+
+        # The advisor's own inbox, read above, carries no return notification.
+        assert not [
+            n
+            for n in inbox.json()["data"]["notifications"]
+            if n["type"] == "legal.advisor_request.returned"
+        ]
