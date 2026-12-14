@@ -505,7 +505,7 @@ def test_forbidden_roles_cannot_read_the_document(client, db, role, _local_stora
     rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
     _u, _s, h = _member(db, role=role, startup=w["startup"])
     resp = client.get(f"{REQUESTS}/{rid}/document", headers=h)
-    assert resp.status_code == 403, resp.text
+    assert resp.status_code == 404, resp.text
 
 
 def test_a_cancelled_request_stops_serving_the_document(client, db, _local_storage):
@@ -671,9 +671,9 @@ def test_forbidden_roles_cannot_touch_the_thread(client, db, role):
     rid = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
     _u, _s, h = _member(db, role=role, startup=w["startup"])
     read = _comments(client, rid, h)
-    assert read.status_code == 403, read.text
+    assert read.status_code == 404, read.text
     post = _say(client, rid, h)
-    assert post.status_code == 403, post.text
+    assert post.status_code == 404, post.text
 
 
 def test_a_cancelled_request_refuses_new_comments(client, db):
@@ -848,7 +848,7 @@ def test_forbidden_roles_cannot_return_a_draft(client, db, role, _local_storage)
     rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
     _u, _s, h = _member(db, role=role, startup=w["startup"])
     resp = _send_draft(client, rid, h)
-    assert resp.status_code == 403, resp.text
+    assert resp.status_code == 404, resp.text
 
 
 # --- cancel (task 7, D-LEG-14) -----------------------------------------------------------------
@@ -1207,3 +1207,157 @@ def test_a_nameless_comment_author_reads_the_same_as_everywhere_else(client, db)
     detail = client.get(f"{REQUESTS}/{rid}", headers=w["fh"])
     assert detail.status_code == 200, detail.text
     assert detail.json()["data"]["advisor"]["name"] == "A team member"
+
+
+# --- D-LEG-16: one request is a 404 for anyone it does not concern -------------------------------
+
+PER_REQUEST_READS = ["", "/document", "/comments"]
+
+
+@pytest.mark.parametrize("suffix", PER_REQUEST_READS)
+@pytest.mark.parametrize("role", FORBIDDEN_ROLES)
+def test_forbidden_roles_get_404_on_one_request(client, db, role, suffix, _local_storage):
+    w = _workspace(db)
+    rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
+    _u, _s, h = _member(db, role=role, startup=w["startup"])
+    resp = client.get(f"{REQUESTS}/{rid}{suffix}", headers=h)
+    assert resp.status_code == 404, resp.text
+
+
+@pytest.mark.parametrize("suffix", PER_REQUEST_READS)
+def test_a_non_member_naming_this_workspace_gets_404(client, db, suffix, _local_storage):
+    w = _workspace(db)
+    rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
+    _u, _s, other = _member(db)
+    spoofed = {**other, "X-Workspace-Id": str(w["startup"].id)}
+    resp = client.get(f"{REQUESTS}/{rid}{suffix}", headers=spoofed)
+    assert resp.status_code == 404, resp.text
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"status": MembershipStatus.removed}, {"role": MembershipRole.mentor}],
+    ids=["removed", "re-roled"],
+)
+def test_an_advisor_who_loses_the_seat_cannot_read_the_document(client, db, change, _local_storage):
+    w = _workspace(db)
+    rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
+    assert client.get(f"{REQUESTS}/{rid}/document", headers=w["ah"]).status_code == 200
+
+    db.query(Membership).filter_by(user_id=w["advisor"].id, startup_id=w["startup"].id).update(
+        change
+    )
+    db.flush()
+
+    resp = client.get(f"{REQUESTS}/{rid}/document", headers=w["ah"])
+    assert resp.status_code == 404, resp.text
+
+
+def test_a_file_pending_its_scan_is_404_on_read(client, db, _local_storage):
+    w = _workspace(db)
+    file = _stored_file(db, w["startup"])
+    rid = _make(client, w, file_id=str(file.id))
+    file.scan_status = ScanStatus.pending
+    db.flush()
+    resp = client.get(f"{REQUESTS}/{rid}/document", headers=w["ah"])
+    assert resp.status_code == 404, resp.text
+
+
+def test_the_ascii_download_name_drops_backslashes(client, db, _local_storage):
+    w = _workspace(db)
+    file = _stored_file(db, w["startup"])
+    file.filename = "a\\b\\.pdf"
+    db.flush()
+    rid = _make(client, w, file_id=str(file.id))
+    resp = client.get(f"{REQUESTS}/{rid}/document", headers=w["ah"])
+    assert resp.status_code == 200, resp.text
+    assert 'filename="ab.pdf";' in resp.headers["content-disposition"]
+
+
+def test_a_cancel_landing_during_the_upload_wins_and_the_object_is_removed(
+    client, db, tmp_path, monkeypatch, _local_storage
+):
+    """The upload is stored BEFORE the row is locked, so a cancel can commit in between. The
+    locked re-read must see it, not the copy loaded before the upload."""
+    from sqlalchemy import text
+
+    from app.services.legal import advisor_requests as svc
+
+    w = _workspace(db)
+    rid = _make(client, w, file_id=str(_stored_file(db, w["startup"]).id))
+    before = {p for p in tmp_path.rglob("*") if p.is_file()}
+    real = svc.upload_file
+
+    def _upload_then_cancel(*args, **kwargs):
+        row = real(*args, **kwargs)
+        # Raw SQL, so the session's loaded AdvisorRequest stays stale, as a second
+        # connection's commit would leave it.
+        db.execute(
+            text(
+                "UPDATE advisor_requests SET status = 'cancelled', cancelled_at = now() "
+                "WHERE id = :id"
+            ),
+            {"id": rid},
+        )
+        return row
+
+    monkeypatch.setattr(svc, "upload_file", _upload_then_cancel)
+    resp = _send_draft(client, rid, w["ah"])
+
+    assert resp.status_code == 409, resp.text
+    assert resp.json()["error"]["code"] == "REQUEST_CANCELLED"
+    assert {p for p in tmp_path.rglob("*") if p.is_file()} == before
+
+
+# --- the thread goes with the request (comments point at it softly, no FK) -----------------------
+
+
+def _orphans(db, rid):
+    from app.db.models.comment import Comment
+
+    return db.query(Comment).filter_by(entity_type="advisor_request", entity_id=rid).count()
+
+
+def test_deleting_the_document_removes_the_thread(client, db):
+    from app.services.documents.service import delete_document
+
+    w = _workspace(db)
+    doc = _doc(db, w["startup"])
+    rid = _make(client, w, document_id=str(doc.id))
+    assert _say(client, rid, w["ah"]).status_code == 200
+    assert _orphans(db, rid) == 1
+
+    delete_document(db, doc)
+
+    assert _orphans(db, rid) == 0
+
+
+def test_purging_a_trashed_document_removes_the_thread(client, db):
+    from app.services.documents.service import purge_expired_documents
+
+    w = _workspace(db)
+    doc = _doc(db, w["startup"])
+    rid = _make(client, w, document_id=str(doc.id))
+    assert _say(client, rid, w["ah"]).status_code == 200
+    doc.trashed_at = datetime.now(UTC) - timedelta(days=400)
+    db.flush()
+
+    purge_expired_documents(db, now=datetime.now(UTC))
+
+    assert _orphans(db, rid) == 0
+
+
+def test_deleting_the_file_removes_the_thread_and_leaves_other_threads(client, db):
+    from app.services.documents.files import delete_file
+
+    w = _workspace(db)
+    file = _file(db, w["startup"])
+    rid = _make(client, w, file_id=str(file.id))
+    keep = _make(client, w, document_id=str(_doc(db, w["startup"]).id))
+    assert _say(client, rid, w["ah"]).status_code == 200
+    assert _say(client, keep, w["ah"]).status_code == 200
+
+    delete_file(db, file)
+
+    assert _orphans(db, rid) == 0
+    assert _orphans(db, keep) == 1

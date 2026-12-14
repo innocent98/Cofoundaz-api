@@ -3,12 +3,12 @@ from datetime import UTC, date, datetime
 from typing import Any
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Header, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_verified_user
+from app.api.deps import get_current_user, get_verified_user
 from app.core.envelope import success_response
-from app.core.errors import AppError, Forbidden
+from app.core.errors import AppError, Forbidden, NotFound
 from app.core.rate_limit import limiter
 from app.db.models.enums import (
     LEGAL_ROLES,
@@ -21,7 +21,7 @@ from app.db.models.enums import (
 from app.db.models.membership import Membership
 from app.db.models.user import User
 from app.db.session import get_db
-from app.db.tenancy import require_role
+from app.db.tenancy import require_role, resolve_workspace
 from app.platform.events import event_bus
 from app.schemas.legal import (
     AdvisorRequestCommentCreate,
@@ -46,6 +46,22 @@ router = APIRouter()
 # AUDIENCE map, so a reminder naming a filing can never reach a role this would 403.
 _legal_reader = require_role(*LEGAL_ROLES)
 _legal_writer = require_role(MembershipRole.founder, MembershipRole.team_member)
+
+
+def _legal_request_reader(
+    x_workspace_id: uuid.UUID = Header(..., alias="X-Workspace-Id"),  # noqa: B008
+    user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> Membership:
+    """`_legal_reader` for routes naming ONE advisor request: a non-member or a role outside
+    Legal gets the same 404 as an unknown id (D-LEG-16), never a 403."""
+    try:
+        membership = resolve_workspace(db, user, x_workspace_id)
+    except Forbidden:
+        raise NotFound() from None
+    if membership.role not in LEGAL_ROLES:
+        raise NotFound()
+    return membership
 
 
 # --- formation ---------------------------------------------------------------------------------
@@ -373,7 +389,7 @@ def list_advisor_requests(
 @router.get("/advisor-requests/{request_id}", response_model=dict[str, Any])
 def get_advisor_request(
     request_id: uuid.UUID,
-    membership: Membership = Depends(_legal_reader),  # noqa: B008
+    membership: Membership = Depends(_legal_request_reader),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
@@ -395,7 +411,7 @@ def get_advisor_request(
 def download_advisor_request_document(
     request: Request,
     request_id: uuid.UUID,
-    membership: Membership = Depends(_legal_reader),  # noqa: B008
+    membership: Membership = Depends(_legal_request_reader),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> Response:
@@ -416,7 +432,8 @@ def download_advisor_request_document(
     # Mirrors documents._file_response: quotes and newlines stripped so a crafted filename
     # cannot inject a header, an ASCII fallback, and the UTF-8 form for everyone else.
     safe = filename.replace('"', "").replace("\r", "").replace("\n", "")
-    ascii_name = safe.encode("ascii", "ignore").decode().strip() or "document"
+    # A backslash would escape the closing quote of the quoted ASCII form.
+    ascii_name = safe.replace("\\", "").encode("ascii", "ignore").decode().strip() or "document"
     return Response(
         content=content,
         media_type=content_type,
@@ -434,7 +451,7 @@ def download_advisor_request_document(
 @router.get("/advisor-requests/{request_id}/comments", response_model=dict[str, Any])
 def list_advisor_request_comments(
     request_id: uuid.UUID,
-    membership: Membership = Depends(_legal_reader),  # noqa: B008
+    membership: Membership = Depends(_legal_request_reader),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
@@ -463,7 +480,7 @@ def create_advisor_request_comment(
     request: Request,
     request_id: uuid.UUID,
     payload: AdvisorRequestCommentCreate,
-    membership: Membership = Depends(_legal_reader),  # noqa: B008
+    membership: Membership = Depends(_legal_request_reader),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
@@ -500,7 +517,7 @@ async def upload_reviewed_draft(
     request: Request,
     request_id: uuid.UUID,
     file: UploadFile = File(...),  # noqa: B008
-    membership: Membership = Depends(_legal_reader),  # noqa: B008
+    membership: Membership = Depends(_legal_request_reader),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
@@ -514,14 +531,13 @@ async def upload_reviewed_draft(
 
     Reads one byte past the cap, so an oversized file is refused without buffering all of it.
     """
-    row = advisor_svc.get_request(
+    # Authorise before reading the body. No lock yet: the service locks after storing the upload.
+    advisor_svc.get_request(
         db,
         startup_id=membership.startup_id,
         request_id=request_id,
         viewer_id=user.id,
         viewer_role=membership.role,
-        # Med-1: this route CHANGES the status, so the row is locked for the transaction.
-        lock=True,
     )
     if not advisor_svc.is_advisor(membership.role):
         raise Forbidden()
@@ -542,8 +558,10 @@ async def upload_reviewed_draft(
         )
     updated = advisor_svc.return_reviewed_draft(
         db,
-        row=row,
+        startup_id=membership.startup_id,
+        request_id=request_id,
         actor_id=user.id,
+        viewer_role=membership.role,
         filename=filename,
         content_type=content_type,
         content=content,

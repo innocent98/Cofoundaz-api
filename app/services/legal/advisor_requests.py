@@ -39,6 +39,7 @@ from app.services.documents.export import render_pdf
 from app.services.documents.files import upload_file
 from app.services.documents.template_defs import disclaimer_for
 from app.services.documents.versions import snapshot
+from app.services.legal.advisor_cleanup import ENTITY_TYPE
 from app.services.legal.errors import _validation
 from app.services.team import service as team_svc
 
@@ -315,7 +316,9 @@ def get_request(
     `cancelled`, re-opening a closed request and handing the advisor back their access.
     """
     q = db.query(AdvisorRequest).filter_by(id=request_id, startup_id=startup_id)
-    row = (q.with_for_update() if lock else q).first()
+    # `populate_existing`: a caller may already hold this row from an unlocked read, and without it
+    # the locked SELECT would hand back that stale copy instead of the values just locked.
+    row = (q.with_for_update().populate_existing() if lock else q).first()
     if row is None:
         raise NotFound()
     if viewer_role == MembershipRole.legal_advisor and row.advisor_user_id != viewer_id:
@@ -404,8 +407,6 @@ def read_attachment(
 
 
 # --- the comment thread (gap row 45) ------------------------------------------------------------
-
-ENTITY_TYPE = "advisor_request"
 
 
 def _external_comment(c: dict[str, Any]) -> dict[str, Any]:
@@ -498,8 +499,10 @@ MAX_DRAFT_BYTES = 15 * 1024 * 1024
 def return_reviewed_draft(
     db: Session,
     *,
-    row: AdvisorRequest,
+    startup_id: uuid.UUID,
+    request_id: uuid.UUID,
     actor_id: uuid.UUID,
+    viewer_role: MembershipRole,
     filename: str,
     content_type: str,
     content: bytes,
@@ -529,16 +532,33 @@ def return_reviewed_draft(
     return breaks the day a real async scanner lands. Documents' own download route already
     refuses a file that is not `clean`, so the gate is there rather than here.
 
+    The upload is stored and scanned BEFORE the request row is locked, so a slow upload never
+    blocks the thread or a cancel. The status is then re-read under the lock; if the request has
+    closed meanwhile, the stored object is removed and nothing else is written.
+
     A second upload moves the pointer; earlier drafts remain ordinary library files, so nothing
     the advisor sent is ever destroyed.
     """
-    if _is_cancelled(row):
-        raise AppError(
-            "REQUEST_CANCELLED",
-            "This request was cancelled, so a reviewed draft can't be returned to it.",
-            409,
+
+    def _open_request(*, lock: bool) -> AdvisorRequest:
+        row = get_request(
+            db,
+            startup_id=startup_id,
+            request_id=request_id,
+            viewer_id=actor_id,
+            viewer_role=viewer_role,
+            lock=lock,
         )
-    startup = db.query(Startup).filter_by(id=row.startup_id).first()
+        if _is_cancelled(row):
+            raise AppError(
+                "REQUEST_CANCELLED",
+                "This request was cancelled, so a reviewed draft can't be returned to it.",
+                409,
+            )
+        return row
+
+    _open_request(lock=False)
+    startup = db.query(Startup).filter_by(id=startup_id).first()
     if startup is None:
         raise NotFound()
     file = upload_file(
@@ -556,6 +576,11 @@ def return_reviewed_draft(
         # object first rather than orphaning bytes nothing points at.
         get_storage().delete_private(file.storage_key)
         raise FileNotClean()
+    try:
+        row = _open_request(lock=True)
+    except AppError:
+        get_storage().delete_private(file.storage_key)
+        raise
     row.returned_file_id = file.id
     row.status = AdvisorRequestStatus.returned
     row.returned_at = datetime.now(UTC)
