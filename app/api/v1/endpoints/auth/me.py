@@ -16,7 +16,7 @@ from app.db.models.user import User
 from app.db.session import get_db
 from app.platform.audit import write_audit
 from app.platform.storage import get_storage
-from app.services.onboarding.workspace import is_untouched_draft
+from app.services.onboarding.workspace import is_staff_ghost_draft, is_untouched_draft
 from app.services.staff.roster import staff_role
 
 router = APIRouter()
@@ -129,6 +129,11 @@ def _me_payload(db: Session, user: User) -> dict[str, Any]:
     # Hide an untouched onboarding draft when the user belongs to another workspace: it was
     # created for an invited member by mistake (before the 2026-10-19 fix) or abandoned.
     pairs = [(m, s) for m, s in rows]
+    role = staff_role(db, user.id)
+    if role is not None:
+        # Staff are not founders (SO4): their own untouched draft (left by a sign-in while their
+        # access was revoked) must not count as a workspace, or the FE sends them to onboarding.
+        pairs = [(m, s) for m, s in pairs if not is_staff_ghost_draft(s, user.id)]
     if len(pairs) > 1:
         pairs = [(m, s) for m, s in pairs if not is_untouched_draft(s)] or pairs
     memberships = [
@@ -152,7 +157,7 @@ def _me_payload(db: Session, user: User) -> dict[str, Any]:
         "active_workspace_id": memberships[0]["startup_id"] if memberships else None,
         # "admin" / "super_admin" for platform staff, else null: the FE sends staff to the
         # console instead of founder onboarding (SO4). Only ever describes the caller.
-        "staff_role": role.value if (role := staff_role(db, user.id)) else None,
+        "staff_role": role.value if role else None,
     }
 
 

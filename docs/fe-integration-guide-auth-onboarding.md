@@ -317,8 +317,13 @@ and (API-tested) `POST /onboarding/complete` and `POST /onboarding/invites`:
 {"error": {"code": "ONBOARDING_NOT_FOR_STAFF", "message": "Staff accounts don't set up a startup. Use the admin console instead.", "field_errors": []}}
 ```
 (`PATCH` answers the same body [`onboarding_patch_admin_409`].) This applies even before the staff member turns on 2FA: a staff row is
-enough. A staff member who already owns a workspace (an old ghost from before this fix) keeps it and its state as it was; the console
-KPIs leave staff-owned workspaces and staff sign-ups out either way.
+enough. A staff member who already owns a workspace keeps it and its state as it was; the console
+KPIs leave staff-owned workspaces and staff sign-ups out either way. **Exception (2026-12-14):** an *untouched* draft of their own
+(no startup name, step ≤ 1, typically left by a sign-in while their staff access was revoked) is left out of their `/auth/me`
+`memberships` (so `active_workspace_id` is `null`) and onboarding answers the same 409 for it. A reinstated staff member therefore
+gets exactly the `me_admin` and `onboarding_state_admin_409` bodies above. *Not separately live-captured: same shapes as those
+captures; API-tested in `test_reinstated_staff_go_back_to_the_console_not_onboarding`.* No FE change: the existing "staff with no
+workspace → console" rule now applies to them.
 
 **FE:** after sign-in (password, MFA, Google) and on the verify page's Continue, read `staff_role` before `/onboarding/state`:
 `"admin"` → `/admin-portal`, `"super_admin"` → `/super-admin` (a console deep link in `next` is kept). `/onboarding` sends staff away

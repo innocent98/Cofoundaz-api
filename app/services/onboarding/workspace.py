@@ -42,12 +42,16 @@ def joined_workspace(db: Session, user: User, preferred_id: uuid.UUID | None) ->
 
 
 def _own_workspace(db: Session, user: User) -> Startup | None:
-    return (
+    """The newest workspace `user` created, ignoring a staff member's ghost draft (SO4)."""
+    own = (
         db.query(Startup)
         .filter(Startup.created_by == user.id, Startup.deleted_at.is_(None))
         .order_by(Startup.created_at.desc())
         .first()
     )
+    if own is not None and is_staff_ghost_draft(own, user.id) and staff_role(db, user.id):
+        return None
+    return own
 
 
 def is_untouched_draft(startup: Startup) -> bool:
@@ -59,6 +63,14 @@ def is_untouched_draft(startup: Startup) -> bool:
         and profile.onboarding_completed_at is None
         and profile.onboarding_step <= 1
     )
+
+
+def is_staff_ghost_draft(startup: Startup, user_id: uuid.UUID) -> bool:
+    """`user_id`'s own onboarding draft that nobody started filling in. For platform staff this
+    is a ghost workspace (SO4): typically left by a sign-in while their access was revoked, it
+    must not send them back to the wizard once they are staff again. The caller checks that
+    `user_id` is staff; the row is kept (KPIs already skip it), only hidden."""
+    return startup.created_by == user_id and is_untouched_draft(startup)
 
 
 def serialize_member_state(startup: Startup) -> dict[str, Any]:
@@ -144,7 +156,8 @@ def resolve_or_create_workspace(db: Session, user: User) -> Startup:
         .order_by(Startup.created_at.desc())
         .first()
     )
-    if existing is not None:
+    role = staff_role(db, user.id)
+    if existing is not None and not (role is not None and is_staff_ghost_draft(existing, user.id)):
         return existing
     if joined_any_workspace(db, user) is not None:
         # A member (they accepted an invitation) is not a founder: no draft of their own.
@@ -153,9 +166,10 @@ def resolve_or_create_workspace(db: Session, user: User) -> Startup:
             message="You joined a workspace as a team member, so there is no startup to set up.",
             http_status=409,
         )
-    if staff_role(db, user.id) is not None:
+    if role is not None:
         # Staff run the console; a founder draft of their own would be a ghost workspace that
-        # inflates the KPIs (SO4). A workspace they already own is left as it is.
+        # inflates the KPIs (SO4). A workspace they already own is left as it is, unless it is
+        # an untouched draft (e.g. made by a sign-in while revoked): then it is refused too.
         raise AppError(
             code="ONBOARDING_NOT_FOR_STAFF",
             message="Staff accounts don't set up a startup. Use the admin console instead.",
