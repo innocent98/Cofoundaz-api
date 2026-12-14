@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "BRIEF_VERSION_CONFLICT",
+    "message": "Your idea brief was changed elsewhere. Reload and reapply your edits.",
+    "field_errors": []
+  }
+}

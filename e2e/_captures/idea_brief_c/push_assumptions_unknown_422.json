@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Pick assumptions from your idea brief.",
+    "field_errors": [
+      {
+        "field": "statements.0",
+        "message": "Pick assumptions from your idea brief."
+      }
+    ]
+  }
+}

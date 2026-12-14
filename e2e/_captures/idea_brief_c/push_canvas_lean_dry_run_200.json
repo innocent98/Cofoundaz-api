@@ -1,0 +1,21 @@
+{
+  "data": {
+    "dry_run": true,
+    "added": {
+      "problem": [
+        "Placeholder: market traders lose a day each week restocking because suppliers never confirm stock before the trip"
+      ],
+      "customer_segments": [
+        "Placeholder: fabric traders in one city market with two to ten stalls who restock weekly and pay in cash"
+      ],
+      "solution": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ],
+      "unique_value_proposition": [
+        "Placeholder: a WhatsApp stock line that confirms supplier stock and price before the trader leaves the stall"
+      ]
+    },
+    "canvas": null
+  },
+  "meta": null
+}

@@ -17,7 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, BriefVersionConflict, NotFound
-from app.db.models.enums import MembershipRole, RiskLevel
+from app.db.models.enums import MembershipRole, RiskLevel, StartupStage
 from app.db.models.idea_brief import IdeaBrief, IdeaBriefVersion
 from app.db.models.startup import Startup
 from app.db.models.user import User
@@ -95,6 +95,37 @@ def clarity(areas: dict[str, dict[str, Any]]) -> dict[str, Any]:
         "rough_keys": [k for k in AREA_KEYS if levels[k][0] == "rough"],
         "missing_keys": [k for k in AREA_KEYS if levels[k][0] == "missing"],
     }
+
+
+def is_all_clear(areas: dict[str, dict[str, Any]]) -> bool:
+    """D-IDEA-6: every area clear, or all but one with the riskiest assumption among the clear."""
+    levels = _levels(areas)
+    clear = sum(1 for lvl, _ in levels.values() if lvl == "clear")
+    total = len(AREA_KEYS)
+    return clear == total or (clear == total - 1 and levels["riskiest_assumption"][0] == "clear")
+
+
+def _mark_first_all_clear(db: Session, brief: IdeaBrief) -> None:
+    """The first time the brief is clear (slice C): stamp it, ask "Move to the Validation stage?"
+    when the stage is still `idea`, and publish `idea_brief.all_clear` (the in-app notification).
+    Never again after that, even if the brief later drops and clears once more."""
+    if brief.first_all_clear_at is not None or not is_all_clear(brief.areas):
+        return
+    brief.first_all_clear_at = _now()
+    stage = db.query(Startup.stage).filter(Startup.id == brief.startup_id).scalar()
+    suggest = stage == StartupStage.idea
+    if suggest and brief.stage_suggestion is None:
+        brief.stage_suggestion = "pending"
+    db.flush()
+    event_bus.publish(
+        db,
+        "idea_brief.all_clear",
+        {
+            "startup_id": str(brief.startup_id),
+            "clear_count": brief.clear_count,
+            "stage_suggested": suggest,
+        },
+    )
 
 
 def _snapshot(db: Session, brief: IdeaBrief, *, actor_kind: str, user_id: uuid.UUID | None) -> None:
@@ -231,6 +262,7 @@ def _commit_write(
         # Safety net behind the row lock: a concurrent write already took this version number
         # (`uq_idea_brief_version`). Report it as the conflict it is, never as a 500.
         raise BriefVersionConflict() from None
+    _mark_first_all_clear(db, brief)
     event_bus.publish(
         db,
         "idea_brief.updated",

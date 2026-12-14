@@ -523,7 +523,10 @@ def test_slots_follow_the_schedule_exceptions_and_timezone(client, db, fx):
     f, ws = fx
     u, prov = mk_provider(db, tz="Africa/Lagos")
     lst = mk_listing(db, prov, duration_min=60)
-    mon, tue = next_weekday(0), next_weekday(1)
+    # Tuesday is the day after that Monday: picking each "next" weekday on its own puts Tuesday
+    # before Monday when today is a Saturday (today + 3 is a Tuesday), and the range turns invalid.
+    mon = next_weekday(0)
+    tue = mon + timedelta(days=1)
     body = {
         "min_notice_h": 0,
         "buffer_min": 0,

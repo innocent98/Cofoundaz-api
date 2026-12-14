@@ -73,6 +73,7 @@ from app.services.business.service import (
     get_or_create_canvas,
     get_version,
     list_versions,
+    lock_canvas_for_write,
     overview,
     restore_version,
     save_canvas,
@@ -140,7 +141,7 @@ def put_canvas(
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
     canvas_type = _parse_type(type)
-    canvas = get_or_create_canvas(db, _startup(db, membership), canvas_type)
+    canvas = lock_canvas_for_write(db, _startup(db, membership), canvas_type)
     saved = save_canvas(db, canvas, body.blocks, body.version, user_id=user.id)
     db.commit()
     return success_response(serialize_canvas(saved))
@@ -180,7 +181,7 @@ def restore_canvas_version(
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
-    canvas = get_or_create_canvas(db, _startup(db, membership), _parse_type(type))
+    canvas = lock_canvas_for_write(db, _startup(db, membership), _parse_type(type))
     saved = restore_version(db, canvas, version, body.version, user.id)
     db.commit()
     return success_response(serialize_canvas(saved))

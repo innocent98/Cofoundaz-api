@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import json
 import os
+from datetime import UTC, datetime
 
 import httpx
 import pytest
@@ -56,6 +57,12 @@ def _event(c: httpx.Client, event: str, data: dict, *, sig: str | None = None) -
     )
 
 
+def _now_iso() -> str:
+    """Paystack's `paid_at` for an event sent now. The server anchors the billing period on it, so a
+    fixed date lapses the plan once that date + one month + the grace days has passed."""
+    return datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
 def _charge(ref: str, amount: int, email: str) -> dict:
     return {
         "id": 1,
@@ -63,7 +70,7 @@ def _charge(ref: str, amount: int, email: str) -> dict:
         "reference": ref,
         "amount": amount,
         "currency": "NGN",
-        "paid_at": "2026-10-27T12:00:00.000Z",
+        "paid_at": _now_iso(),
         "channel": "card",
         "customer": {"email": email, "customer_code": CUS},
         "authorization": {
@@ -214,7 +221,7 @@ def test_billing_journey(base_url, make_verified_user, capture, capture_json):
                 "reference": "e2e-renewal-1",
                 "amount": 6_800_000,
                 "currency": "NGN",
-                "paid_at": "2026-11-27T10:00:00.000Z",
+                "paid_at": _now_iso(),
                 "customer": {"customer_code": CUS},
                 "plan": {"plan_code": "PLN_e2e"},
             },

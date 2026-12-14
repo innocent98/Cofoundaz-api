@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "NOTHING_NEW_TO_PUSH",
+    "message": "Everything in your idea brief is already on this canvas.",
+    "field_errors": []
+  }
+}

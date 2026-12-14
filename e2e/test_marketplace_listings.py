@@ -240,7 +240,9 @@ def test_marketplace_listings_journey(
     capture(G, "provider_listings_anonymous_401", r)
 
     # ---- availability --------------------------------------------------------------------------
-    monday, tuesday = _next(0), _next(1)
+    # Tuesday is the day after that Monday (picked on its own, it lands before Monday on Saturdays).
+    monday = _next(0)
+    tuesday = monday + timedelta(days=1)
     r = http.get(f"{P}/availability", headers=e)
     assert r.status_code == 200
     capture(G, "availability_empty_200", r)
