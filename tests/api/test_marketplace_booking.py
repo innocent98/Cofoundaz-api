@@ -776,6 +776,45 @@ def test_an_unpaid_hold_is_left_alone_when_paystack_cannot_be_asked(client, db, 
     assert db.get(MarketplaceBooking, uuid.UUID(d["id"])).status == BookingStatus.expired
 
 
+def _timers_job_through_the_runner(db):
+    """Run `marketplace.timers` the way the worker does (scheduler job -> runner), not by calling
+    tick() directly: the handler commits as it goes, which the runner's SAVEPOINT can't hold."""
+    import importlib
+    import sys
+
+    from app.db.models.job import Job
+    from app.worker import runner
+
+    sys.modules.pop("app.worker.handlers.marketplace", None)
+    handler = importlib.import_module("app.worker.handlers.marketplace")
+    job = Job(type=handler.SCHED_MARKETPLACE_TIMERS, payload={})
+    db.add(job)
+    db.flush()
+    runner.run_once(db)
+    db.refresh(job)
+    return job
+
+
+def test_the_timers_job_is_a_clean_no_op_through_the_runner_when_nothing_is_due(db):
+    # Marketplace off (prod today): no bookings, no orders. The job must succeed, not fail and
+    # retry every minute.
+    job = _timers_job_through_the_runner(db)
+    assert job.status.value == "succeeded", job.error
+    assert job.error is None and job.attempts == 1
+
+
+def test_the_timers_job_expires_a_lapsed_hold_through_the_runner(client, db, w, ps):
+    d = w.book().json()["data"]
+    b = db.get(MarketplaceBooking, uuid.UUID(d["id"]))
+    b.slot_hold_expires_at = datetime.now(UTC) - timedelta(minutes=1)
+    db.flush()
+    job = _timers_job_through_the_runner(db)
+    assert job.status.value == "succeeded", job.error
+    db.refresh(b)
+    assert b.status == BookingStatus.expired
+    assert order_of(db, d["id"]).status == OrderStatus.failed
+
+
 def test_a_saved_card_charge_that_is_not_over_is_neither_confirmed_nor_cancelled(client, db, w, ps):
     _card(db, w.ws)
     ps.charge_status = "send_otp"  # the bank wants an OTP: the charge is still open
