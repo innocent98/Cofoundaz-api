@@ -1,0 +1,26 @@
+{
+  "data": {
+    "advisor_requests": [
+      {
+        "id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
+        "subject": "Please check clause 7 before we sign",
+        "note": "The non-compete looks far too wide to me.",
+        "status": "requested",
+        "attachment": {
+          "kind": "file",
+          "id": "bb7cafb6-a8a6-46e2-ba87-5c5b95780fd9",
+          "title": "supplier-agreement.pdf"
+        },
+        "returned_file": null,
+        "returned_at": null,
+        "cancelled_at": null,
+        "created_at": "2026-12-14T12:56:00.565088+00:00",
+        "updated_at": "2026-12-14T12:56:00.565088+00:00",
+        "requested_by": {
+          "name": "Ada Founder"
+        }
+      }
+    ]
+  },
+  "meta": null
+}

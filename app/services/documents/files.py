@@ -25,6 +25,7 @@ from app.services.documents.service import (
     purges_at,
 )
 from app.services.documents.sniff import ALLOWED_TYPES, MARKDOWN
+from app.services.legal.advisor_cleanup import delete_request_comments
 
 # content-type -> file extension. Also the upload allowlist; `sniff.ALLOWED_TYPES` must list
 # exactly the same types (asserted below).
@@ -179,6 +180,7 @@ def delete_file(db: Session, file: DocumentFile) -> tuple[str, bool]:
     if has_signature_records(db, file.id):
         raise FileHasSignatureRequests()
     target = (file.storage_key, file.is_private)
+    delete_request_comments(db, file_ids=[file.id])
     db.delete(file)
     db.flush()
     event_bus.publish(

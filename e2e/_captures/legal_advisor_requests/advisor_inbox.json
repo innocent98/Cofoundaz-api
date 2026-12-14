@@ -1,0 +1,76 @@
+{
+  "data": {
+    "notifications": [
+      {
+        "id": "bf72e6a9-fd62-44d3-bf04-735022585135",
+        "type": "legal.advisor_request.created",
+        "title": "Ada Founder requested your review of supplier-agreement.pdf",
+        "body": "Open request",
+        "data": {
+          "request_id": "aa6cdd0d-dfa2-44f9-9464-91a7c70278f7",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb",
+          "founder_name": "Ada Founder",
+          "document_title": "supplier-agreement.pdf",
+          "advisor_user_id": "93083972-67bc-405d-8a55-cfb48261aaac"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "legal",
+        "created_at": "2026-12-14T12:56:00.732012+00:00"
+      },
+      {
+        "id": "86335ea3-360a-4b79-8caf-98de49e6622f",
+        "type": "legal.advisor_request.created",
+        "title": "Ada Founder requested your review of supplier-agreement.pdf",
+        "body": "Open request",
+        "data": {
+          "request_id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb",
+          "founder_name": "Ada Founder",
+          "document_title": "supplier-agreement.pdf",
+          "advisor_user_id": "93083972-67bc-405d-8a55-cfb48261aaac"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "legal",
+        "created_at": "2026-12-14T12:56:00.565088+00:00"
+      },
+      {
+        "id": "571c1542-9996-46b0-b741-5d373e21da26",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "mentor",
+          "user_id": "ac8f8d6c-64ed-4a16-bd60-8631a2e3eca1",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-14T12:56:00.488516+00:00"
+      },
+      {
+        "id": "bea252b3-a3b3-483a-bb9a-4b23f91ce23c",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "legal_advisor",
+          "user_id": "cbf407d4-ab42-4a47-a786-96938c4bdf81",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-14T12:55:59.913531+00:00"
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": null
+}

@@ -243,7 +243,12 @@ def _own_comment(db: Session, startup: Startup, comment_id: uuid.UUID) -> Commen
     c = db.query(Comment).filter_by(id=comment_id, startup_id=startup.id).first()
     # Document comments belong to the Documents routes (founder / team member, or a live grant);
     # this team API is open to every member, so it must never edit, delete or resolve them.
-    if c is None or c.entity_type == "document":
+    #
+    # Advisor-request comments are excluded for the same reason, and one more: the legal module
+    # closes a thread when its request is cancelled, and an advisor who has been re-roled loses
+    # the legal gate entirely. Reaching them through here would let either rewrite or delete
+    # legal advice after the module says the thread is shut.
+    if c is None or c.entity_type in ("document", "advisor_request"):
         raise NotFound()
     return c
 

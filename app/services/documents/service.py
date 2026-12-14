@@ -30,6 +30,7 @@ from app.services.documents.common import (  # noqa: F401 - re-exported for the 
 from app.services.documents.folders import ensure_path
 from app.services.documents.template_defs import disclaimer_for
 from app.services.documents.versions import snapshot
+from app.services.legal.advisor_cleanup import delete_request_comments
 
 TRASH_RETENTION_DAYS = 30
 
@@ -245,6 +246,7 @@ def delete_document(db: Session, doc: Document) -> None:
     """Permanent deletion (empty-trash and the purge job). Versions, grants and token links go
     with the row."""
     _delete_comments(db, [doc.id])
+    delete_request_comments(db, document_ids=[doc.id])
     db.delete(doc)
     db.flush()
 
@@ -266,6 +268,8 @@ def purge_expired_documents(db: Session, *, now: dt.datetime, limit: int = 500) 
         .with_for_update(skip_locked=True)
         .all()
     )
+    # Before the deletes: the requests that name these threads cascade away with the documents.
+    delete_request_comments(db, document_ids=[d.id for d in rows])
     for doc in rows:
         event_bus.publish(
             db,

@@ -12,6 +12,7 @@ from app.services.notifications.categories import (
     CATEGORY_META,
     CRITICAL_TYPES,
     TIME_SENSITIVE_TYPES,
+    TYPE_EMAIL_DEFAULTS,
     category_for,
     is_critical,
 )
@@ -141,6 +142,27 @@ def in_quiet_hours(row: NotificationPreference | None, now: datetime) -> bool:
     return start <= local < end if start < end else (local >= start or local < end)
 
 
+def _emailed_by_type_default(
+    db: Session, *, user_id: uuid.UUID, startup_id: uuid.UUID, event: str
+) -> bool:
+    """Whether `event` is emailed on a per-type default despite its category being off.
+
+    A type in `TYPE_EMAIL_DEFAULTS` is emailed until the recipient makes an EXPLICIT choice for
+    its category: `categories` is a JSONB dict that starts empty and is filled from
+    `CATEGORY_DEFAULTS` on read, so an absent key means "never chosen" and a present one means
+    "chosen", whichever way. The master switch still wins.
+    """
+    if event not in TYPE_EMAIL_DEFAULTS:
+        return False
+    category = category_for(event)
+    if category is None:
+        return False
+    row = _row(db, user_id, startup_id)
+    if row is not None and category in (row.categories or {}):
+        return False
+    return bool(row.master_email) if row is not None else True
+
+
 def email_route(
     db: Session,
     *,
@@ -158,7 +180,9 @@ def email_route(
     if is_critical(event):
         return "now"
     category = category_for(event)
-    if not email_enabled(db, user_id=user_id, startup_id=startup_id, category=category):
+    if not email_enabled(
+        db, user_id=user_id, startup_id=startup_id, category=category
+    ) and not _emailed_by_type_default(db, user_id=user_id, startup_id=startup_id, event=event):
         return "skip"
     row = _row(db, user_id, startup_id)
     if in_quiet_hours(row, now or datetime.now(UTC)):

@@ -1,0 +1,37 @@
+{
+  "data": [
+    {
+      "user_id": "a889ad20-09a1-4083-8c11-69bf55801b3e",
+      "name": "Ada Founder",
+      "email": "delivered+e2e-5d50fe9fee76@resend.dev",
+      "role": "founder",
+      "joined_at": "2026-12-14T12:55:58.521673+00:00",
+      "last_active_at": "2026-12-14T12:55:58.240518+00:00"
+    },
+    {
+      "user_id": "93083972-67bc-405d-8a55-cfb48261aaac",
+      "name": null,
+      "email": "delivered+legal_advisor-17b10dcb32b1@resend.dev",
+      "role": "legal_advisor",
+      "joined_at": "2026-12-14T12:55:59.203438+00:00",
+      "last_active_at": "2026-12-14T12:55:58.933824+00:00"
+    },
+    {
+      "user_id": "cbf407d4-ab42-4a47-a786-96938c4bdf81",
+      "name": null,
+      "email": "delivered+legal_advisor-21a469f9caf3@resend.dev",
+      "role": "legal_advisor",
+      "joined_at": "2026-12-14T12:55:59.917375+00:00",
+      "last_active_at": "2026-12-14T12:55:59.642806+00:00"
+    },
+    {
+      "user_id": "ac8f8d6c-64ed-4a16-bd60-8631a2e3eca1",
+      "name": null,
+      "email": "delivered+mentor-2db204f9527f@resend.dev",
+      "role": "mentor",
+      "joined_at": "2026-12-14T12:56:00.492903+00:00",
+      "last_active_at": "2026-12-14T12:56:00.229630+00:00"
+    }
+  ],
+  "meta": null
+}

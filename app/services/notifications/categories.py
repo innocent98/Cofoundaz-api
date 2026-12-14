@@ -76,6 +76,8 @@ EVENT_CATEGORY: dict[str, str] = {
     "legal.compliance.due_soon": "legal",
     "legal.compliance.overdue": "legal",
     "legal.ip.renewal_due_soon": "legal",
+    "legal.advisor_request.created": "legal",
+    "legal.advisor_request.returned": "legal",
 }
 
 # Types not listed above are classified by their prefix, so a new module's events (Billing, ...)
@@ -118,6 +120,17 @@ CATEGORY_DEFAULTS: dict[str, bool] = {
 # PRD 20.2 locked-on alerts (D-NOT-1). Always in-app and email, regardless of any switch.
 # Only types whose recipients are already role-restricted belong here: a critical alert
 # ignores every opt-out, so it must never reach roles outside its audience.
+# Types emailed by DEFAULT even though their category's email switch starts off (D-NOT-2).
+# Not the same thing as CRITICAL_TYPES, which ignores opt-outs entirely: a type listed here is
+# emailed only until the recipient makes an explicit choice for its category, and then their
+# choice wins either way.
+#
+# `legal.advisor_request.created` is here because of D-LEG-15: the recipient is an external
+# lawyer who may not log in for days, so an in-app-only alert would make the feature unreliable.
+# Every other Legal type stays off by default.
+TYPE_EMAIL_DEFAULTS: frozenset[str] = frozenset({"legal.advisor_request.created"})
+
+
 CRITICAL_TYPES: frozenset[str] = frozenset(
     {
         "billing.payment.failed",

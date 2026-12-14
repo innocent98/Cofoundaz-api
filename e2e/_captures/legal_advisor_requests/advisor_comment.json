@@ -1,0 +1,18 @@
+{
+  "data": {
+    "id": "e21cf0a3-2acf-4313-93a1-798237b7a8b6",
+    "entity_type": "advisor_request",
+    "entity_id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
+    "anchor": null,
+    "body": "Clause 7 is unenforceable as drafted. Suggest 12 months, Lagos only.",
+    "removed_by_moderation": false,
+    "created_at": "2026-12-14T12:56:00.637522+00:00",
+    "edited_at": null,
+    "resolved_at": null,
+    "is_mine": true,
+    "author": {
+      "name": "A team member"
+    }
+  },
+  "meta": null
+}
