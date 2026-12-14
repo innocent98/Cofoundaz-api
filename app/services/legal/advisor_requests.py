@@ -578,14 +578,16 @@ def return_reviewed_draft(
         raise FileNotClean()
     try:
         row = _open_request(lock=True)
-    except AppError:
+        row.returned_file_id = file.id
+        row.status = AdvisorRequestStatus.returned
+        row.returned_at = datetime.now(UTC)
+        _record_review_version(db, row, actor_id=actor_id)
+        db.flush()
+    except Exception:
+        # Anything after the upload (a closed request, a lock timeout, a failed snapshot) rolls
+        # the row back, so remove the object nothing will point at.
         get_storage().delete_private(file.storage_key)
         raise
-    row.returned_file_id = file.id
-    row.status = AdvisorRequestStatus.returned
-    row.returned_at = datetime.now(UTC)
-    _record_review_version(db, row, actor_id=actor_id)
-    db.flush()
     return row
 
 
