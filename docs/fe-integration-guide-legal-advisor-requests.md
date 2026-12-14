@@ -1,9 +1,9 @@
 # FE Integration Guide — Legal Advisor Requests (Module 13, Slice 2)
 
 > **Provenance.** Every response body here is pasted verbatim from a live capture
-> (`e2e/test_legal_advisor_requests.py` → `e2e/_captures/legal_advisor_requests/`, run 2026-12-07
+> (`e2e/test_legal_advisor_requests.py` → `e2e/_captures/legal_advisor_requests/`, run 2026-12-14
 > against a real uvicorn server on an isolated `cofoundaz_e2e` database migrated from zero to
-> `0113_legal_advisor_requests`). IDs, names and timestamps are **placeholders from that run**.
+> `0113_legal_advisor_requests`, which now follows `0114_idea_brief_push_stage`). IDs, names and timestamps are **placeholders from that run**.
 > Behaviour the live run did not exercise is labelled inline and listed in §10.
 
 Base path: `/api/v1/legal`. Every route needs a Bearer access token and an `X-Workspace-Id`
@@ -11,11 +11,19 @@ header (`GET /auth/me` → `data.active_workspace_id`). There are **no public ro
 
 **Access — and this module has two response shapes, not one:**
 
-| Role | List / read / thread | Create, cancel | Return a draft |
-|---|---|---|---|
-| founder, team_member | ✅ **every** request, full shape | ✅ | **403** |
-| **legal_advisor** | ✅ **only requests naming them**, narrow shape | **403** | ✅ |
-| mentor, accountant, business_consultant, investor | **403** | **403** | **403** |
+| Role | List | Read one, document, thread | Create, cancel | Return a draft |
+|---|---|---|---|---|
+| founder, team_member | ✅ **every** request, full shape | ✅ | ✅ | **403** |
+| **legal_advisor** | ✅ **only requests naming them**, narrow shape | ✅ **only requests naming them** | **403** | ✅ |
+| mentor, accountant, business_consultant, investor | **403** | **404** | **403** | **404** |
+
+**One request is a 404 for anyone it does not concern** (D-LEG-16). On any route that names a
+request id (read one, `/document`, `/comments` GET and POST, `/reviewed-draft`), a role outside
+Legal, a member who has left the workspace, and a user who is not in the workspace named by
+`X-Workspace-Id` all get the same **404** as an unknown id, never a **403**. The 403s above are
+for routes with no request id (list, create) and for cancel, which is writers-only.
+A founder or team member on `/reviewed-draft` still gets **403**: they can see the request, and
+returning a draft is not their action.
 
 Unauthenticated → **401**. Unverified email → **403** `EMAIL_NOT_VERIFIED`.
 
@@ -68,36 +76,36 @@ object.
 {
   "data": [
     {
-      "user_id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f",
+      "user_id": "a889ad20-09a1-4083-8c11-69bf55801b3e",
       "name": "Ada Founder",
-      "email": "delivered+e2e-0dacb0849714@resend.dev",
+      "email": "delivered+e2e-5d50fe9fee76@resend.dev",
       "role": "founder",
-      "joined_at": "2026-12-07T12:55:17.561278+00:00",
-      "last_active_at": "2026-12-07T12:55:16.740816+00:00"
+      "joined_at": "2026-12-14T12:55:58.521673+00:00",
+      "last_active_at": "2026-12-14T12:55:58.240518+00:00"
     },
     {
-      "user_id": "a8dcd99c-7197-4a33-a934-623b91ad4e76",
+      "user_id": "cbf407d4-ab42-4a47-a786-96938c4bdf81",
       "name": null,
-      "email": "delivered+legal_advisor-13cefd42c3f0@resend.dev",
+      "email": "delivered+legal_advisor-21a469f9caf3@resend.dev",
       "role": "legal_advisor",
-      "joined_at": "2026-12-07T12:55:24.120486+00:00",
-      "last_active_at": "2026-12-07T12:55:23.516111+00:00"
+      "joined_at": "2026-12-14T12:55:59.917375+00:00",
+      "last_active_at": "2026-12-14T12:55:59.642806+00:00"
     },
     {
-      "user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
+      "user_id": "93083972-67bc-405d-8a55-cfb48261aaac",
       "name": null,
-      "email": "delivered+legal_advisor-ac631bc52774@resend.dev",
+      "email": "delivered+legal_advisor-17b10dcb32b1@resend.dev",
       "role": "legal_advisor",
-      "joined_at": "2026-12-07T12:55:21.535930+00:00",
-      "last_active_at": "2026-12-07T12:55:20.878094+00:00"
+      "joined_at": "2026-12-14T12:55:59.203438+00:00",
+      "last_active_at": "2026-12-14T12:55:58.933824+00:00"
     },
     {
-      "user_id": "febad8f8-c999-42d6-a0ca-7a6ee6d56aff",
+      "user_id": "ac8f8d6c-64ed-4a16-bd60-8631a2e3eca1",
       "name": null,
-      "email": "delivered+mentor-f356fc165aa1@resend.dev",
+      "email": "delivered+mentor-2db204f9527f@resend.dev",
       "role": "mentor",
-      "joined_at": "2026-12-07T12:55:26.036785+00:00",
-      "last_active_at": "2026-12-07T12:55:25.366117+00:00"
+      "joined_at": "2026-12-14T12:56:00.492903+00:00",
+      "last_active_at": "2026-12-14T12:56:00.229630+00:00"
     }
   ],
   "meta": null
@@ -120,8 +128,8 @@ addresses, which is exactly why it is founder + team member only.
 ```json
 {
   "subject": "Please check clause 7 before we sign",
-  "advisor_user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
-  "file_id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
+  "advisor_user_id": "93083972-67bc-405d-8a55-cfb48261aaac",
+  "file_id": "bb7cafb6-a8a6-46e2-ba87-5c5b95780fd9",
   "note": "The non-compete looks far too wide to me."
 }
 ```
@@ -132,29 +140,29 @@ addresses, which is exactly why it is founder + team member only.
 ```json
 {
   "data": {
-    "id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+    "id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
     "subject": "Please check clause 7 before we sign",
     "note": "The non-compete looks far too wide to me.",
     "status": "requested",
     "comment_count": 0,
     "attachment": {
       "kind": "file",
-      "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
+      "id": "bb7cafb6-a8a6-46e2-ba87-5c5b95780fd9",
       "title": "supplier-agreement.pdf"
     },
     "advisor": {
-      "id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
+      "id": "93083972-67bc-405d-8a55-cfb48261aaac",
       "name": "A team member"
     },
     "returned_file": null,
     "returned_at": null,
     "cancelled_at": null,
     "created_by": {
-      "id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f",
+      "id": "a889ad20-09a1-4083-8c11-69bf55801b3e",
       "name": "Ada Founder"
     },
-    "created_at": "2026-12-07T12:55:27.169472+00:00",
-    "updated_at": "2026-12-07T12:55:27.169472+00:00"
+    "created_at": "2026-12-14T12:56:00.637522+00:00",
+    "updated_at": "2026-12-14T12:56:00.637522+00:00"
   },
   "meta": null
 }
@@ -189,13 +197,13 @@ Optional `?status=`. Newest first.
   "data": {
     "advisor_requests": [
       {
-        "id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+        "id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
         "subject": "Please check clause 7 before we sign",
         "status": "requested",
         "comment_count": 0,
-        "attachment": { "kind": "file", "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a", "title": "supplier-agreement.pdf" },
-        "advisor": { "id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2", "name": "A team member" },
-        "created_by": { "id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f", "name": "Ada Founder" }
+        "attachment": { "kind": "file", "id": "bb7cafb6-a8a6-46e2-ba87-5c5b95780fd9", "title": "supplier-agreement.pdf" },
+        "advisor": { "id": "93083972-67bc-405d-8a55-cfb48261aaac", "name": "A team member" },
+        "created_by": { "id": "a889ad20-09a1-4083-8c11-69bf55801b3e", "name": "Ada Founder" }
       }
     ]
   },
@@ -212,20 +220,20 @@ Optional `?status=`. Newest first.
   "data": {
     "advisor_requests": [
       {
-        "id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+        "id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
         "subject": "Please check clause 7 before we sign",
         "note": "The non-compete looks far too wide to me.",
         "status": "requested",
         "attachment": {
           "kind": "file",
-          "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
+          "id": "bb7cafb6-a8a6-46e2-ba87-5c5b95780fd9",
           "title": "supplier-agreement.pdf"
         },
         "returned_file": null,
         "returned_at": null,
         "cancelled_at": null,
-        "created_at": "2026-12-07T12:55:27.169472+00:00",
-        "updated_at": "2026-12-07T12:55:27.169472+00:00",
+        "created_at": "2026-12-14T12:56:00.565088+00:00",
+        "updated_at": "2026-12-14T12:56:00.565088+00:00",
         "requested_by": {
           "name": "Ada Founder"
         }
@@ -282,8 +290,8 @@ Headers: `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`,
 > `Authorization` or `X-Workspace-Id` headers, so a plain link will 401. Same pattern as Slice 1's
 > proof of filing.
 
-**404** for: a request that does not name you (as an advisor), another workspace, a **cancelled**
-request, a trashed attachment, a file that has stopped being `clean`, or a missing stored object.
+**404** for: a request that does not name you (as an advisor), another workspace, a role outside
+Legal or a member who has left the workspace (see the access table), a **cancelled** request, a trashed attachment, a file that has stopped being `clean`, or a missing stored object.
 Treat a 404 here as "not available", not as "something broke".
 
 ---
@@ -301,18 +309,18 @@ Oldest first. One thread per request.
   "data": {
     "comments": [
       {
-        "id": "5852f8cc-8928-477d-893b-5130f8b3d68a",
+        "id": "e21cf0a3-2acf-4313-93a1-798237b7a8b6",
         "entity_type": "advisor_request",
-        "entity_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+        "entity_id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
         "anchor": null,
         "author": {
-          "id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
+          "id": "93083972-67bc-405d-8a55-cfb48261aaac",
           "name": "A team member"
         },
         "body": "Clause 7 is unenforceable as drafted. Suggest 12 months, Lagos only.",
         "removed_by_moderation": false,
         "mention_user_ids": [],
-        "created_at": "2026-12-07T12:55:27.748768+00:00",
+        "created_at": "2026-12-14T12:56:00.637522+00:00",
         "edited_at": null,
         "resolved_at": null,
         "is_mine": false
@@ -340,13 +348,13 @@ of your own for this field. (§0, point 7.)
 ```json
 {
   "data": {
-    "id": "5852f8cc-8928-477d-893b-5130f8b3d68a",
+    "id": "e21cf0a3-2acf-4313-93a1-798237b7a8b6",
     "entity_type": "advisor_request",
-    "entity_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+    "entity_id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
     "anchor": null,
     "body": "Clause 7 is unenforceable as drafted. Suggest 12 months, Lagos only.",
     "removed_by_moderation": false,
-    "created_at": "2026-12-07T12:55:27.748768+00:00",
+    "created_at": "2026-12-14T12:56:00.637522+00:00",
     "edited_at": null,
     "resolved_at": null,
     "is_mine": true,
@@ -370,7 +378,7 @@ of your own for this field. (§0, point 7.)
 ### `POST /api/v1/legal/advisor-requests/{id}/reviewed-draft` → **200**
 
 `multipart/form-data`, field name **`file`**. **The named advisor only** — a founder or team
-member gets a **403** here, and another advisor gets a **404**.
+member gets a **403** here, and another advisor, or a role outside Legal, gets a **404**.
 
 This goes through Documents' own upload, so it accepts far more than Slice 1's proof did: **PDF,
 Word, Excel, PowerPoint, PNG, JPEG, text, CSV and Markdown**, up to **15 MB**. A lawyer returning
@@ -381,23 +389,23 @@ The request moves to `returned` and `returned_file` is populated:
 ```json
 {
   "data": {
-    "id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
+    "id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
     "subject": "Please check clause 7 before we sign",
     "note": "The non-compete looks far too wide to me.",
     "status": "returned",
     "attachment": {
       "kind": "file",
-      "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a",
+      "id": "bb7cafb6-a8a6-46e2-ba87-5c5b95780fd9",
       "title": "supplier-agreement.pdf"
     },
     "returned_file": {
-      "id": "bb13aa6b-781b-4efb-a289-7aa29c91a8c8",
+      "id": "a8436de7-f4ba-4a6f-8a34-0b1707b6aeda",
       "filename": "supplier-agreement-reviewed.docx"
     },
-    "returned_at": "2026-12-07T12:55:28.234579+00:00",
+    "returned_at": "2026-12-14T12:56:00.699589+00:00",
     "cancelled_at": null,
-    "created_at": "2026-12-07T12:55:27.169472+00:00",
-    "updated_at": "2026-12-07T12:55:28.142092+00:00",
+    "created_at": "2026-12-14T12:56:00.565088+00:00",
+    "updated_at": "2026-12-14T12:56:00.686646+00:00",
     "requested_by": {
       "name": "Ada Founder"
     }
@@ -429,18 +437,19 @@ Founder and team member only. **There is no reopen** — raise a new request ins
 ```json
 {
   "data": {
-    "id": "55573995-2f50-40cc-9c57-8f8a5eef0dbd",
+    "id": "aa6cdd0d-dfa2-44f9-9464-91a7c70278f7",
     "subject": "Check the NDA too",
     "note": null,
     "status": "cancelled",
-    "attachment": { "kind": "file", "id": "5bdf4f99-87ec-4f3d-bc59-7ef736ad8b5a", "title": "supplier-agreement.pdf" },
-    "advisor": { "id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2", "name": "A team member" },
+    "comment_count": 0,
+    "attachment": { "kind": "file", "id": "bb7cafb6-a8a6-46e2-ba87-5c5b95780fd9", "title": "supplier-agreement.pdf" },
+    "advisor": { "id": "93083972-67bc-405d-8a55-cfb48261aaac", "name": "A team member" },
     "returned_file": null,
     "returned_at": null,
-    "cancelled_at": "2026-12-07T12:55:29.004912+00:00",
-    "created_by": { "id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f", "name": "Ada Founder" },
-    "created_at": "2026-12-07T12:55:28.574124+00:00",
-    "updated_at": "2026-12-07T12:55:28.984263+00:00"
+    "cancelled_at": "2026-12-14T12:56:00.766705+00:00",
+    "created_by": { "id": "a889ad20-09a1-4083-8c11-69bf55801b3e", "name": "Ada Founder" },
+    "created_at": "2026-12-14T12:56:00.732012+00:00",
+    "updated_at": "2026-12-14T12:56:00.763024+00:00"
   },
   "meta": null
 }
@@ -486,22 +495,22 @@ D-LEG-15 holds by construction rather than by review.
 
 ```json
 {
-  "id": "d0a9845a-b7b3-4909-affd-51feb7178722",
+  "id": "bf72e6a9-fd62-44d3-bf04-735022585135",
   "type": "legal.advisor_request.created",
   "title": "Ada Founder requested your review of supplier-agreement.pdf",
   "body": "Open request",
   "data": {
-    "request_id": "55573995-2f50-40cc-9c57-8f8a5eef0dbd",
-    "startup_id": "16617372-df88-41e8-8995-b449ee61918f",
+    "request_id": "aa6cdd0d-dfa2-44f9-9464-91a7c70278f7",
+    "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb",
     "founder_name": "Ada Founder",
     "document_title": "supplier-agreement.pdf",
-    "advisor_user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2"
+    "advisor_user_id": "93083972-67bc-405d-8a55-cfb48261aaac"
   },
   "read": false,
   "archived": false,
   "priority": "normal",
   "module": "legal",
-  "created_at": "2026-12-07T12:55:28.574124+00:00"
+  "created_at": "2026-12-14T12:56:00.732012+00:00"
 }
 ```
 
@@ -519,13 +528,13 @@ explicitly set their `legal` preference keeps whatever they set.
 
 ```json
 {
-  "id": "5522c518-534d-435a-937c-475cd7cf491a",
+  "id": "f88748e1-76ef-4d54-ab9c-c7891efb87a8",
   "type": "legal.advisor_request.returned",
   "title": "Your legal advisor returned supplier-agreement.pdf with 1 comment",
   "body": "Open request",
   "data": {
-    "request_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
-    "startup_id": "16617372-df88-41e8-8995-b449ee61918f",
+    "request_id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
+    "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb",
     "advisor_name": null,
     "comment_count": 1,
     "document_title": "supplier-agreement.pdf"
@@ -534,7 +543,7 @@ explicitly set their `legal` preference keeps whatever they set.
   "archived": false,
   "priority": "normal",
   "module": "legal",
-  "created_at": "2026-12-07T12:55:28.142092+00:00"
+  "created_at": "2026-12-14T12:56:00.686646+00:00"
 }
 ```
 
@@ -577,8 +586,8 @@ then applies unchanged, which is why row 39's API half needed no new code.
 
 ### The two 403 bodies you will see
 
-A mentor, accountant, business consultant or investor on any route, an advisor on create or
-cancel, and a founder on reviewed-draft all return:
+A mentor, accountant, business consultant or investor on the list or on create, an advisor on
+create or cancel, a mentor on cancel, and a founder on reviewed-draft all return:
 
 ```json
 {
@@ -590,7 +599,10 @@ cancel, and a founder on reviewed-draft all return:
 }
 ```
 
-### Another workspace's id → 404, never 403
+### A request that does not concern you → 404, never 403
+
+Another workspace's id, an unknown id, another advisor's request, and a mentor (or any role outside
+Legal) asking for one request all return this (the mentor case is `mentor_document_404.json`):
 
 ```json
 {
@@ -628,7 +640,10 @@ cancel, and a founder on reviewed-draft all return:
 | A second draft keeps the first | ⚠️ API tests only |
 | Cancel from `requested` and `in_review`; 409 twice; 409 after return | ✅ return-then-cancel live · ⚠️ others API tests |
 | Cancel ends document access, refuses comments, keeps the thread readable | ✅ verified live |
-| Mentor 403; cross-tenant 404 | ✅ verified live |
+| Mentor 403 on the list; mentor 404 on one request, its document and its thread; cross-tenant 404 | ✅ verified live |
+| A non-member naming this workspace, and an advisor who was removed or re-roled, get 404 on one request | ⚠️ API tests only |
+| A file still pending its scan is 404 on read; a backslash in a filename is dropped from the ASCII download name | ⚠️ API tests only |
+| A cancel that lands during a draft upload wins (409, stored object removed); deleting a document or file removes its request threads | ⚠️ API tests only |
 | Advisor notified per request, copy carries no address | ✅ verified live |
 | The workspace is told when a draft returns; the advisor who sent it is not | ✅ verified live |
 | Row 46's copy: one comment reads "1 comment", and a nameless advisor reads "Your legal advisor" | ✅ verified live |
@@ -638,7 +653,7 @@ cancel, and a founder on reviewed-draft all return:
 ### Capture map
 
 Every body above comes from `e2e/_captures/legal_advisor_requests/`, regenerated in full on
-**2026-12-07** against the post-review code. Re-run `e2e/test_legal_advisor_requests.py` against
+**2026-12-14** against the code that closes the review. Re-run `e2e/test_legal_advisor_requests.py` against
 a live server to regenerate. Every id and timestamp in this guide comes from that one run, so the
 bodies tell a single consistent story: the same request id runs through sections 2 to 8.
 
@@ -656,7 +671,8 @@ bodies tell a single consistent story: the same request id runs through sections
 | cancel after return 409 | `cancel_after_return_409.json` |
 | cancel | `request_cancelled.json` |
 | comment after cancel 409 | `comment_after_cancel_409.json` |
-| mentor 403 | `mentor_forbidden.json` |
+| mentor 403 (list) | `mentor_forbidden.json` |
+| mentor 404 (one request's document) | `mentor_document_404.json` |
 | cross-tenant 404 | `cross_tenant_404.json` |
 | advisor's inbox, `...created` | `advisor_inbox.json` *(pasted in §8)* |
 | founder's inbox, `...returned` | `founder_inbox_returned.json` *(pasted in §8)* |

@@ -42,7 +42,7 @@
 | 15 Investor Readiness | ✅ A-D | #216 #219 #221 #236; hidden until Adebayo says |
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
-| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests PR #254 (0113), lead-reviewed and remediated 2026-12-07; slice 3 Backlog |
+| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests finished by us on `fix/legal-advisor-requests-finish` (0113, after 0114; supersedes #254/#265), review Lows applied 2026-12-14; slice 3 Backlog |
 | Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B merged (#263, 0112); API C `feature/idea-brief-api-c` (0114) PR open; FE 1 merged (#282), FE 2 planned |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251; FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
 | Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (not executed). Testers re-register, prod starts empty (decided 2026-12-03). Blocked on: prod env PR, sync PR so `main` can fast-forward. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
@@ -2447,7 +2447,7 @@ the number Module 09 carried on its branch before being renumbered to `0041_vali
 so Alembic refused to run and the database was also missing all six Finance tables. Rebuilt from
 zero. The test suite builds its own schema from the models, so nothing was lost.
 
-## 🟡 Module 13 — Legal & Compliance — *slice 1 MERGED: #214 (`3386fc06`, 2026-11-13, migration `0106_legal`), disclaimer fix #248; slice 2 (Advisor Requests) BUILT on `feature/legal-advisor-requests` (migration `0113_legal_advisor_requests`, PR #254 open, lead-reviewed and remediated 2026-12-07); slice 3 not started*
+## 🟡 Module 13 — Legal & Compliance — *slice 1 MERGED: #214 (`3386fc06`, 2026-11-13, migration `0106_legal`), disclaimer fix #248; slice 2 (Advisor Requests) BUILT by Victoria and finished by us on `fix/legal-advisor-requests-finish` (migration `0113_legal_advisor_requests`, chained after `0114`; review Lows applied 2026-12-14; supersedes #254/#265); slice 3 not started*
 
 _Three data-backed surfaces under `/api/v1/legal`: **entity formation** (a per-jurisdiction
 checklist whose steps live in code — only progress is stored), the **IP tracker** (trademarks,
@@ -2529,6 +2529,10 @@ team member + **legal advisor** read, founder + team member write. Spec
 - [x] The attachment read: **the request is the permission**, so no grant row and no share token,
       and cancelling ends access with nothing to revoke. A rich document is rendered to PDF the
       way the data room renders one, carrying the not-legal-advice footer
+- [x] Review Lows applied 2026-12-14: one request is a **404** for any role outside Legal and any
+      non-member (D-LEG-16); ASCII download name drops `\`; the draft upload is stored before the
+      row lock and the status re-read under it; deleting a document or file removes its request
+      threads (and the 0113 downgrade does); re-chained 0113 after 0114
 - [x] Comment thread on the shared `comments` table (`entity_type="advisor_request"`), no new
       table; the advisor's **first comment** moves the request to `in_review` (D-LEG-17)
 - [x] Reviewed draft through **Documents' own upload** (15 MB cap, its allowlist, magic-byte sniff,

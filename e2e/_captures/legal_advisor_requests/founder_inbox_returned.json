@@ -2,13 +2,13 @@
   "data": {
     "notifications": [
       {
-        "id": "5522c518-534d-435a-937c-475cd7cf491a",
+        "id": "f88748e1-76ef-4d54-ab9c-c7891efb87a8",
         "type": "legal.advisor_request.returned",
         "title": "Your legal advisor returned supplier-agreement.pdf with 1 comment",
         "body": "Open request",
         "data": {
-          "request_id": "40d87a6b-8307-4a4e-9c7e-0f4f0a3a6d26",
-          "startup_id": "16617372-df88-41e8-8995-b449ee61918f",
+          "request_id": "d4b57d04-1735-4a24-886c-44ad0462a8a4",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb",
           "advisor_name": null,
           "comment_count": 1,
           "document_title": "supplier-agreement.pdf"
@@ -17,70 +17,70 @@
         "archived": false,
         "priority": "normal",
         "module": "legal",
-        "created_at": "2026-12-07T12:55:28.142092+00:00"
+        "created_at": "2026-12-14T12:56:00.686646+00:00"
       },
       {
-        "id": "c23e74fe-59ae-4658-b6f2-8a5ec287ddb8",
+        "id": "54469c9e-c565-41ff-9c41-2fa91e98e9b5",
         "type": "workspace.member.joined",
         "title": "A new member joined your workspace",
         "body": "",
         "data": {
           "role": "mentor",
-          "user_id": "febad8f8-c999-42d6-a0ca-7a6ee6d56aff",
-          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
+          "user_id": "ac8f8d6c-64ed-4a16-bd60-8631a2e3eca1",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "team",
-        "created_at": "2026-12-07T12:55:26.021240+00:00"
+        "created_at": "2026-12-14T12:56:00.488516+00:00"
       },
       {
-        "id": "3e3a12c6-8f5c-406a-bc67-aacf48dd10a9",
+        "id": "75c7a06e-da75-4798-be08-4c2cec1d5ba3",
         "type": "workspace.member.joined",
         "title": "A new member joined your workspace",
         "body": "",
         "data": {
           "role": "legal_advisor",
-          "user_id": "a8dcd99c-7197-4a33-a934-623b91ad4e76",
-          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
+          "user_id": "cbf407d4-ab42-4a47-a786-96938c4bdf81",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "team",
-        "created_at": "2026-12-07T12:55:24.102032+00:00"
+        "created_at": "2026-12-14T12:55:59.913531+00:00"
       },
       {
-        "id": "78036faf-baae-4486-a814-de0bf5e9583b",
+        "id": "446aa722-cfda-42b1-bd98-8b89ca2b851f",
         "type": "workspace.member.joined",
         "title": "A new member joined your workspace",
         "body": "",
         "data": {
           "role": "legal_advisor",
-          "user_id": "34f83ed0-e3ea-4cd4-a7ab-8363a25111d2",
-          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
+          "user_id": "93083972-67bc-405d-8a55-cfb48261aaac",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "team",
-        "created_at": "2026-12-07T12:55:21.510779+00:00"
+        "created_at": "2026-12-14T12:55:59.197886+00:00"
       },
       {
-        "id": "a6078f12-b782-4006-bec9-bcf73e94ba2d",
+        "id": "e7b6d89d-318d-49a3-8b38-16a6d552ed3e",
         "type": "notification.onboarding_complete",
         "title": "Your workspace is ready",
         "body": "Your roadmap and Health Score are being set up. Take the Kickoff Assessment to sharpen them.",
         "data": {
-          "user_id": "cd5dfae1-2c53-412d-a11c-00896f7cc38f",
-          "startup_id": "16617372-df88-41e8-8995-b449ee61918f"
+          "user_id": "a889ad20-09a1-4083-8c11-69bf55801b3e",
+          "startup_id": "f8ef2cdb-13d5-426d-a2b0-7347093840fb"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "other",
-        "created_at": "2026-12-07T12:55:18.599663+00:00"
+        "created_at": "2026-12-14T12:55:58.583855+00:00"
       }
     ],
     "next_cursor": null

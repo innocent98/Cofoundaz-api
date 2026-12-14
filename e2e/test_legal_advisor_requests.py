@@ -13,7 +13,7 @@ uploads a contract through Documents' own file route, and asks one advisor to re
     cap, its allowlist, a magic-byte sniff and the scan) and moves the request to `returned`;
   * a second request is **cancelled**, after which the document 404s and new comments are
     refused while the thread stays readable as history (D-LEG-14);
-  * a **mentor** is 403 everywhere and a second workspace gets a 404, never a 403.
+  * a **mentor** is 403 on the list and 404 on any one request, and a second workspace gets a 404, never a 403.
 
 `_auth`, `_onboard_steps`, `_workspace` and `_join` are copied from `e2e/test_legal.py`, which is
 how e2e files share helpers here.
@@ -258,7 +258,12 @@ def test_advisor_request_journey(base_url, make_verified_user, unique_email, mai
         blocked = c.get(REQUESTS, headers=mentor)
         assert blocked.status_code == 403, blocked.text
         capture("legal_advisor_requests", "mentor_forbidden", blocked)
-        assert c.get(f"{REQUESTS}/{rid}/document", headers=mentor).status_code == 403
+        # A request id is a 404 for a role outside Legal, never a 403 (D-LEG-16).
+        mentor_doc = c.get(f"{REQUESTS}/{rid}/document", headers=mentor)
+        assert mentor_doc.status_code == 404, mentor_doc.text
+        capture("legal_advisor_requests", "mentor_document_404", mentor_doc)
+        assert c.get(f"{REQUESTS}/{rid}", headers=mentor).status_code == 404
+        assert c.get(f"{REQUESTS}/{rid}/comments", headers=mentor).status_code == 404
 
         # 11. Another workspace: 404, never 403.
         other = _workspace(c, make_verified_user, name="Another Startup")

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **What shipped** | PRD 13.6 / gap rows 41 to 47: a founder or team member asks a named legal advisor to review one document, the advisor reads it through an authenticated route, comments on it, and returns a marked-up draft; the founder can cancel while it is open. Seven routes under `/api/v1/legal/advisor-requests`, one new table, two notifications. Branch `feature/legal-advisor-requests`, migration `0113_legal_advisor_requests`. |
+| **What shipped** | PRD 13.6 / gap rows 41 to 47: a founder or team member asks a named legal advisor to review one document, the advisor reads it through an authenticated route, comments on it, and returns a marked-up draft; the founder can cancel while it is open. Seven routes under `/api/v1/legal/advisor-requests`, one new table, two notifications. Built by Victoria on `feature/legal-advisor-requests` (PR #254, duplicate #265), finished by us on `fix/legal-advisor-requests-finish` (supersedes both); migration `0113_legal_advisor_requests`, chained after `0114_idea_brief_push_stage`. |
 | **Date** | 2026-11-22; reviewed and remediated to 2026-12-07 (D-LEG-9..15 accepted 2026-11-18; D-LEG-16..18 accepted 2026-11-19 with two conditions; D-LEG-12 settled 2026-12-04) |
 | **Design** | FE repo `docs/checklist/legal-prd-gaps.md` (D-LEG-9..18, rows 41 to 47) · slice 1 SOP `docs/sop/2026-11-13-legal-compliance-slice1.md` |
 | **Not in this slice** | 13.2 Contract Templates and 13.3 AI Contract Review (slice 3, rows 27 to 40). Row 39's **API half** is done, see below. |
@@ -163,8 +163,25 @@ container with a heredoc and then running it keeps Git Bash from rewriting the p
 same class of problem as the `E2E_MAIL_DIR` note above. Issuing the detached start from
 PowerShell avoids the rewriting entirely.
 
+## Closing the review (2026-12-14)
+The lead's Opus review of the PR found no High issue; its Lows were applied here, on our own branch,
+after Adebayo decided to finish outside PRs ourselves.
+
+| Review item | What changed |
+|---|---|
+| L3 `/document` answered 403 to other roles | A `_legal_request_reader` dependency in `app/api/v1/endpoints/legal.py` answers **404** to a role outside Legal, a member who left, and a non-member naming the workspace. Used on read one, `/document`, `/comments` (GET and POST) and `/reviewed-draft`. List, create and cancel keep the 403 (no request id, or writers-only) |
+| L4 ASCII filename kept `\` | The `Content-Disposition` ASCII form drops backslashes |
+| L5 row lock held across upload and scan | `return_reviewed_draft` takes `startup_id` and `request_id`, stores and scans the upload first, then re-reads the request under `FOR UPDATE`. `get_request(lock=True)` now uses `populate_existing()`, otherwise the identity map would return the copy loaded before the upload. If the request closed meanwhile the stored object is deleted and the call is a 409 |
+| L6 orphan `comments` | `app/services/legal/advisor_cleanup.py` removes the threads before `delete_document`, `purge_expired_documents` and `delete_file` cascade the request away; the 0113 downgrade deletes them too |
+| L7 missing tests | removed and re-roled advisor on `/document`, pending-scan file on read, cancel landing during an upload, thread cleanup on all three delete paths |
+
+Not changed, and deliberately: M1 (a draft still `pending` its scan is accepted) and M2 (a re-return
+writes another version and notification). Both are documented as intended; revisit when a real
+asynchronous scanner lands.
+
 ## Operate / roll back
-No new env vars. Migration `0113_legal_advisor_requests` is chained on `0112_idea_coach_allowance`;
+No new env vars. Migration `0113_legal_advisor_requests` is chained on `0114_idea_brief_push_stage` (re-chained
+2026-12-14, because Idea Brief slice C merged first and took the slot after `0112`);
 develop's numbering is not sequential, so **re-chain against `alembic heads`, never the highest
 number**, and re-check immediately before pushing. This migration was re-chained twice while the
 branch was open, from `0109_analytics_exports` to `0111_idea_briefs` to `0112_idea_coach_allowance`,
@@ -173,7 +190,8 @@ the old revision unable to migrate ("Can't locate revision identified by ..."): 
 database to the new parent, drop `advisor_requests`, and upgrade. The e2e database is better
 dropped and rebuilt from zero, which also proves the whole chain still applies to an empty
 database, as it did on 2026-12-07. Roll back:
-`alembic downgrade 0112_idea_coach_allowance` (drops `advisor_requests`) or revert the branch. A
+`alembic downgrade 0114_idea_brief_push_stage` (drops `advisor_requests` and the `comments` threads
+that point at it) or revert the branch. A
 downgrade does **not** remove attachments or reviewed drafts: those are ordinary Documents rows
 and stay in the library.
 
