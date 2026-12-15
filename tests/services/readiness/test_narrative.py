@@ -275,7 +275,7 @@ def test_facts_fall_back_to_the_model_and_skip_closed_rounds(db, ws):
 
 def test_facts_for_an_empty_workspace(db, ws):
     _u, s = ws
-    assert set(narrative.build_facts(db, s)) == {"headcount"}
+    assert set(narrative.build_facts(db, s)) == {"headcount", "paying_customers"}
 
 
 # ---- Draft ---------------------------------------------------------------------------------
@@ -666,3 +666,88 @@ def test_runway_claim_says_months_once():
     )[0]
     assert "14 months of runway" in f["message"]
     assert "months months" not in f["message"]
+
+
+# ---- Paying-customer claims ----------------------------------------------------------------
+
+RIDERS = "We have 400 paying riders across Lagos."
+
+
+def test_paying_customer_claim_is_kept_and_counted_as_people():
+    raw = {
+        "claims": [
+            {
+                "metric": "paying_customers",
+                "value": 400,
+                "currency": None,
+                "source": "draft",
+                "slide": None,
+                "quote": "400 paying riders",
+                "tense": "current",
+            }
+        ],
+        "use_of_funds": [],
+    }
+    claims, _funds, dropped = narrative.clean_claims(raw, RIDERS, [])
+    assert dropped == 0
+    assert claims[0]["metric"] == "paying_customers" and claims[0]["value"] == 400
+    assert claims[0]["unit"] == "people" and claims[0]["currency"] is None
+    # A number the quote does not state is still dropped.
+    raw["claims"][0]["value"] = 4000
+    assert narrative.clean_claims(raw, RIDERS, [])[2] == 1
+
+
+def _records(value):
+    return {
+        "value": value,
+        "unit": "people",
+        "currency": None,
+        "source": "records",
+        "says": "your records show",
+    }
+
+
+def test_four_hundred_paying_riders_against_none_needs_fixing():
+    f = narrative.compare(
+        [_c("paying_customers", 400, source="draft", currency=None)],
+        {"paying_customers": _records(0)},
+    )[0]
+    assert f["kind"] == "mismatch" and f["severity"] == "high"
+    assert f["message"] == (
+        "Your narrative says 400 paying customers; your records show 0. Fix the number or the "
+        "story. Cofoundaz counts won deals and paid invoices."
+    )
+
+
+def test_paying_customer_claim_that_matches_is_consistent():
+    f = narrative.compare(
+        [_c("paying_customers", 12, source="draft", currency=None)],
+        {"paying_customers": _records(12)},
+    )[0]
+    assert f["kind"] == "match" and f["severity"] == "ok" and "Consistent" in f["message"]
+
+
+def test_paying_customer_claim_without_a_fact_could_not_be_verified():
+    f = narrative.compare([_c("paying_customers", 12, source="draft", currency=None)], {})[0]
+    assert f["kind"] == "unverified" and f["severity"] == "info"
+
+
+def test_paying_customer_fact_uses_the_readiness_signal(db, ws):
+    from app.db.models.enums import InvoiceStatus
+    from app.db.models.invoice import Invoice
+
+    _u, s = ws
+    assert narrative.build_facts(db, s)["paying_customers"]["value"] == 0
+    for n, email in enumerate(("a@x.test", "A@x.test", "b@x.test"), 1):
+        db.add(
+            Invoice(
+                startup_id=s.id,
+                number=f"INV-{n}",
+                client_name="C",
+                client_email=email,
+                status=InvoiceStatus.paid,
+            )
+        )
+    db.flush()
+    fact = narrative.build_facts(db, s)["paying_customers"]
+    assert fact["value"] == 2 and fact["says"] == "your records show"  # distinct, case-folded
