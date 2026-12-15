@@ -73,7 +73,6 @@ D-IDEA-5 and D-IDEA-6 (FE repo `docs/superpowers/specs/2026-12-02-idea-clarity-d
 - The three lead calls (nudge scope, candidate risk, roadmap offer as templates) were accepted by lead 30
   on 2026-12-07 as defaults under D-IDEA-1/5/6.
 - Opus review (lead 30, 2026-12-07): no High; M1-M3 and L4-L6 fixed on this PR. Deferred: L7 re-chain
-  `0114` if #254's `0113` lands first; L8 the assumption de-dup race (two concurrent pushes could add the
-  same statement twice; cosmetic).
+  `0114` if #254's `0113` lands first; L8 the assumption de-dup (fixed 2026-12-15, see `2026-12-15-idea-brief-assumption-dedup.md`).
 - Nothing listens to `startup.stage.changed` yet. Activity feed and analytics could.
 - FE 2: push buttons with a dry-run confirm, the stage prompt, the nudge deep link (`action.focus` → coach `focus`).

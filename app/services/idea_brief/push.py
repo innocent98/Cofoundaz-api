@@ -32,6 +32,7 @@ from app.services.business.service import (
     save_canvas,
     serialize_canvas,
 )
+from app.services.idea_brief.dedup import has_near_duplicate
 from app.services.idea_brief.service import find_brief, lock_brief_for_write
 from app.services.validation.service import create_assumption, serialize_assumptions
 
@@ -180,12 +181,19 @@ def push_to_assumptions(
         wanted.insert(0, (text, RiskLevel.high))
     if not wanted:
         raise _invalid("statements", "Pick at least one assumption to add.")
-    existing = {
-        _norm(s)
-        for (s,) in db.query(Assumption.statement).filter(Assumption.startup_id == startup.id)
-    }
-    to_add = [(s, r) for s, r in wanted if _norm(s) not in existing]
-    skipped = [s for s, _ in wanted if _norm(s) in existing]
+    existing = [
+        s for (s,) in db.query(Assumption.statement).filter(Assumption.startup_id == startup.id)
+    ]
+    # A reworded copy of an assumption Validation already holds is skipped too (L8). The brief
+    # row lock above serialises two pushes, so the second sees the first's rows here.
+    to_add: list[tuple[str, RiskLevel]] = []
+    skipped: list[str] = []
+    for s, r in wanted:
+        if has_near_duplicate(s, existing):
+            skipped.append(s)
+        else:
+            to_add.append((s, r))
+            existing.append(s)
     if not to_add:
         raise AppError(
             "ASSUMPTIONS_ALREADY_ADDED",

@@ -9,9 +9,11 @@ from app.core.security import create_access_token
 from app.db.models.audit import AuditLog
 from app.db.models.business import BusinessCanvas, BusinessCanvasVersion
 from app.db.models.enums import (
+    AssumptionStatus,
     CanvasType,
     MembershipRole,
     MissionTaskStatus,
+    RiskLevel,
     StartupStage,
 )
 from app.db.models.idea_brief import IdeaBrief
@@ -210,6 +212,32 @@ def test_push_an_empty_brief_is_409_and_a_bad_canvas_is_422(client, db):
 
 
 # --- push to Validation -----------------------------------------------------------------------
+
+
+def test_push_skips_a_reworded_copy_of_an_existing_assumption(client, db):
+    # L8: "pay 2,000 naira monthly" is the same assumption as "pay 2,000 naira a month".
+    _u, s, h = _workspace(db)
+    _set_assumptions(client, h, [{"statement": "Traders will pay 2,000 naira monthly"}])
+    db.add(
+        Assumption(
+            startup_id=s.id,
+            statement="Traders will pay 2,000 naira a month",
+            risk=RiskLevel.medium,
+            status=AssumptionStatus.untested,
+        )
+    )
+    db.flush()
+    r = client.post(
+        f"{URL}/push/assumptions",
+        headers=h,
+        json={
+            "version": _version(client, h),
+            "statements": ["Traders will pay 2,000 naira monthly"],
+        },
+    )
+    assert r.status_code == 409, r.text
+    assert r.json()["error"]["code"] == "ASSUMPTIONS_ALREADY_ADDED"
+    assert db.query(Assumption).filter_by(startup_id=s.id).count() == 1
 
 
 def test_push_assumptions_creates_rows_with_risks_then_409(client, db):
