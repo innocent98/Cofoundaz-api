@@ -18,6 +18,8 @@
 
 ## Snapshot 2026-11-18 (reconciled by lead 27; supersedes every older tally below)
 
+> **Re-reconciled 2026-12-15** against `origin/develop` @ `f06abb8d` (merged PRs through #270): module rows, the migration head and the Idea Clarity / Legal API items below now reflect #255-#270. The done/open tallies were not recomputed.
+
 > Reconciled against `origin/develop` @ `c8d5bd69` (merged PRs through #252), `docs/sop/`, and the FE repo's
 > `docs/HANDOFF-master.md` §0a and `docs/checklist/buildout-status.md`. Rule kept: `[x]` only for merged and
 > verified work; Adebayo's 2026-11-13 deferrals are marked **Deferred** (not open, not done); anything that could
@@ -42,12 +44,12 @@
 | 15 Investor Readiness | ✅ A-D | #216 #219 #221 #236; hidden until Adebayo says |
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
-| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests finished by us on `fix/legal-advisor-requests-finish` (0113, after 0114; supersedes #254/#265), review Lows applied 2026-12-14; slice 3 Backlog |
-| Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B merged (#263, 0112); API C `feature/idea-brief-api-c` (0114) PR open; FE 1 merged (#282), FE 2 planned |
-| 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251; FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
-| Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (not executed). Testers re-register, prod starts empty (decided 2026-12-03). Blocked on: prod env PR, sync PR so `main` can fast-forward. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
+| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests merged #270 (0113; supersedes #254/#265); slice 3 Backlog |
+| Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B merged (#263, 0112); API C merged (#264, 0114); FE 1 merged (#282), FE 2 planned |
+| 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251, #268 (reinstated staff); FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
+| Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (merged #256, not executed). Testers re-register, prod starts empty (decided 2026-12-03). Prod env re-encrypted (#267) and `main` synced into develop (#258) are merged; the launch itself waits on Adebayo. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
 
-**Migration head:** `0109_analytics_exports`. Numbering is no longer sequential (e.g. `0105` chains on `0101`): re-chain against `alembic heads`, never the highest number.
+**Migration head (2026-12-15):** `0113_legal_advisor_requests`. Numbering is no longer sequential (e.g. `0105` chains on `0101`): re-chain against `alembic heads`, never the highest number.
 
 ---
 
@@ -3482,7 +3484,7 @@ Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clari
   - [x] restore rule (slice A review L2) + hint rule
   - [x] tests (7-role matrix), migration round trip, live e2e captures, FE guide Part 2, SOP
   - [ ] real-model dogfood (3 placeholder founders) before FE 2
-- [ ] **API C** (PR open on `feature/idea-brief-api-c`, `0114_idea_brief_push_stage`, 2026-12-04; not merged): SOP `docs/sop/2026-12-04-idea-brief-api-c.md`, FE guide Part 3
+- [x] **API C** (merged #264 `ebb00e4f`, 2026-12-07, `0114_idea_brief_push_stage`; assumption de-dup 2026-12-15): SOP `docs/sop/2026-12-04-idea-brief-api-c.md`, FE guide Part 3
   - [x] `POST /idea-brief/push/canvas` (Lean / BMC, append-only, canvas version `idea_brief`, `dry_run`, 409 repeat)
   - [x] `POST /idea-brief/push/assumptions` (brief candidates + riskiest as `high`, `skipped`, `dry_run`, 409 / 422)
   - [x] first all-clear (6/6 or 5/6 with riskiest): `first_all_clear_at`, `stage_suggestion`, `idea_brief.all_clear` in-app notification F + TM (no email)
@@ -3549,7 +3551,7 @@ Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clari
         `relativedelta`, idempotent spawn via unique `previous_item_id`) · IP renewals = scheduler scans `renewal_on` (no
         linked row) · today = UTC date, no re-arm on date move · NG + US-DE only, figures transcribed then **verified by
         Adebayo before prod** · IP status stored drafting/filed/registered, expired derived · FE must send stable step keys
-  - [ ] Slice 2 — Legal Advisor Requests (13.6: external `legal_advisor` role, scoped access, document versions)
+  - [x] Slice 2 — Legal Advisor Requests, merged #270 `fed0aa19` 2026-12-14 (13.6: external `legal_advisor` role, scoped access, document versions)
   - [ ] Slice 3 — Contract Templates + AI Contract Review (13.2/13.3: LLM jobs, PDF/DOCX parsing)
 - [ ] Remaining PRD modules — to be mapped into their own sections as scope firms up
 

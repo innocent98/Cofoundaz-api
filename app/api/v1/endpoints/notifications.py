@@ -9,7 +9,6 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-import app.platform.realtime as realtime
 from app.api.deps import get_verified_user
 from app.core.config import settings
 from app.core.envelope import success_response
@@ -19,6 +18,7 @@ from app.db.models.membership import Membership
 from app.db.models.user import User
 from app.db.session import SessionLocal, get_db
 from app.db.tenancy import require_workspace
+from app.platform import realtime
 from app.platform.activity import activity_visible
 from app.platform.realtime import (
     activity_channel,
