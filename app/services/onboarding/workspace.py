@@ -66,11 +66,18 @@ def is_untouched_draft(startup: Startup) -> bool:
 
 
 def is_staff_ghost_draft(startup: Startup, user_id: uuid.UUID) -> bool:
-    """`user_id`'s own onboarding draft that nobody started filling in. For platform staff this
-    is a ghost workspace (SO4): typically left by a sign-in while their access was revoked, it
-    must not send them back to the wizard once they are staff again. The caller checks that
-    `user_id` is staff; the row is kept (KPIs already skip it), only hidden."""
-    return startup.created_by == user_id and is_untouched_draft(startup)
+    """`user_id`'s own founder workspace that was never finished. For platform staff this is a
+    ghost workspace (SO4): typically left by a sign-in while their access was revoked (even one
+    where they saved onboarding step 1), it must not send them back to the wizard once they are
+    staff again. Staff never onboard, so a draft is a ghost whatever step it reached; only a
+    completed workspace (a dual-role founder) is real. The caller checks that `user_id` is
+    staff; the row is kept (KPIs already skip it), only hidden."""
+    profile = startup.profile
+    return (
+        startup.created_by == user_id
+        and profile is not None
+        and profile.onboarding_completed_at is None
+    )
 
 
 def serialize_member_state(startup: Startup) -> dict[str, Any]:

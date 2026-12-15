@@ -9,11 +9,12 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_verified_user
+from app.api.deps import get_current_user, get_verified_user
 from app.core.envelope import success_response
 from app.core.errors import AppError, Forbidden
 from app.db.models.billing import (
@@ -27,11 +28,12 @@ from app.db.models.membership import Membership
 from app.db.models.startup import Startup
 from app.db.models.user import User
 from app.db.session import get_db
-from app.db.tenancy import require_workspace
+from app.db.tenancy import require_workspace, resolve_workspace
 from app.platform.audit import write_audit
 from app.services.billing import flows, receipt, subscription, usage, webhook
 from app.services.billing.catalog import ADDONS, TOKENS_PER_CREDIT
 from app.services.marketplace import outbox as marketplace_outbox
+from app.services.staff.roster import staff_role
 
 router = APIRouter()
 webhook_router = APIRouter()
@@ -105,9 +107,27 @@ def _inv_json(i: BillingInvoice) -> dict[str, Any]:
     }
 
 
+def require_plan_reader(
+    x_workspace_id: uuid.UUID | None = Header(default=None, alias="X-Workspace-Id"),  # noqa: B008
+    user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> User:
+    """Who may read the plan catalogue: any member of the workspace named by X-Workspace-Id, or
+    active platform staff, who have no workspace. The catalogue is global, read-only and carries
+    no workspace data, so staff need no workspace header (and any one they send is ignored)."""
+    if staff_role(db, user.id) is not None:
+        return user
+    if x_workspace_id is None:
+        raise RequestValidationError(
+            [{"type": "missing", "loc": ("header", "X-Workspace-Id"), "msg": "Field required"}]
+        )
+    resolve_workspace(db, user, x_workspace_id)
+    return user
+
+
 @router.get("/plans")
 def list_plans(
-    membership: Membership = Depends(require_workspace),  # noqa: B008
+    _user: User = Depends(require_plan_reader),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
     return success_response(

@@ -31,7 +31,9 @@ every 3 s for up to 30 s at most, then show "We'll update this page as soon as p
 
 ## Plans
 
-`GET /billing/plans` (200, any member). `modules` are the feature keys the plan unlocks; `seats: null` means unlimited. Prices in kobo.
+`GET /billing/plans` (200, any member, **and platform staff**). `modules` are the feature keys the plan unlocks; `seats: null` means unlimited. Prices in kobo.
+
+**Staff (2026-12-15):** an active Admin or Super Admin has no workspace, so they send no `X-Workspace-Id`; they get `200` with the same global catalogue (captured live: `e2e/_captures/admin_staff/staff_billing_plans.json`, same shape as below, no workspace data). Before this fix it was `422` (missing header). A non-staff user without the header still gets `422`, and one outside the named workspace `403`. The FE workaround in `components/super-admin/` can be removed.
 ```json
 {
   "data": {
