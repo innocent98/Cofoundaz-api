@@ -552,6 +552,8 @@ def compare(claims: list[dict[str, Any]], facts: dict[str, dict[str, Any]]) -> l
         group = [c for c in claims if c["metric"] == metric]
         if not group:
             continue
+        # `fmt` already writes the unit for runway ("14 months"), so only add "of runway".
+        noun = "of runway" if metric == "runway_months" else label
         # 1. The deck and the narrative disagree with each other.
         deck_c = next((c for c in group if c["source"] == "deck"), None)
         draft_c = next((c for c in group if c["source"] == "draft"), None)
@@ -571,7 +573,7 @@ def compare(claims: list[dict[str, Any]], facts: dict[str, dict[str, Any]]) -> l
                     "fact": None,
                     "message": (
                         f"{_where(deck_c)} says {fmt(metric, deck_c['value'], deck_c['currency'])} "
-                        f"{label}; your narrative says "
+                        f"{noun}; your narrative says "
                         f"{fmt(metric, draft_c['value'], draft_c['currency'])}. Pick one number."
                     ),
                 }
@@ -589,13 +591,11 @@ def compare(claims: list[dict[str, Any]], facts: dict[str, dict[str, Any]]) -> l
                         "claim": c,
                         "fact": fact,
                         "message": f"{_where(c)} says {fmt(metric, c['value'], c['currency'])} "
-                        f"{label}{reason}",
+                        f"{noun}{reason}",
                     }
                 )
                 continue
             assert fact is not None  # nosec B101 - _unverifiable returned None
-            # `fmt` already writes the unit for runway ("14 months"), so only add "of runway".
-            noun = "of runway" if metric == "runway_months" else label
             claim_txt = f"{fmt(metric, c['value'], c['currency'])} {noun}"
             sev = _severity(deviation(c["value"], fact["value"]))
             fact_txt = fmt(metric, fact["value"], fact["currency"])

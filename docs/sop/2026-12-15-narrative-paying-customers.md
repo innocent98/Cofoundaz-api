@@ -19,4 +19,12 @@
 
 **Operate / roll back:** revert the PR; stored checks keep working (an unknown metric is only a label). Old checks do not gain the new finding until re-checked.
 
-**Follow-ups:** re-run the stage check with the real model to confirm it extracts "400 paying riders" as `paying_customers`.
+**Follow-ups:** none open. The stage check with the real model (2026-12-15, after this deploy) extracted "400 paying riders" as `paying_customers` and returned NEEDS FIXING against both the records (0) and the deck (0).
+
+## Update: runway copy said "months months" (fix/narrative-runway-copy)
+
+**Why:** the same stage check showed "Your narrative says 14 months months of runway, but Cofoundaz has no figure to check it against yet." `fmt()` already writes "14 months", and #276 only dropped the repeated unit on the match/mismatch rows. The "could not verify" rows and the deck-vs-narrative rows still appended the full label ("months of runway").
+
+**How:** `compare()` in `app/services/readiness/narrative.py` now works out the noun once per metric ("of runway" for `runway_months`, the label otherwise) and uses it for all three message kinds.
+
+**Verification:** `test_runway_messages_never_say_months_twice` in `tests/services/readiness/test_narrative.py` covers the unverified and the deck-vs-narrative messages, and the whole file passes locally (60 tests, scratch DB).

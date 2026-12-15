@@ -193,6 +193,24 @@ def test_compare_zero_fact_unverified_currency_and_inconsistency():
     assert all(f["kind"] != "inconsistent" for f in agree)
 
 
+def test_runway_messages_never_say_months_twice():
+    unverified = narrative.compare([_c("runway_months", 14, currency=None, source="draft")], {})[0]
+    assert unverified["kind"] == "unverified"
+    assert unverified["message"].startswith("Your narrative says 14 months of runway")
+    pair = narrative.compare(
+        [
+            _c("runway_months", 14, currency=None),
+            _c("runway_months", 24, currency=None, source="draft"),
+        ],
+        {},
+    )
+    assert pair[0]["message"] == (
+        "Deck (slide 5) says 14 months of runway; your narrative says 24 months. Pick one number."
+    )
+    for f in pair + [unverified]:
+        assert "months months" not in f["message"]
+
+
 def test_counts():
     assert narrative.counts(None) == {"high": 0, "medium": 0, "info": 0, "ok": 0}
     assert narrative.counts([{"severity": "high"}, {"severity": "ok"}])["high"] == 1
