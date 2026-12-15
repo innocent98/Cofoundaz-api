@@ -2339,11 +2339,11 @@ The other five findings of that run, `message` only (verbatim):
 - `fact` is `null` on `inconsistent` and on `unverified` with no figure; it is an object on everything else.
 - `claim.slide` is `null` for draft claims and may be `null` for a deck claim whose quote could not be placed on a slide.
 - Money is always **minor units** (`unit: "minor"`, kobo for NGN); `growth_pct` is `unit: "percent"` (12 = 12%),
-  `runway_months` is `"months"`, `headcount` is `"people"`. `value` can be a float for percent/months.
+  `runway_months` is `"months"`, `headcount` and `paying_customers` are `"people"`. `value` can be a float for percent/months.
 - `facts` is keyed by metric and only has the metrics Cofoundaz could read; a missing key is not zero.
 
 **`claims`**: every number extracted, with its verbatim `quote` (highlight it in the draft or link to the deck slide).
-Metrics: `mrr`, `arr`, `burn`, `runway_months`, `cash`, `headcount`, `ask`, `growth_pct`. Targets and projections ("we will
+Metrics: `mrr`, `arr`, `burn`, `runway_months`, `cash`, `headcount`, `ask`, `growth_pct`, `paying_customers`. Targets and projections ("we will
 reach", "by 2027") are not claims and never appear.
 
 **`use_of_funds`** (live run, first entry; the run found four, two from the deck, two from the draft):
@@ -2359,7 +2359,7 @@ reach", "by 2027") are not claims and never appear.
 ```
 
 **`facts`** (live run, excerpt): where each comparison number came from. `source` is `books` (recorded transactions,
-3-month average), `model` (financial model month 1), `team` (active founder and team members) or `funding` (open round target).
+3-month average), `model` (financial model month 1), `team` (active founder and team members), `funding` (open round target) or `records` (paying customers: won deals or distinct paid-invoice clients).
 
 ```json
 {
@@ -2386,6 +2386,26 @@ reach", "by 2027") are not claims and never appear.
   }
 }
 ```
+
+**Paying-customer claims (added 2026-12-15).** A draft or deck line such as "400 paying riders" is a `paying_customers` claim
+(free users, signups and waitlists are not). `facts.paying_customers` is always present (0 is a real answer), so these
+claims are `mismatch` or `match`, never `unverified` unless the fact is missing. Captured on a scratch database with a
+canned model reply (the comparison, facts and message are the real code; only the claim extraction was canned;
+`e2e/_captures/readiness_narrative/latest_ready_paying_customers.json`), a draft saying "We have 400 paying riders across
+Lagos." with no deals or paid invoices:
+
+```json
+{
+  "kind": "mismatch",
+  "severity": "high",
+  "metric": "paying_customers",
+  "message": "Your narrative says 400 paying customers; your records show 0. Fix the number or the story. Cofoundaz counts won deals and paid invoices.",
+  "claim": { "metric": "paying_customers", "value": 400.0, "unit": "people", "currency": null, "source": "draft", "slide": null, "quote": "400 paying riders" },
+  "fact": { "value": 0.0, "unit": "people", "currency": null, "source": "records", "says": "your records show" }
+}
+```
+
+Note `value` is a float here (`400.0`, `0.0`). Not captured against the real model.
 
 ### 14.8 Stale and failed checks
 

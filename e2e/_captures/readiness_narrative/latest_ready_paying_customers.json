@@ -1,0 +1,75 @@
+{
+  "data": {
+    "check": {
+      "id": "b54c76b4-ad51-4cd3-9bb1-0b12a10ac3e9",
+      "status": "ready",
+      "error": null,
+      "job_id": "74a9ae16-650a-41a8-ac35-1fb94594e1dc",
+      "deck_review_id": null,
+      "draft_sha256": "5c58aeee309af9be3665727c338499c9c4c475e4d9407b4a11ddde73c4966299",
+      "tokens_used": 6100,
+      "counts": {
+        "high": 1,
+        "medium": 0,
+        "info": 0,
+        "ok": 0
+      },
+      "findings": [
+        {
+          "fact": {
+            "says": "your records show",
+            "unit": "people",
+            "value": 0.0,
+            "source": "records",
+            "currency": null
+          },
+          "kind": "mismatch",
+          "claim": {
+            "unit": "people",
+            "quote": "400 paying riders",
+            "slide": null,
+            "value": 400.0,
+            "metric": "paying_customers",
+            "source": "draft",
+            "currency": null
+          },
+          "metric": "paying_customers",
+          "message": "Your narrative says 400 paying customers; your records show 0. Fix the number or the story. Cofoundaz counts won deals and paid invoices.",
+          "severity": "high"
+        }
+      ],
+      "claims": [
+        {
+          "unit": "people",
+          "quote": "400 paying riders",
+          "slide": null,
+          "value": 400.0,
+          "metric": "paying_customers",
+          "source": "draft",
+          "currency": null
+        }
+      ],
+      "use_of_funds": [],
+      "facts": {
+        "headcount": {
+          "says": "your workspace has",
+          "unit": "people",
+          "value": 1,
+          "source": "team",
+          "currency": null
+        },
+        "paying_customers": {
+          "says": "your records show",
+          "unit": "people",
+          "value": 0.0,
+          "source": "records",
+          "currency": null
+        }
+      },
+      "stale": false,
+      "created_at": "2026-12-15T16:51:34.021391+00:00",
+      "checked_at": "2026-12-15T16:51:34.146275+00:00"
+    }
+  },
+  "meta": null
+}

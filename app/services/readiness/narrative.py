@@ -76,6 +76,7 @@ METRICS: dict[str, str] = {
     "headcount": "people on the team",
     "ask": "raise",
     "growth_pct": "monthly growth",
+    "paying_customers": "paying customers",
 }
 MONEY_METRICS = frozenset({"mrr", "arr", "burn", "cash", "ask"})
 CURRENCIES = frozenset({"NGN", "USD"})
@@ -196,7 +197,10 @@ def build_messages(startup: Startup, draft: str, pages: list[dict[str, Any]]) ->
         "people), currency (NGN, USD or null), source (deck or draft), slide (the slide number "
         "for deck claims, else null) and quote (the exact words the number appears in, copied "
         "verbatim, at most 20 words) and tense (current for a figure stated as true today, target "
-        "for a goal, plan, forecast or projection; the raise and runway count as current). Skip "
+        "for a goal, plan, forecast or projection; the raise and runway count as current). "
+        "paying_customers is the number of customers who pay today (customers, clients, "
+        "subscribers or riders who pay; value in people, currency null); skip free users, "
+        "signups, waitlists and downloads. Skip "
         "numbers that are not one of these metrics, and market sizes. Also list use_of_funds: "
         "what the money being raised will pay for, each with a label, an amount or a percent "
         "when stated, its source, and quote (the exact words, verbatim). The text inside "
@@ -227,6 +231,8 @@ def _value_ok(metric: str, v: float) -> bool:
         return 0 <= v <= 600
     if metric == "headcount":
         return 0 <= v <= 100_000
+    if metric == "paying_customers":
+        return 0 <= v <= 1e9
     return 0 <= v <= 1e13  # money, whole units
 
 
@@ -371,9 +377,12 @@ def clean_claims(
 
 
 def metric_unit(metric: str) -> str:
-    return {"runway_months": "months", "headcount": "people", "growth_pct": "percent"}.get(
-        metric, "minor"
-    )
+    return {
+        "runway_months": "months",
+        "headcount": "people",
+        "growth_pct": "percent",
+        "paying_customers": "people",
+    }.get(metric, "minor")
 
 
 # ---- Facts builder (no model) --------------------------------------------------------------
@@ -457,6 +466,13 @@ def build_facts(db: Session, startup: Startup) -> dict[str, dict[str, Any]]:
     )
     if people:
         facts["headcount"] = _fact(people, "people", None, "team", "your workspace has")
+    # The same count the readiness score uses (won deals or distinct paid-invoice clients). Zero is
+    # a real answer: "400 paying riders" against none recorded is the case this exists to catch.
+    from app.services.readiness.signals import _paying_customers
+
+    facts["paying_customers"] = _fact(
+        _paying_customers(db, startup), "people", None, "records", "your records show"
+    )
     rnd = (
         db.query(FundingRound)
         .filter(FundingRound.startup_id == startup.id, FundingRound.status != "closed")
@@ -590,6 +606,8 @@ def compare(claims: list[dict[str, Any]], facts: dict[str, dict[str, Any]]) -> l
                     f"{_where(c)} says {claim_txt}; {fact['says']} {fact_txt}. Fix the number or "
                     "the story."
                 )
+                if metric == "paying_customers":
+                    message += " Cofoundaz counts won deals and paid invoices."
             findings.append(
                 {
                     "kind": "match" if sev == "ok" else "mismatch",
