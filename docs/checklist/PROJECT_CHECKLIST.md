@@ -4252,6 +4252,7 @@ Design: `cofoundaz/docs/superpowers/specs/2026-11-05-marketplace-design.md`; D-M
   - [x] Unit + API + migration tests; live e2e with captures (clock moved by SQL for the timer steps, labelled in the guide); live-captured FE guide
   - [ ] _Open question (Adebayo):_ keep the founder's in-app "overdue package" notice?
 - [x] **Fix 2026-12-14** (`fix/marketplace-timers-job`): the worker's `marketplace.timers` job failed on every run since #234 (handler committed inside the runner SAVEPOINT); now registered `manages_transactions=True`, quiet no-op when nothing is due, runner-path tests. SOP `docs/sop/2026-12-14-marketplace-timers-job.md`
+- [x] **Audit 2026-12-15** (`fix/worker-job-savepoint-audit`): every registered worker job checked for the runner-SAVEPOINT bug (#269); none further affected; guard tests in `tests/worker/test_job_transactions.py`. SOP `docs/sop/2026-12-15-worker-job-savepoint-audit.md`
 - [ ] **Deferred 2026-11-13:** Slice E: settlement and disputes (payout accounts, Transfers, refunds with amount, disputes, chargeback offset, reconciliation) — Opus review per task; needs counsel + Paystack
 - [ ] **Deferred 2026-11-13:** Slice F: reviews, matches, tools and purchases
 - [ ] FE passes FE-1..FE-4 (founder directory/bookings, reviews/purchases/tools, provider portal, Admin queues + Super Admin console), lead every-control re-walk, unhide the sidebar entry last
