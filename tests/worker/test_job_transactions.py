@@ -41,6 +41,23 @@ EXPECTED_SELF_MANAGED = {
 }
 
 
+@pytest.fixture(autouse=True)
+def _restore_worker_registry():
+    """_register_all re-imports the handler modules; put sys.modules and the registry back so
+    other worker tests (which reload those modules) see exactly what they saw before."""
+    modules = {m: v for m, v in sys.modules.items() if m.startswith("app.worker.handlers")}
+    handlers = dict(runner.JOB_HANDLERS)
+    managed = set(runner.SELF_MANAGED)
+    yield
+    for m in [m for m in sys.modules if m.startswith("app.worker.handlers")]:
+        del sys.modules[m]
+    sys.modules.update(modules)
+    runner.JOB_HANDLERS.clear()
+    runner.JOB_HANDLERS.update(handlers)
+    runner.SELF_MANAGED.clear()
+    runner.SELF_MANAGED.update(managed)
+
+
 def _register_all() -> None:
     from app.worker.__main__ import register
 
