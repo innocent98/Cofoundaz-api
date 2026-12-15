@@ -28,7 +28,7 @@ from app.db.models.readiness import DeckReview
 from app.db.models.startup import Startup
 from app.platform.events import event_bus
 from app.platform.jobs import job_dispatcher
-from app.platform.llm import LLMMessage
+from app.platform.llm import LLMMessage, strict_object
 from app.platform.llm_budget import over_budget
 from app.platform.signed_urls import sign_key
 from app.platform.storage import LocalStorage, get_storage
@@ -45,25 +45,23 @@ THUMB_PATH = "/api/v1/readiness/deck-thumbnails"
 LLM_MAX_TOKENS = 2500
 LIST_LIMIT = 50
 
-REVIEW_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
+REVIEW_SCHEMA: dict[str, Any] = strict_object(
+    {
         "narrative": {"type": "integer"},
         "data_clarity": {"type": "integer"},
         "top_fixes": {"type": "array", "items": {"type": "string"}},
         "slides": {
             "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
+            "items": strict_object(
+                {
                     "n": {"type": "integer"},
                     "title": {"type": "string"},
                     "notes": {"type": "string"},
-                },
-            },
+                }
+            ),
         },
-    },
-}
+    }
+)
 
 
 # ---- Extraction and layout -----------------------------------------------------------------

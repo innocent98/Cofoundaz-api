@@ -161,6 +161,9 @@ def test_empty_completion_other_finish_reason_is_not_retried(monkeypatch):
     assert len(calls) == 1
 
 
+_OK_SCHEMA = {"type": "object", "properties": {}, "required": [], "additionalProperties": False}
+
+
 def test_stub_complete_json_matches_schema_shape():
     schema = {
         "type": "object",
@@ -262,7 +265,7 @@ def test_openai_complete_json_requires_key(monkeypatch):
     monkeypatch.setattr(settings, "LLM_API_KEY", "")
     with pytest.raises(RuntimeError, match="LLM_API_KEY"):
         OpenAILLMClient().complete_json(
-            [LLMMessage(role="user", content="u")], schema={"type": "object"}, max_tokens=10
+            [LLMMessage(role="user", content="u")], schema=_OK_SCHEMA, max_tokens=10
         )
 
 
@@ -271,7 +274,7 @@ def test_openai_complete_json_fails_loud_on_non_2xx(monkeypatch):
     monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(429, text="rate limited"))
     with pytest.raises(RuntimeError, match="429"):
         OpenAILLMClient().complete_json(
-            [LLMMessage(role="user", content="u")], schema={"type": "object"}, max_tokens=10
+            [LLMMessage(role="user", content="u")], schema=_OK_SCHEMA, max_tokens=10
         )
 
 
@@ -286,7 +289,7 @@ def test_openai_complete_json_fails_loud_on_bad_json(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="unparseable"):
         OpenAILLMClient().complete_json(
-            [LLMMessage(role="user", content="u")], schema={"type": "object"}, max_tokens=10
+            [LLMMessage(role="user", content="u")], schema=_OK_SCHEMA, max_tokens=10
         )
 
 
@@ -301,7 +304,7 @@ def test_openai_complete_json_fails_loud_on_non_object(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="non-object"):
         OpenAILLMClient().complete_json(
-            [LLMMessage(role="user", content="u")], schema={"type": "object"}, max_tokens=10
+            [LLMMessage(role="user", content="u")], schema=_OK_SCHEMA, max_tokens=10
         )
 
 
@@ -348,7 +351,7 @@ def test_openai_complete_json_strips_dashes_in_nested_strings(monkeypatch):
         ),
     )
     out = OpenAILLMClient().complete_json(
-        [LLMMessage(role="user", content="u")], schema={"type": "object"}, max_tokens=10
+        [LLMMessage(role="user", content="u")], schema=_OK_SCHEMA, max_tokens=10
     )
     assert out == {"title": "Plan, v1", "items": [{"why": "fast, cheap"}, 3], "n": 2}
 

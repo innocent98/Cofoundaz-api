@@ -228,3 +228,27 @@ def test_quotes_are_unescaped_for_angle_brackets_only():
         }
     )
     assert got["quotes"]["pre_money_minor"] == "valuation <= 5m &amp; terms > none"
+
+
+def test_explicit_nulls_from_strict_mode_are_the_same_as_missing_keys():
+    """OpenAI strict mode makes every key required, so an unstated term arrives as null."""
+    nulls = {
+        "currency": None,
+        "stage": None,
+        "pre_money": None,
+        "investment": 5_000_000,
+        "option_pool_pre_percent": None,
+        "liquidation_preference_multiple": None,
+        "participating": None,
+        "participation_cap_multiple": None,
+        "investor_board_seats": None,
+        "founder_board_seats": None,
+        "pro_rata": None,
+        "exclusivity_days": None,
+        "anti_dilution": None,
+        "quotes": {"investment": "invests 5,000,000", "pre_money": None, "stage": None},
+    }
+    got = clean_extraction(nulls)
+    assert got["terms"] == {"investment_minor": 500_000_000}
+    assert got["quotes"] == {"investment_minor": "invests 5,000,000"}
+    assert got["currency"] is None

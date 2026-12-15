@@ -657,3 +657,12 @@ def test_claims_schema_is_valid_for_openai_strict_mode():
             walk(node["items"])
 
     walk(narrative.CLAIMS_SCHEMA)
+
+
+def test_runway_claim_says_months_once():
+    f = narrative.compare(
+        [_c("runway_months", 14, source="draft", currency=None)],
+        {"runway_months": {**_f(9, currency=None), "unit": "months", "says": "your books show"}},
+    )[0]
+    assert "14 months of runway" in f["message"]
+    assert "months months" not in f["message"]

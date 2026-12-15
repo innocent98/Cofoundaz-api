@@ -9,6 +9,7 @@ caller stores it (and commits) before the agent call, so a retry never routes tw
 import re
 import uuid
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -148,9 +149,9 @@ _AGENT_FOR = {
 }
 
 
-def _by_llm(db: Session, startup_id: uuid.UUID, text: str) -> RouteDecision | None:
+def route_schema() -> dict[str, Any]:
     keys = sorted(ROUTABLE)  # a pinned-only agent (the Idea Coach) is never a routing target
-    schema = {
+    return {
         "type": "object",
         "properties": {
             "agent": {"type": "string", "enum": keys},
@@ -159,6 +160,10 @@ def _by_llm(db: Session, startup_id: uuid.UUID, text: str) -> RouteDecision | No
         "required": ["agent", "confidence"],
         "additionalProperties": False,
     }
+
+
+def _by_llm(db: Session, startup_id: uuid.UUID, text: str) -> RouteDecision | None:
+    schema = route_schema()
     system = (
         f"[{ROUTER_VERSION}] Route a founder's message to one specialist: "
         "strategist (focus, priorities, market, customers, roadmap), finance (runway, burn, "

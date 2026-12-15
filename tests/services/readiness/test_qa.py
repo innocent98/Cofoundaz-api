@@ -617,3 +617,10 @@ def test_a_retried_answer_is_refused_not_recorded_twice_or_charged_twice(db, ws,
     assert [m["role"] for m in session.transcript] == ["investor", "founder", "investor"]
     qa.answer(db, s, session, "Second answer", 1)
     assert session.turns == 2
+
+
+def test_context_shows_money_signals_with_a_currency_and_other_units_plain():
+    assert qa._signal_figure(514816, "NGN") == "₦514,816"
+    assert qa._signal_figure(1500000.4, "USD") == "$1,500,000"
+    assert qa._signal_figure(4, "count") == "4"
+    assert qa._signal_figure(7.5, "months") == "7.5"
