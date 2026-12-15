@@ -4097,6 +4097,7 @@ SOP `docs/sop/2026-11-02-admin-reports.md`, FE guide `docs/fe-integration-guide-
 - [x] SO4 (same branch + FE `fix/staff-skip-onboarding`): `/auth/me` `staff_role`; onboarding 409 `ONBOARDING_NOT_FOR_STAFF` for staff; console KPIs leave out staff-owned workspaces and staff sign-ups; FE routes staff to the console
 - [ ] Follow-up: hide staff-owned ghost workspaces from `GET /admin/workspaces` (or soft-delete them) if Adebayo wants
 - [x] Reinstated staff (2026-12-14, branch `fix/reinstated-staff-onboarding`, re-walk FE #287): an untouched own draft (made while revoked) is hidden from a staff member's `/auth/me` and refused 409 by onboarding, so they land on the console; draft kept, KPIs already skip it (SOP `docs/sop/2026-12-14-reinstated-staff-onboarding.md`)
+- [x] Staff plans + staff never onboard (2026-12-15, branch `fix/staff-billing-plans-and-onboarding`): `GET /billing/plans` answers 200 to active staff with no workspace header (was 422); any unfinished own draft is hidden from staff, even one at step 1 (SOP `docs/sop/2026-12-15-staff-billing-plans-and-onboarding.md`)
 
 
 ## CI pipeline speed (2026-11-05, merged #215)

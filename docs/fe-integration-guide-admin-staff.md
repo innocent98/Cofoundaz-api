@@ -31,6 +31,8 @@ All need `Authorization: Bearer <access token>`.
 {"data":{"user_id":"e5c34d48-9d41-4a01-ba44-34b34ce128bc","email":"delivered+e2e-ff8c41fb21a4@resend.dev","role":"super_admin","scopes":[]},"meta":null}
 ```
 
+Staff can also read the plan catalogue with no workspace header: `GET /billing/plans` → 200 (`staff_billing_plans`, verified live; see `docs/fe-integration-guide-settings-billing.md`).
+
 An Admin (`admin_me_admin`): `"role":"admin","scopes":["moderation","support"]`. Scopes are sorted. A Super Admin has `scopes: []` and passes every scope check; do not treat an empty list as "no access" when `role` is `super_admin`.
 
 ### `GET /super-admin/staff` (Super Admin)
@@ -166,3 +168,4 @@ Invite and revoke need the signed-in Super Admin's own `totp_code`, typed fresh 
 | Database refusing UPDATE and DELETE on `audit_log` (`audit_log_append_only`: `"audit_log is append-only: UPDATE is not allowed"`, same for DELETE) | verified live (direct SQL against the e2e database) |
 | First-Super-Admin command | verified live (run as a subprocess against the e2e database) |
 | Revoke taking effect on the next request, same token | verified live |
+| Staff `GET /billing/plans` without a workspace header (200) | verified live (`staff_billing_plans`) |

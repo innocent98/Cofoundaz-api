@@ -49,4 +49,4 @@ Revert the PR. No migration or env change. Existing hidden drafts reappear for s
 ## Follow-ups
 
 - `GET /admin/workspaces` still lists staff-owned ghost drafts (existing SO4 follow-up).
-- A staff member who saved onboarding step 1 while revoked has a *touched* draft and still goes to `/onboarding` after reinstatement (treated as a dual-role founder). Untouched is the common case seen in the re-walk; widen only on a lead call.
+- ~~A staff member who saved onboarding step 1 while revoked still goes to `/onboarding`~~ Fixed 2026-12-15, see `2026-12-15-staff-billing-plans-and-onboarding.md` (staff never onboard; any unfinished own draft is hidden).

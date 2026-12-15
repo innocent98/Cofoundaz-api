@@ -153,6 +153,10 @@ def test_staff_access_journey(http: httpx.Client, make_verified_user, capture, c
     r = http.get(f"{A}/me", headers=adm)
     assert r.status_code == 200 and r.json()["data"]["scopes"] == ["moderation", "support"]
     capture("admin_staff", "admin_me_admin", r)
+    # Staff have no workspace: the read-only plan catalogue still answers 200 (no X-Workspace-Id).
+    r = http.get("/api/v1/billing/plans", headers=adm)
+    assert r.status_code == 200 and "plans" in r.json()["data"], r.text
+    capture("admin_staff", "staff_billing_plans", r)
     r = http.get(f"{S}/staff", headers=adm)
     assert r.status_code == 404
     capture("admin_staff", "staff_list_as_admin_404", r)

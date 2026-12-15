@@ -81,6 +81,7 @@ def test_staff_who_already_own_a_workspace_get_it_back(client, db):
     # A workspace from before the fix (or a dual-role founder's own) is returned, never a 409.
     u, h = _staff(db)
     ws = mk_ws(db, u, name="Mine")
+    ws.profile.onboarding_completed_at = datetime.now(UTC)  # finished: a real dual-role workspace
     db.flush()
     r = client.get(f"{ONB}/state", headers=h)
     assert r.status_code == 200, r.text
@@ -179,17 +180,30 @@ def test_reinstated_staff_go_back_to_the_console_not_onboarding(client, db):
     assert _owned(db, target) == 1
 
 
-def test_staff_keep_a_draft_they_started_filling_in(client, db):
-    # A dual-role staff member who began their own onboarding as a founder keeps that flow.
+def test_staff_who_saved_step_one_while_revoked_still_go_to_the_console(client, db):
+    # Staff never onboard: a draft they got as far as saving step 1 on (name set, step 2) while
+    # revoked is hidden once they are staff again, but kept, not deleted.
     u, h = _staff(db)
-    ws = mk_ws(db, u, name=None)
+    ws = mk_ws(db, u, name="Half Done")
     ws.profile.onboarding_step = 2
     db.flush()
     me = client.get("/api/v1/auth/me", headers=h).json()["data"]
-    assert me["active_workspace_id"] == str(ws.id)
+    assert me["memberships"] == [] and me["active_workspace_id"] is None
     r = client.get(f"{ONB}/state", headers=h)
-    assert r.status_code == 200, r.text
-    assert r.json()["data"]["startup"]["id"] == str(ws.id)
+    assert r.status_code == 409, r.text
+    assert r.json()["error"]["code"] == "ONBOARDING_NOT_FOR_STAFF"
+    assert _owned(db, u) == 1 and ws.name == "Half Done"
+
+
+def test_a_staff_member_who_finished_their_own_onboarding_keeps_the_workspace(client, db):
+    u, h = _staff(db)
+    ws = mk_ws(db, u, name="Done Co")
+    ws.profile.onboarding_step = 6
+    ws.profile.onboarding_completed_at = datetime.now(UTC)
+    db.flush()
+    me = client.get("/api/v1/auth/me", headers=h).json()["data"]
+    assert me["active_workspace_id"] == str(ws.id)
+    assert client.get(f"{ONB}/state", headers=h).status_code == 200
 
 
 def test_a_staff_member_who_joined_a_workspace_keeps_it(client, db):
