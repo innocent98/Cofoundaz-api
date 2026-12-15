@@ -33,6 +33,7 @@ from app.db.models.startup import Startup
 from app.db.models.user import User
 from app.platform.llm_budget import exempt_from_credits
 from app.services.idea_brief.areas import AREA_KEYS, AREAS, AREAS_BY_KEY, LEVELS
+from app.services.idea_brief.dedup import has_near_duplicate
 from app.services.idea_brief.service import (
     MAX_ASSUMPTIONS,
     MAX_STATEMENT_CHARS,
@@ -234,7 +235,9 @@ def merge_update(
     for a in update.assumptions:
         if len(assumptions) >= MAX_ASSUMPTIONS:
             break
-        if _norm(a["statement"]) not in have:
+        # Near-duplicates count too (L8): a reworded statement the brief already holds, or one a
+        # person recently deleted, is not new.
+        if not has_near_duplicate(a["statement"], have):
             assumptions.append(a)
             have.add(_norm(a["statement"]))
     return areas, assumptions, written, suggested

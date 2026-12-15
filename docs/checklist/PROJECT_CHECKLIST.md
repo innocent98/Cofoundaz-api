@@ -3485,6 +3485,7 @@ Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clari
 - [ ] **API C** (PR open on `feature/idea-brief-api-c`, `0114_idea_brief_push_stage`, 2026-12-04; not merged): SOP `docs/sop/2026-12-04-idea-brief-api-c.md`, FE guide Part 3
   - [x] `POST /idea-brief/push/canvas` (Lean / BMC, append-only, canvas version `idea_brief`, `dry_run`, 409 repeat)
   - [x] `POST /idea-brief/push/assumptions` (brief candidates + riskiest as `high`, `skipped`, `dry_run`, 409 / 422)
+  - [x] Assumption de-dup (2026-12-15, branch `fix/idea-brief-assumption-dedup`, Opus L8): coach re-extraction and the Validation push skip reworded near-duplicates (SOP `docs/sop/2026-12-15-idea-brief-assumption-dedup.md`)
   - [x] first all-clear (6/6 or 5/6 with riskiest): `first_all_clear_at`, `stage_suggestion`, `idea_brief.all_clear` in-app notification F + TM (no email)
   - [x] `POST /idea-brief/stage-suggestion/{accept|dismiss}` founder only; accept → stage `validation` + `roadmap_offer` (templates, not applied)
   - [x] Today's Mission nudge "Clarify your {area} (10 min)" with `action` (brief must exist; stage idea/validation/unset)

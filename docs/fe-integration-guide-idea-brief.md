@@ -1385,7 +1385,7 @@ A team member sending to the Business Model Canvas, `{"version": 2, "canvas_type
 
 `statements` must be copied from the brief's `assumptions[].statement` (case and spacing may differ).
 A candidate keeps the risk stored on the brief; `include_riskiest` adds the sixth area's text as `high`.
-Already-present statements are left out and listed in `skipped`.
+Already-present statements are left out and listed in `skipped`. "Already present" includes a reworded copy (2026-12-15: "pay 2,000 naira monthly" equals "pay 2,000 naira a month"; a different number or a negation is a different assumption). No shape change. *Unit/API-tested only, no new live capture: same response bodies as above.*
 
 Dry run, `{"version": 2, "statements": ["Placeholder: traders will pay a small monthly fee"], "dry_run": true}` → **200**:
 
