@@ -21,7 +21,7 @@ from app.core.logger import log
 from app.db.models.document import DocumentFile
 from app.db.models.job import Job
 from app.db.models.term_sheet import TermSheet
-from app.platform.llm import LLMMessage
+from app.platform.llm import LLMMessage, strict_object
 from app.platform.storage import get_storage
 from app.schemas.term_sheet import MAX_MINOR, Terms
 from app.services.funding import term_sheets
@@ -34,44 +34,57 @@ WORDING_TOKENS = 1200
 MAX_QUOTE = 200
 MAX_TEXT = 400
 
-EXTRACT_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "currency": {"type": "string"},
-        "stage": {
-            "type": "string",
-            "enum": ["pre_seed", "seed", "series_a", "series_b", "later", "other"],
-        },
-        "pre_money": {"type": "number"},
-        "investment": {"type": "number"},
-        "option_pool_pre_percent": {"type": "number"},
-        "liquidation_preference_multiple": {"type": "number"},
-        "participating": {"type": "boolean"},
-        "participation_cap_multiple": {"type": "number"},
-        "investor_board_seats": {"type": "integer"},
-        "founder_board_seats": {"type": "integer"},
-        "pro_rata": {"type": "string", "enum": ["none", "standard", "super"]},
-        "exclusivity_days": {"type": "integer"},
-        "anti_dilution": {
-            "type": "string",
-            "enum": ["none", "broad_based", "narrow_based", "full_ratchet"],
-        },
-        "quotes": {"type": "object"},
-    },
-}
+_QUOTE_KEYS = (
+    "pre_money",
+    "investment",
+    "option_pool_pre_percent",
+    "liquidation_preference_multiple",
+    "participation_cap_multiple",
+    "stage",
+    "participating",
+    "investor_board_seats",
+    "founder_board_seats",
+    "pro_rata",
+    "exclusivity_days",
+    "anti_dilution",
+)
 
-WORDING_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
+# Strict mode has no open maps and no missing keys: every field is listed and nullable (null
+# means "the document does not state it"), and `quotes` names each field it may quote.
+_EXTRACT_FIELDS: dict[str, dict] = {
+    "currency": {"type": "string"},
+    "stage": {
+        "type": "string",
+        "enum": ["pre_seed", "seed", "series_a", "series_b", "later", "other"],
+    },
+    "pre_money": {"type": "number"},
+    "investment": {"type": "number"},
+    "option_pool_pre_percent": {"type": "number"},
+    "liquidation_preference_multiple": {"type": "number"},
+    "participating": {"type": "boolean"},
+    "participation_cap_multiple": {"type": "number"},
+    "investor_board_seats": {"type": "integer"},
+    "founder_board_seats": {"type": "integer"},
+    "pro_rata": {"type": "string", "enum": ["none", "standard", "super"]},
+    "exclusivity_days": {"type": "integer"},
+    "anti_dilution": {
+        "type": "string",
+        "enum": ["none", "broad_based", "narrow_based", "full_ratchet"],
+    },
+    "quotes": strict_object({k: {"type": "string"} for k in _QUOTE_KEYS}, optional=_QUOTE_KEYS),
+}
+EXTRACT_SCHEMA: dict[str, Any] = strict_object(
+    _EXTRACT_FIELDS, optional=tuple(k for k in _EXTRACT_FIELDS if k != "quotes")
+)
+
+WORDING_SCHEMA: dict[str, Any] = strict_object(
+    {
         "flags": {
             "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {"rule": {"type": "string"}, "text": {"type": "string"}},
-            },
+            "items": strict_object({"rule": {"type": "string"}, "text": {"type": "string"}}),
         }
-    },
-}
+    }
+)
 
 
 # ---------------------------------------------------------------- extraction
@@ -84,9 +97,9 @@ def build_extract_messages(text: str) -> list[LLMMessage]:
     body = text[:TOTAL_CHARS].replace("<", "&lt;").replace(">", "&gt;")
     system = (
         "You read a startup term sheet and report the terms it states. Report ONLY what the "
-        "document says: leave a field out when it is not stated, never guess or infer a default. "
+        "document says: set a field to null when it is not stated, never guess or infer a default. "
         "Money in whole currency units (not thousands or millions); report the ISO currency code "
-        "the amounts are stated in under `currency` (NGN, USD, GBP...), and leave it out when no "
+        "the amounts are stated in under `currency` (NGN, USD, GBP...), and set it to null when no "
         "currency is stated. Percentages as plain "
         "percent numbers. Multiples as plain numbers (1.5 for 1.5x). For each field you report, "
         "add a short verbatim quote from the document in `quotes` under the same key as the "

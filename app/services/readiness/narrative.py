@@ -578,7 +578,9 @@ def compare(claims: list[dict[str, Any]], facts: dict[str, dict[str, Any]]) -> l
                 )
                 continue
             assert fact is not None  # nosec B101 - _unverifiable returned None
-            claim_txt = f"{fmt(metric, c['value'], c['currency'])} {label}"
+            # `fmt` already writes the unit for runway ("14 months"), so only add "of runway".
+            noun = "of runway" if metric == "runway_months" else label
+            claim_txt = f"{fmt(metric, c['value'], c['currency'])} {noun}"
             sev = _severity(deviation(c["value"], fact["value"]))
             fact_txt = fmt(metric, fact["value"], fact["currency"])
             if sev == "ok":

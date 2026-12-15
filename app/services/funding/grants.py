@@ -28,7 +28,7 @@ from app.db.models.job import Job
 from app.db.models.startup import Startup
 from app.platform.events import event_bus
 from app.platform.jobs import job_dispatcher
-from app.platform.llm import LLMMessage
+from app.platform.llm import LLMMessage, strict_object
 from app.platform.llm_budget import over_budget
 from app.services.funding.errors import _validation
 from app.services.funding.grants_catalogue import AFRICA
@@ -51,23 +51,21 @@ DEFAULT_QUESTIONS = (
     "Who is on the team, and why are you the right people?",
 )
 
-MATCH_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
+MATCH_SCHEMA: dict[str, Any] = strict_object(
+    {
         "matches": {
             "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
+            "items": strict_object(
+                {
                     "slug": {"type": "string"},
                     "score": {"type": "integer"},
                     "why": {"type": "string"},
-                },
-            },
+                }
+            ),
         }
-    },
-}
-DRAFT_SCHEMA: dict[str, Any] = {"type": "object", "properties": {"answer": {"type": "string"}}}
+    }
+)
+DRAFT_SCHEMA: dict[str, Any] = strict_object({"answer": {"type": "string"}})
 
 _DASHES = (chr(0x2014), chr(0x2013))
 _STAGE_WORDS = {

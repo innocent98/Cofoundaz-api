@@ -28,7 +28,7 @@ from app.db.models.readiness import MockSession
 from app.db.models.startup import Startup
 from app.platform.events import event_bus
 from app.platform.jobs import job_dispatcher
-from app.platform.llm import LLMMessage
+from app.platform.llm import LLMMessage, strict_object
 from app.platform.llm_budget import headroom, metered_complete, metered_complete_json
 from app.services.readiness.signals import read_signals
 
@@ -69,27 +69,35 @@ PERSONA_PROMPT = {
 }
 RATING_LABELS = {"needs_work": "Needs work", "good": "Good", "strong": "Strong"}
 
-SCORE_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
+SCORE_SCHEMA: dict[str, Any] = strict_object(
+    {
         "answers": {
             "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
+            "items": strict_object(
+                {
                     "i": {"type": "integer"},
                     "rating": {"type": "integer"},
                     "feedback": {"type": "string"},
-                },
-            },
+                }
+            ),
         },
         "weakest_i": {"type": "integer"},
         "model_answer": {"type": "string"},
-    },
-}
+    }
+)
 
 
 # ---- Context and prompts -------------------------------------------------------------------
+
+
+_MONEY_SYMBOLS = {"NGN": "₦", "USD": "$"}
+
+
+def _signal_figure(value: float, unit: str) -> str:
+    """A signal value for the prompt: money carries its currency symbol and thousands
+    separators ("₦514,816"), anything else stays a plain number."""
+    symbol = _MONEY_SYMBOLS.get(unit)
+    return f"{symbol}{value:,.0f}" if symbol else f"{value:g}"
 
 
 def build_context(db: Session, startup: Startup) -> str:
@@ -101,7 +109,10 @@ def build_context(db: Session, startup: Startup) -> str:
         f"country: {startup.country or 'unknown'}."
     ]
     for r in read_signals(db, startup)[:CONTEXT_LINES]:
-        lines.append(f"- {r.label}: {r.value:g} (a typical target at this stage: {r.target:g})")
+        lines.append(
+            f"- {r.label}: {_signal_figure(r.value, r.unit)} "
+            f"(a typical target at this stage: {_signal_figure(r.target, r.unit)})"
+        )
     for canvas in db.query(BusinessCanvas).filter(BusinessCanvas.startup_id == startup.id):
         for key in ("customer_segments", "unique_value_proposition", "value_propositions"):
             items = (canvas.blocks or {}).get(key)

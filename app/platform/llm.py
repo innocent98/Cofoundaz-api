@@ -44,6 +44,89 @@ def _strip_dashes_deep(value: object) -> object:
     return value
 
 
+def nullable(node: dict) -> dict:
+    """The strict-mode form of an optional field: the same schema, but the model may say null."""
+    kind = node.get("type")
+    out = dict(node)
+    if isinstance(kind, list):
+        if "null" not in kind:
+            out["type"] = [*kind, "null"]
+    elif kind is not None:
+        out["type"] = [kind, "null"]
+    if "enum" in out and None not in out["enum"]:
+        out["enum"] = [*out["enum"], None]
+    return out
+
+
+def strict_object(properties: dict[str, dict], *, optional: tuple[str, ...] = ()) -> dict:
+    """A closed object whose `required` lists every property; fields named in `optional`
+    become nullable (OpenAI strict mode has no truly optional keys)."""
+    return {
+        "type": "object",
+        "properties": {k: (nullable(v) if k in optional else v) for k, v in properties.items()},
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+def _object_problems(schema: dict, path: str) -> list[str]:
+    problems: list[str] = []
+    props = schema.get("properties")
+    if not isinstance(props, dict):
+        problems.append(f"{path}: object has no properties")
+        props = {}
+    if schema.get("additionalProperties") is not False:
+        problems.append(f"{path}: additionalProperties must be false")
+    required = set(schema.get("required") or [])
+    missing = sorted(set(props) - required)
+    if missing:
+        problems.append(f"{path}: required is missing {missing}")
+    extra = sorted(required - set(props))
+    if extra:
+        problems.append(f"{path}: required names unknown properties {extra}")
+    for name, child in props.items():
+        problems += strict_schema_problems(child, f"{path}.{name}")
+    return problems
+
+
+def strict_schema_problems(schema: object, path: str = "$") -> list[str]:
+    """Why OpenAI strict `json_schema` mode would reject this schema (empty list when valid).
+
+    Strict mode needs every object closed (`additionalProperties: false`) with `required`
+    listing ALL its properties (an optional field becomes nullable instead), a typed root
+    object, and no `oneOf`. The stub model never checks this, so a schema that is fine in CI
+    can hang a real call; this is the offline stand-in for that check.
+    """
+    problems: list[str] = []
+    if not isinstance(schema, dict):
+        return [f"{path}: schema node is not an object"]
+    if path == "$" and schema.get("type") != "object":
+        problems.append("$: root must be an object schema")
+    if "oneOf" in schema:
+        problems.append(f"{path}: oneOf is not supported, use anyOf")
+    node_type = schema.get("type")
+    kinds = node_type if isinstance(node_type, list) else [node_type]
+    if "object" in kinds:
+        problems += _object_problems(schema, path)
+    if "array" in kinds:
+        if "items" not in schema:
+            problems.append(f"{path}: array has no items")
+        else:
+            problems += strict_schema_problems(schema["items"], f"{path}[]")
+    for key in ("anyOf", "allOf"):
+        for i, branch in enumerate(schema.get(key) or []):
+            problems += strict_schema_problems(branch, f"{path}.{key}[{i}]")
+    return problems
+
+
+def assert_strict_schema(schema: dict, name: str = "schema") -> None:
+    problems = strict_schema_problems(schema)
+    if problems:
+        raise ValueError(
+            f"{name} is not valid for OpenAI strict json_schema mode: " + "; ".join(problems)
+        )
+
+
 class LLMClient(Protocol):
     def complete(
         self, messages: list[LLMMessage], *, max_tokens: int, temperature: float = 0.7
@@ -87,6 +170,9 @@ class StubLLMClient:
     )
 
     def complete_json(self, messages: list[LLMMessage], *, schema: dict, max_tokens: int) -> dict:
+        # Fail loudly offline: every stub-backed test now also checks the schema is one OpenAI
+        # strict mode accepts (the real call otherwise just hangs and retries).
+        assert_strict_schema(schema, "complete_json schema")
         result = self._stub_value(schema, "value")
         return result if isinstance(result, dict) else {"value": result}
 
@@ -215,6 +301,7 @@ class OpenAILLMClient:
         raise RuntimeError("LLM API returned an empty completion.")  # pragma: no cover
 
     def complete_json(self, messages: list[LLMMessage], *, schema: dict, max_tokens: int) -> dict:
+        assert_strict_schema(schema, "complete_json schema")
         body = self._post_chat(
             {
                 "messages": [{"role": m.role, "content": m.content} for m in messages],
