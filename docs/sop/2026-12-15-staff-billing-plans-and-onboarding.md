@@ -29,6 +29,10 @@ Rejected: using `get_verified_user` plus no workspace for everyone (would let an
 - Live: `e2e/test_admin_staff.py` on a real uvicorn against a scratch DB, the new step returned `200` for an invited Admin with no workspace header; body captured.
 - Full suite and the rest of e2e: CI.
 
+## Opus review
+
+No blockers. Access control checked: the staff path needs an unrevoked staff row; the payload carries no workspace data; non-staff behaviour is unchanged (422 / 403). Noted, accepted: a staff member part-way through their own onboarding now gets 409 and must lose staff access to finish founding (intended, "staff never onboard"); a malformed `X-Workspace-Id` still 422s for staff (cosmetic); `_own_workspace` looks only at the newest own startup (only one can be created today).
+
 ## Operate / roll back
 
 Revert the PR. Nothing is stored. FE: the FE #292 workaround can now be deleted.
