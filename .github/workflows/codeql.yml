@@ -112,6 +112,7 @@ jobs:
           # correctness queries. The default `security` suite alone would miss the
           # quality half, and this repo has no other interprocedural analysis.
           queries: security-and-quality
+          config-file: ./.github/codeql/codeql-config.yml
           # Python needs no compilation, so CodeQL uses its `none` build mode and
           # extracts directly from source - no build step required below.
 

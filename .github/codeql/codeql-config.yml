@@ -1,0 +1,17 @@
+# CodeQL scope for the python job in .github/workflows/codeql.yml.
+# Why each exclusion exists is recorded in docs/sop/2026-12-15-codeql-checklist-runbook.md
+# (alert numbers + decision). Security findings in app/ are still reported.
+name: cofoundaz-api codeql config
+
+paths-ignore:
+  - tests # test code: side-effect-in-assert on `assert client.delete(...)` (pytest, never run with -O), broad except in concurrency threads, implicit string concat in lists
+  - e2e
+  - alembic/versions # frozen migration files
+  - alembic/env.py # `import app.db.models` is the side-effect import that registers the tables
+  - scripts # one-off tools; gen_passlib_golden_hashes.py prints fixed test-password fixtures, not secrets
+
+query-filters:
+  # `...` bodies of Protocol methods and bare dataclass field annotations. Both are idiomatic
+  # Python, not dead statements; the rule is note-level and ruff covers real cases.
+  - exclude:
+      id: py/ineffectual-statement

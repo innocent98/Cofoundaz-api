@@ -214,6 +214,20 @@ cd /opt/cofoundaz && docker compose -f docker-compose.prod.yml --env-file .env p
 
 Pass: `api`, `worker`, `db`, `redis` up/healthy; worker polling, no tracebacks.
 
+### 5a. Create the first Super Admin
+
+Production starts empty, and the console needs a Super Admin. Only do this after the checks above pass.
+
+**Prerequisite:** the person has already signed up on the production FE, verified their email, and turned **TOTP on** (Settings, Security). The command refuses an account that is unverified, inactive or without TOTP ("That account has no authenticator app. Turn on 2FA first.").
+
+```bash
+cd /opt/cofoundaz && docker compose -f docker-compose.prod.yml --env-file .env exec -T api python -m app.scripts.create_super_admin <email>
+```
+
+Pass: it prints `<email> is now a Super Admin.` (and writes an audit row). Sign in on the FE: the console is available after the TOTP step-up.
+
+**Then a second Super Admin.** The danger zone (destructive platform actions) needs two Super Admins. Once the first is signed in, promote the second from the console **Staff** tab (the second person must also be verified with TOTP on). There is no command for the second one on purpose.
+
 Smoke (Adebayo, in a browser or `curl`, with a **throwaway** address he owns): sign up →
 verification email arrives (proves `EMAIL_BACKEND` + `APP_BASE_URL`) → sign in → onboarding
 loads. Delete or keep the smoke account as he prefers.
