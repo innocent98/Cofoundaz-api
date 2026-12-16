@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CONTRACT_UNSUPPORTED_TYPE",
+    "message": "A contract review needs a PDF or a DOCX.",
+    "field_errors": []
+  }
+}

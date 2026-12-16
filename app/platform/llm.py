@@ -194,6 +194,12 @@ class StubLLMClient:
         return f"[stub-llm] {key}"
 
 
+class TruncatedCompletionError(RuntimeError):
+    """A JSON completion stopped at `max_completion_tokens` (finish_reason "length") before its
+    object closed. Deterministic for a given prompt and limit, so retrying only pays again: callers
+    end the job instead. A RuntimeError, so code that already catches that is unchanged."""
+
+
 class EmptyCompletionError(RuntimeError):
     """The model answered with no text. Deterministic for a given prompt (a spent reasoning
     budget that a larger retry did not fix, a content filter), so retrying the job only burns
@@ -317,6 +323,12 @@ class OpenAILLMClient:
         try:
             data = json.loads(content)
         except ValueError as exc:
+            reason, reasoning = self._finish(body)
+            if reason == "length":
+                raise TruncatedCompletionError(
+                    "LLM API stopped at max_completion_tokens before the JSON closed "
+                    f"(max_completion_tokens={max_tokens}, reasoning_tokens={reasoning})."
+                ) from exc
             raise RuntimeError(f"LLM API returned an unparseable JSON body: {exc}") from exc
         if not isinstance(data, dict):
             raise RuntimeError("LLM API returned a non-object JSON result.")

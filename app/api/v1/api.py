@@ -32,6 +32,7 @@ from app.api.v1.endpoints import (
     journal,
     learning,
     legal,
+    legal_contracts,
     marketing,
     marketplace,
     marketplace_bookings,
@@ -151,3 +152,4 @@ api_router.include_router(
     super_admin.router, prefix="/super-admin", tags=["super-admin"], include_in_schema=False
 )
 api_router.include_router(legal.router, prefix="/legal", tags=["legal"])
+api_router.include_router(legal_contracts.router, prefix="/legal", tags=["legal"])

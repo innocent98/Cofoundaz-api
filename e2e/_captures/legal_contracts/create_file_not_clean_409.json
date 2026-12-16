@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "FILE_NOT_CLEAN",
+    "message": "This file hasn't passed the virus scan yet, so it can't be reviewed. Try again in a moment.",
+    "field_errors": []
+  }
+}

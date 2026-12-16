@@ -11,6 +11,7 @@ from app.services.notifications.categories import (
     CATEGORY_DEFAULTS,
     CATEGORY_META,
     CRITICAL_TYPES,
+    IN_APP_ONLY_TYPES,
     TIME_SENSITIVE_TYPES,
     TYPE_EMAIL_DEFAULTS,
     category_for,
@@ -179,6 +180,8 @@ def email_route(
     """
     if is_critical(event):
         return "now"
+    if event in IN_APP_ONLY_TYPES:
+        return "skip"
     category = category_for(event)
     if not email_enabled(
         db, user_id=user_id, startup_id=startup_id, category=category

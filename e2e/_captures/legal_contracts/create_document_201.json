@@ -1,0 +1,48 @@
+{
+  "data": {
+    "contract": {
+      "id": "128bb6b2-9028-427b-817b-c6544af9e647",
+      "title": "Pilot NDA",
+      "counterparty": null,
+      "contract_type": null,
+      "source": "library",
+      "template_key": null,
+      "status": "open",
+      "target": {
+        "kind": "document",
+        "id": "236ab414-f2c0-4ed9-b109-d51ee86908ea",
+        "name": "Pilot NDA"
+      },
+      "advisor_request_id": null,
+      "accepted_at": null,
+      "created_at": "2026-12-16T11:24:06.660934+00:00",
+      "updated_at": "2026-12-16T11:24:06.660934+00:00",
+      "created_by": "572cc018-eaca-4f89-b6c9-9631ba781d85",
+      "accepted_by": null,
+      "latest_review": {
+        "id": "035a7a97-f02a-4c6f-ac09-4ae0aa1b53ea",
+        "status": "queued",
+        "error": null,
+        "counts": null,
+        "document_version": 1,
+        "char_count": 2298,
+        "job_id": "843b5e9a-f105-48ff-b924-9c0a2c3cd76f",
+        "created_at": "2026-12-16T11:24:06.660934+00:00",
+        "reviewed_at": null
+      }
+    },
+    "review": {
+      "id": "035a7a97-f02a-4c6f-ac09-4ae0aa1b53ea",
+      "status": "queued",
+      "error": null,
+      "counts": null,
+      "document_version": 1,
+      "char_count": 2298,
+      "job_id": "843b5e9a-f105-48ff-b924-9c0a2c3cd76f",
+      "created_at": "2026-12-16T11:24:06.660934+00:00",
+      "reviewed_at": null
+    },
+    "deduplicated": false
+  },
+  "meta": null
+}

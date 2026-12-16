@@ -14,6 +14,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -237,6 +238,21 @@ class AdvisorRequest(UUIDMixin, TimestampMixin, Base):
         nullable=True,
         index=True,
     )
+    # Slice 3 (D-LEG-25): the contract this request is about, when it came from "Send to my legal
+    # advisor". It is what lets the named advisor read that contract's AI review, and nothing
+    # else does. SET NULL: deleting the contract leaves the request (correspondence) readable.
+    # `use_alter` because `contracts.advisor_request_id` points back here (a cycle).
+    contract_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey(
+            "contracts.id",
+            ondelete="SET NULL",
+            use_alter=True,
+            name="fk_advisor_requests_contract_id_contracts",
+        ),
+        nullable=True,
+        index=True,
+    )
 
     __table_args__ = (
         # Named `target`, not `ck_advisor_requests_target`: the metadata naming convention is
@@ -247,4 +263,109 @@ class AdvisorRequest(UUIDMixin, TimestampMixin, Base):
             "(document_id IS NOT NULL) <> (file_id IS NOT NULL)",
             name="target",
         ),
+    )
+
+
+CONTRACT_SOURCES = ("template", "upload", "library")
+CONTRACT_STATUSES = ("open", "accepted", "archived")
+REVIEW_STATUSES = ("queued", "running", "ready", "failed", "skipped_budget")
+
+
+class Contract(UUIDMixin, TimestampMixin, Base):
+    """A contract the founder is looking at before signing (PRD 13.2/13.3, slice 3 design §6).
+
+    The text lives in Documents: a rich `Document` OR an uploaded `DocumentFile`, never both,
+    the same rule as `advisor_requests` (CHECK `target`). CASCADE on both, so a contract never
+    outlives what it points at once Documents hard-deletes it (after the 30-day trash). Deleting
+    a contract never touches the document or the file.
+
+    PRD divergence: findings live in `contract_reviews` (a contract is reviewed more than once),
+    and the signed state is read from `signature_requests`, never copied here.
+    """
+
+    __tablename__ = "contracts"
+
+    startup_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("startups.id", ondelete="CASCADE"), nullable=False
+    )
+    document_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("documents.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    file_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("document_files.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    source: Mapped[str] = mapped_column(String(12), nullable=False)
+    template_key: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    counterparty: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    contract_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    status: Mapped[str] = mapped_column(String(12), nullable=False, server_default="open")
+    advisor_request_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("advisor_requests.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    accepted_by: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    __table_args__ = (
+        CheckConstraint("(document_id IS NOT NULL) <> (file_id IS NOT NULL)", name="target"),
+        CheckConstraint("source IN ('template', 'upload', 'library')", name="source"),
+        CheckConstraint("status IN ('open', 'accepted', 'archived')", name="status"),
+        Index("ix_contracts_startup_created", "startup_id", "created_at"),
+    )
+
+
+class ContractReview(UUIDMixin, TimestampMixin, Base):
+    """One AI review of one contract's text (PRD 13.3). Reviewed again on a new version or after
+    a failure; the same text is never paid for twice (unique `(contract_id, content_sha256)`).
+
+    `extracted_text` is what the model read, kept so the review screen can show it with the
+    finding excerpts highlighted (D-LEG-26) and so the job never re-reads storage.
+    """
+
+    __tablename__ = "contract_reviews"
+
+    startup_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("startups.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    contract_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("contracts.id", ondelete="CASCADE"), nullable=False
+    )
+    content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    document_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="queued")
+    error: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    overview: Mapped[str | None] = mapped_column(Text, nullable=True)
+    governing_law: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    findings: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    counts: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    extracted_text: Mapped[str] = mapped_column(Text, nullable=False)
+    char_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    job_id: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("contract_id", "content_sha256", name="uq_contract_reviews_contract_sha"),
+        CheckConstraint(
+            "status IN ('queued', 'running', 'ready', 'failed', 'skipped_budget')", name="status"
+        ),
+        Index("ix_contract_reviews_contract_created", "contract_id", "created_at"),
     )

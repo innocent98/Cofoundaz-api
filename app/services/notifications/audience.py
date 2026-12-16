@@ -97,6 +97,9 @@ AUDIENCE: dict[str, frozenset[MembershipRole]] = {
     # telling what they just did, and keeping the advisor out means recipients equal this
     # audience, so the fan-out guard needs no exception for it.
     "legal.advisor_request.returned": CORE_ROLES,
+    # Slice 3 (design §5.3, D-LEG-28): founders and team members. NOT the legal advisor, who
+    # reads a contract only through a request naming them and hears about it through slice 2.
+    "legal.contract.flagged": CORE_ROLES,
 }
 
 # The audience of this type depends on its payload: payload["audience"] == "finance" opens it to

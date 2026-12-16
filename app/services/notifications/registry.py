@@ -795,6 +795,17 @@ SPECS: dict[str, NotifSpec] = {
         ),
         lambda _p: "Open request",
     ),
+    # Slice 3 (design §5.3, D-LEG-28), PRD copy verbatim: "Contract review flagged {n} issues in
+    # {doc}", singular for one. Only sent when at least one finding is high or caution. The CTA
+    # opens the payload's `href`, `/legal/review/{contract_id}`.
+    "legal.contract.flagged": NotifSpec(
+        _audience("legal.contract.flagged", minus_actor=False),
+        lambda p: (
+            f"Contract review flagged {p.get('n', 0)} "
+            f"{'issue' if p.get('n') == 1 else 'issues'} in {p.get('title') or 'a contract'}"
+        ),
+        lambda _p: "See findings",
+    ),
     "sales.deal.stalled": NotifSpec(
         _deal_stalled_recipients,
         lambda p: (

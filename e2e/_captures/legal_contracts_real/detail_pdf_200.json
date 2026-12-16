@@ -1,0 +1,125 @@
+{
+  "data": {
+    "id": "baba0fde-50da-4e39-88b1-008277696255",
+    "title": "partner-nda",
+    "counterparty": "Example Partner Inc",
+    "contract_type": "nda",
+    "source": "upload",
+    "template_key": null,
+    "status": "open",
+    "target": {
+      "kind": "file",
+      "id": "c2e105ad-77db-4388-8802-8d7af2651d72",
+      "name": "partner-nda.pdf"
+    },
+    "advisor_request_id": null,
+    "accepted_at": null,
+    "created_at": "2026-12-16T11:22:31.814913+00:00",
+    "updated_at": "2026-12-16T11:22:32.162705+00:00",
+    "created_by": "257fca95-0699-4542-aa17-f6e9ef2510f0",
+    "accepted_by": null,
+    "latest_review": {
+      "id": "a17c3d31-23c5-44e1-a547-41c2c52d2801",
+      "status": "ready",
+      "error": null,
+      "counts": {
+        "n": 8,
+        "fyi": 1,
+        "high": 2,
+        "caution": 5
+      },
+      "document_version": null,
+      "char_count": 659,
+      "job_id": "f44efe6f-bf35-44b4-a6c5-935c530525a8",
+      "created_at": "2026-12-16T11:22:31.814913+00:00",
+      "reviewed_at": "2026-12-16T11:22:48.628751+00:00",
+      "overview": "This is intended to protect information shared while the parties evaluate a possible pilot. Despite being called mutual, several obligations apply only to Placeholder Startup Ltd and include unlimited indemnity and a broad hiring restriction.",
+      "governing_law": "England and Wales",
+      "findings": [
+        {
+          "title": "Unlimited indemnity for all disclosure losses",
+          "excerpt": "The Company shall indemnify the Partner for all losses of any kind arising from any disclosure, without limit.",
+          "category": "indemnity",
+          "severity": "high",
+          "clause_ref": "3",
+          "explanation": "Placeholder Startup Ltd could have to pay the Partner for any type of loss connected with any disclosure, with no financial cap or stated fault requirement. This could create a large and unpredictable liability.",
+          "suggested_action": "Ask to make the obligation mutual or remove it. If an indemnity remains, limit it to proven losses caused by the Company's breach, exclude indirect losses, and add a clear financial cap.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Broad five year hiring restriction",
+          "excerpt": "The Company shall not hire any person who has worked with the Partner for five years after this agreement ends.",
+          "category": "non_compete",
+          "severity": "high",
+          "clause_ref": "4",
+          "explanation": "The Company would be unable to hire anyone who has worked with the Partner, even if the person was not involved in the pilot or was not solicited. Five years is unusually long and may restrict recruiting substantially.",
+          "suggested_action": "Ask to delete this clause. If a restriction is needed, limit it to active solicitation of people directly involved in the pilot, for a much shorter period, with exceptions for general job advertising and unsolicited applications.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Confidentiality obligations are indefinite and one sided",
+          "excerpt": "The obligations in this agreement survive in perpetuity and may not be terminated by the Company.",
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": "2",
+          "explanation": "The Company may remain bound forever, and the wording does not clearly say that the Partner has the same continuing obligations. Permanent protection can be appropriate for trade secrets, but is broader than usual for ordinary business information.",
+          "suggested_action": "Ask for mutual obligations. Use a defined period for ordinary confidential information, such as two to five years, while protecting trade secrets for as long as they remain trade secrets.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "The agreement does not define confidential information",
+          "excerpt": null,
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "There is no definition of what information is confidential or how information must be identified. This could make it unclear what the Company must protect and what information the Partner must protect.",
+          "suggested_action": "Add a mutual definition covering marked information and information that should reasonably be understood as confidential, with a process for confirming oral disclosures.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Standard exclusions are missing",
+          "excerpt": null,
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "The agreement does not exclude information that is already known, publicly available, independently developed, or lawfully received from another source. Without these exclusions, the Company could face arguments about information it did not obtain confidentially.",
+          "suggested_action": "Add standard exclusions for public information, prior knowledge, independent development, lawful third party receipt, and information that becomes public without breach.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Required disclosure process is missing",
+          "excerpt": null,
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "There is no process for handling a subpoena, court order, or other legally required disclosure. The Company may need to disclose information quickly and should have clear rights to notify the Partner and limit the disclosure.",
+          "suggested_action": "Add a required disclosure clause allowing notice where legally permitted, cooperation in seeking protective treatment, and disclosure only to the extent legally required.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Return or destruction of information is missing",
+          "excerpt": null,
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "The agreement does not say what happens to confidential information when discussions end. It also does not address backups or records that must be retained by law.",
+          "suggested_action": "Add a return or destruction process on request or at the end of discussions, with sensible exceptions for legal records and routine backups that remain protected.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "England and Wales law is specified without a forum",
+          "excerpt": "This agreement is governed by the laws of England and Wales.",
+          "category": "dispute",
+          "severity": "fyi",
+          "clause_ref": "5",
+          "explanation": "The governing law is stated, but the agreement does not say which courts or dispute process will apply. If a dispute arises, the parties may first need to argue about where it should be handled.",
+          "suggested_action": "Ask whether the parties want exclusive courts in a named location or a defined arbitration process, and confirm that this choice works for the Company's jurisdiction.",
+          "excerpt_unverified": false
+        }
+      ],
+      "extracted_text": "MUTUAL NON-DISCLOSURE AGREEMENT\nThis agreement is made between Placeholder Startup Ltd (the Company) and Example Partner\nInc (the Partner).\n1. Purpose. The parties will share information to evaluate a possible pilot.\n2. Term. The obligations in this agreement survive in perpetuity and may not be terminated\nby the Company.\n3. Remedies. The Company shall indemnify the Partner for all losses of any kind arising\nfrom any disclosure, without limit.\n4. Non-solicitation. The Company shall not hire any person who has worked with the Partner\nfor five years after this agreement ends.\n5. Governing law. This agreement is governed by the laws of England and Wales.",
+      "disclaimer": "This is AI-assisted guidance, not legal advice. Cofoundaz is not a law firm, and this review can miss things. For anything non-standard, involve a licensed lawyer before you sign."
+    }
+  },
+  "meta": null
+}

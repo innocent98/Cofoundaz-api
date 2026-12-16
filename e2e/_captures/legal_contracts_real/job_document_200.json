@@ -1,0 +1,15 @@
+{
+  "data": {
+    "id": "c2b3032d-d3bd-4b51-b633-a0883d733794",
+    "type": "ai.legal.contract_review",
+    "status": "succeeded",
+    "result": {
+      "status": "ready",
+      "tokens": 2575,
+      "review_id": "7480b402-8aea-418c-9ae6-fc01bc5b365b",
+      "contract_id": "b42477d1-57af-466b-9b78-c4b7d5b26f58"
+    },
+    "error": null
+  },
+  "meta": null
+}

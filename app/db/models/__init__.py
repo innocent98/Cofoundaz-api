@@ -98,6 +98,8 @@ from app.db.models.learning import (  # noqa: F401
 from app.db.models.legal import (  # noqa: F401
     AdvisorRequest,
     ComplianceItem,
+    Contract,
+    ContractReview,
     IpAsset,
     LegalFormationProgress,
 )

@@ -78,6 +78,7 @@ EVENT_CATEGORY: dict[str, str] = {
     "legal.ip.renewal_due_soon": "legal",
     "legal.advisor_request.created": "legal",
     "legal.advisor_request.returned": "legal",
+    "legal.contract.flagged": "legal",
 }
 
 # Types not listed above are classified by their prefix, so a new module's events (Billing, ...)
@@ -129,6 +130,11 @@ CATEGORY_DEFAULTS: dict[str, bool] = {
 # lawyer who may not log in for days, so an in-app-only alert would make the feature unreliable.
 # Every other Legal type stays off by default.
 TYPE_EMAIL_DEFAULTS: frozenset[str] = frozenset({"legal.advisor_request.created"})
+
+# Never emailed, whatever the switches (critical types aside). Their category still drives the
+# in-app switch and the inbox chip. `legal.contract.flagged` (D-LEG-28): in-app only, so a
+# contract's title and its findings count never leave the product by email.
+IN_APP_ONLY_TYPES: frozenset[str] = frozenset({"legal.contract.flagged"})
 
 
 CRITICAL_TYPES: frozenset[str] = frozenset(

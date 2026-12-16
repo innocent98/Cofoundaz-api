@@ -293,6 +293,36 @@ def test_openai_complete_json_fails_loud_on_bad_json(monkeypatch):
         )
 
 
+def test_openai_complete_json_cut_off_at_the_limit_is_a_truncated_error(monkeypatch):
+    from app.platform.llm import TruncatedCompletionError
+
+    monkeypatch.setattr(settings, "LLM_API_KEY", "sk-test")
+
+    def reply(reason):
+        return lambda *a, **k: httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": '{"a": "cut'}, "finish_reason": reason}],
+                "usage": {"total_tokens": 900},
+            },
+        )
+
+    monkeypatch.setattr(httpx, "post", reply("length"))
+    client = OpenAILLMClient()
+    with pytest.raises(TruncatedCompletionError, match="max_completion_tokens=10"):
+        client.complete_json(
+            [LLMMessage(role="user", content="u")], schema=_OK_SCHEMA, max_tokens=10
+        )
+    assert client.last_usage_tokens == 900  # still billable by the caller
+    # Any other stop with bad JSON keeps the old plain RuntimeError.
+    monkeypatch.setattr(httpx, "post", reply("stop"))
+    with pytest.raises(RuntimeError, match="unparseable") as exc:
+        client.complete_json(
+            [LLMMessage(role="user", content="u")], schema=_OK_SCHEMA, max_tokens=10
+        )
+    assert not isinstance(exc.value, TruncatedCompletionError)
+
+
 def test_openai_complete_json_fails_loud_on_non_object(monkeypatch):
     monkeypatch.setattr(settings, "LLM_API_KEY", "sk-test")
     monkeypatch.setattr(
