@@ -1,0 +1,122 @@
+{
+  "data": {
+    "contract": {
+      "id": "cd04f183-b4d0-45f2-b1da-51cc47ed9ad2",
+      "title": "One-way NDA",
+      "counterparty": null,
+      "contract_type": null,
+      "source": "template",
+      "template_key": "nda",
+      "status": "open",
+      "target": {
+        "kind": "document",
+        "id": "ae1e6b2f-62cd-4842-975d-4dec9c08f6b7",
+        "name": "One-way NDA"
+      },
+      "advisor_request_id": null,
+      "accepted_at": null,
+      "signature": null,
+      "created_at": "2026-12-16T13:51:01.743541+00:00",
+      "updated_at": "2026-12-16T13:51:01.743541+00:00",
+      "created_by": "82391e1e-09ab-4fff-a7ea-53d14b18314a",
+      "accepted_by": null,
+      "latest_review": {
+        "id": "76a27434-7ecc-47d2-96e0-498c6241c70a",
+        "status": "skipped_budget",
+        "error": "over_budget",
+        "counts": null,
+        "document_version": 1,
+        "char_count": 2304,
+        "job_id": null,
+        "created_at": "2026-12-16T13:51:01.833476+00:00",
+        "reviewed_at": null
+      }
+    },
+    "document": {
+      "id": "ae1e6b2f-62cd-4842-975d-4dec9c08f6b7",
+      "type": "document",
+      "kind": "nda",
+      "mime": "application/vnd.cofoundaz.document+json",
+      "title": "One-way NDA",
+      "status": "draft",
+      "ai_generated": false,
+      "folder": null,
+      "tags": [],
+      "template_key": "nda",
+      "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it.",
+      "version": 1,
+      "owner": {
+        "id": "82391e1e-09ab-4fff-a7ea-53d14b18314a",
+        "name": "Ada Obi"
+      },
+      "share_count": 0,
+      "updated_at": "2026-12-16T13:51:01.743541+00:00",
+      "trashed_at": null,
+      "purges_at": null,
+      "sections": [
+        {
+          "id": "b6b150c9-1b1b-47af-8fe6-38d95a180d9c",
+          "body": "This Non-Disclosure Agreement is made on 2026-12-16 between Other Placeholder Ltd (the \"Disclosing Party\") and Example Partner Inc (the \"Receiving Party\").",
+          "heading": "Parties"
+        },
+        {
+          "id": "6cdb2276-5aa4-4450-8358-6f5436e48f4c",
+          "body": "The Disclosing Party will share confidential information with the Receiving Party solely for the following purpose: Evaluate a paid pilot of the payments product. The Receiving Party may not use the information for any other purpose.",
+          "heading": "Purpose"
+        },
+        {
+          "id": "660038cf-55e5-4506-9027-96b419900b8e",
+          "body": "\"Confidential Information\" means any non-public information the Disclosing Party shares in any form, including business plans, financials, customer and supplier details, product designs, source code and know-how, whether or not it is marked confidential.",
+          "heading": "Confidential Information"
+        },
+        {
+          "id": "18727b1c-7703-4454-bdbf-34f50a22484e",
+          "body": "The Receiving Party will: keep the Confidential Information secret using at least the care it uses for its own confidential material; share it only with people who need to know it for the purpose above and who are bound by equivalent duties; and not copy it except as the purpose requires.",
+          "heading": "Obligations of the Receiving Party"
+        },
+        {
+          "id": "aa5411c2-1d08-421f-96f1-4ae4a8b77df2",
+          "body": "These duties do not apply to information that: is or becomes public through no fault of the Receiving Party; was already known to the Receiving Party without a duty of confidence; is received lawfully from a third party; or must be disclosed by law, in which case the Receiving Party will give the Disclosing Party prompt notice where allowed.",
+          "heading": "Exclusions"
+        },
+        {
+          "id": "2a7b5087-6a46-4aac-b989-644706a90e55",
+          "body": "This agreement covers information shared from the effective date. The duties of confidentiality continue for 2 years after the effective date.",
+          "heading": "Term"
+        },
+        {
+          "id": "c5a1ee26-fdc4-4064-8e5e-738d5d28e1bf",
+          "body": "On request, the Receiving Party will promptly return or destroy all Confidential Information and confirm in writing that it has done so.",
+          "heading": "Return or Destruction"
+        },
+        {
+          "id": "62e7a6b0-6f05-402f-8f67-ee82463081c1",
+          "body": "The Receiving Party acknowledges that a breach may cause harm that money alone cannot repair, and that the Disclosing Party may seek an injunction in addition to any other remedy.",
+          "heading": "Remedies"
+        },
+        {
+          "id": "ce9f126f-8182-4ce8-933f-5636f169e204",
+          "body": "This agreement is governed by the laws of Nigeria, and its courts have jurisdiction over any dispute.",
+          "heading": "Governing Law"
+        },
+        {
+          "id": "d5b2e853-51b8-49d1-adf0-63dbf438accc",
+          "body": "Signed for Other Placeholder Ltd:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________\n\nSigned for Example Partner Inc:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________",
+          "heading": "Signatures"
+        }
+      ]
+    },
+    "review": {
+      "id": "76a27434-7ecc-47d2-96e0-498c6241c70a",
+      "status": "skipped_budget",
+      "error": "over_budget",
+      "counts": null,
+      "document_version": 1,
+      "char_count": 2304,
+      "job_id": null,
+      "created_at": "2026-12-16T13:51:01.833476+00:00",
+      "reviewed_at": null
+    }
+  },
+  "meta": null
+}

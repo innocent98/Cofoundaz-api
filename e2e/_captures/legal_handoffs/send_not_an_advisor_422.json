@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Choose a legal advisor from this workspace.",
+    "field_errors": [
+      {
+        "field": "advisor_user_id",
+        "message": "Choose a legal advisor from this workspace."
+      }
+    ]
+  }
+}

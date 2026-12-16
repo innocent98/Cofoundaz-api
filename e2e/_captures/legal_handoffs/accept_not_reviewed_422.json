@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "CONTRACT_NOT_REVIEWED",
+    "message": "The current text of this contract has not been reviewed. Confirm to continue to signature without a review.",
+    "field_errors": [],
+    "review_status": "skipped_budget"
+  }
+}

@@ -44,7 +44,7 @@
 | 15 Investor Readiness | ✅ A-D | #216 #219 #221 #236; hidden until Adebayo says |
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
-| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests merged #270 (0113; supersedes #254/#265); slice 3: L3-A templates merged #279; L3-B contracts + AI review built 2026-12-16 (0115, PR #280 open); L3-C, D to do |
+| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests merged #270 (0113; supersedes #254/#265); slice 3: L3-A templates merged #279; L3-B contracts + AI review merged #280 (0115); L3-C generate + hand-offs PR open (no migration); L3-D to do |
 | Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B merged (#263, 0112); API C merged (#264, 0114); FE 1 merged (#282), FE 2 planned |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251, #268 (reinstated staff); FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
 | Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (merged #256, not executed). Testers re-register, prod starts empty (decided 2026-12-03). Prod env re-encrypted (#267) and `main` synced into develop (#258) are merged; the launch itself waits on Adebayo. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
@@ -2588,7 +2588,7 @@ team member + **legal advisor** read, founder + team member write. Spec
       `LEGAL_DRAFT_TEMPLATES_VISIBLE`, `GET /legal/templates` and `/{key}`, `legal.jurisdiction` auto-fill.
       SOP `docs/sop/2026-12-16-legal-templates-api.md`, FE guide `docs/fe-integration-guide-legal-templates.md`.
 - [x] **L3-B: contracts and the AI contract review job** (2026-12-16, branch `feature/legal-s3-contracts`, migration
-      `0115_legal_contracts`, PR #280 open, not merged). SOP `docs/sop/2026-12-16-legal-contracts-review-api.md`, FE guide
+      `0115_legal_contracts`, merged #280 `f5ebe482`). SOP `docs/sop/2026-12-16-legal-contracts-review-api.md`, FE guide
       `docs/fe-integration-guide-legal-contracts.md`
   - [x] `contracts`, `contract_reviews`, `advisor_requests.contract_id` (in 0115, so L3-C needs none); round trip + `alembic check` clean
   - [x] PDF + DOCX (tables in order) + rich document text extraction; 422 no text / too long (48k, never truncated) / unsupported / unreadable; 409 not clean
@@ -2598,7 +2598,15 @@ team member + **legal advisor** read, founder + team member write. Spec
   - [x] 44 new tests; live journey (40 captures, canned model) + one real-model run (1.8k to 2.6k tokens per short contract)
   - [x] Opus review fixes on #280: 12k completion limit, a reply cut off at it fails once (`output_truncated`, no paid retries); pre-flight needs room for a worst-case review (create, re-run and in the job); success debit on its own session; `legal.contract.flagged` in-app only (never emailed); extraction stops past the cap, DOCX body over 10 MB refused; 8 new tests, live journey re-run (captures unchanged)
 - [ ] L3-D: entity card, compliance owner and linked docs
-- [ ] L3-C: generate and hand-offs
+- [x] **L3-C: generate and the two hand-offs** (2026-12-16, branch `feature/legal-s3-handoffs`, no migration, PR to
+      `develop` open, not merged). SOP `docs/sop/2026-12-16-legal-generate-handoffs-api.md`, FE guide
+      `docs/fe-integration-guide-legal-generate-handoffs.md` (41 live captures, canned model)
+  - [x] `POST /legal/templates/{key}/generate`: document + `source=template` contract + one review (D-LEG-22); over budget the draft is kept and the review is `skipped_budget`; required fields enforced after auto-fill; hidden drafts 404 in production; founder agreement 404
+  - [x] `POST /legal/contracts/{id}/send-to-advisor` (D-LEG-30): slice 2 `create_request` in-process, linked both ways, slice 2 notification; shares slice 2's 30/hour counter; request detail returns `contract_id`
+  - [x] `POST /legal/contracts/{id}/accept` (D-LEG-27): gate reads the review of the text being signed (by content hash; Opus review fix); 422 `HIGH_RISK_NOT_ACKNOWLEDGED` (with `high`), 422 `CONTRACT_NOT_REVIEWED` unless confirmed, PDF export for documents (deduped per version), 422 `CONTRACT_NOT_SIGNABLE` for DOCX, 409 `CONTRACT_ARCHIVED`, `sign_path`
+  - [x] `signature` on every contract, read from Documents' signature requests (awaiting, complete, cancelled)
+  - [x] Slice 2 docstring: an unscanned file is a 422 on `file_id`, not a 409 (gap row 57)
+  - [x] 43 new API test cases (every role, other workspace 404, hidden draft in production, high-risk confirm, DOCX refusal, signed state); live journey incl. a real public signature
 - [ ] Name a lawyer to review the template text (D-LEG-20), and set
       `LEGAL_DRAFT_TEMPLATES_VISIBLE=true` in the staging env file
 

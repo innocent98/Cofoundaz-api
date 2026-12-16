@@ -1,0 +1,161 @@
+{
+  "data": {
+    "contracts": [
+      {
+        "id": "bc242a4c-71fa-49d7-8ee4-8b9b8f175e85",
+        "title": "contractor",
+        "counterparty": "Example Partner Inc",
+        "contract_type": "nda",
+        "source": "upload",
+        "template_key": null,
+        "status": "open",
+        "target": {
+          "kind": "file",
+          "id": "6549dbff-9a5d-4915-8490-0442599933b2",
+          "name": "contractor.docx"
+        },
+        "advisor_request_id": null,
+        "accepted_at": null,
+        "signature": null,
+        "created_at": "2026-12-16T13:51:02.658711+00:00",
+        "updated_at": "2026-12-16T13:51:02.714578+00:00",
+        "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+        "accepted_by": null,
+        "latest_review": {
+          "id": "2997d1fb-1894-4c4e-8ecb-8a1413caf17a",
+          "status": "ready",
+          "error": null,
+          "counts": {
+            "n": 4,
+            "fyi": 1,
+            "high": 1,
+            "caution": 2
+          },
+          "document_version": null,
+          "char_count": 659,
+          "job_id": "f0d4785a-8740-40e7-9213-ec6a81d5d920",
+          "created_at": "2026-12-16T13:51:02.678185+00:00",
+          "reviewed_at": "2026-12-16T13:51:02.724132+00:00"
+        }
+      },
+      {
+        "id": "3fdaad82-6f20-4f73-8880-e1763dbc8858",
+        "title": "partner-nda",
+        "counterparty": "Example Partner Inc",
+        "contract_type": "nda",
+        "source": "upload",
+        "template_key": null,
+        "status": "accepted",
+        "target": {
+          "kind": "file",
+          "id": "1d5b419e-f857-4d58-9669-548ba3852d93",
+          "name": "partner-nda.pdf"
+        },
+        "advisor_request_id": "e519b309-bf55-4496-a0df-e7bc84d0eaaa",
+        "accepted_at": "2026-12-16T13:51:02.500819+00:00",
+        "signature": null,
+        "created_at": "2026-12-16T13:51:02.032037+00:00",
+        "updated_at": "2026-12-16T13:51:02.494515+00:00",
+        "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+        "accepted_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+        "latest_review": {
+          "id": "d1a9b017-a92a-4375-9dab-ecd210b9e657",
+          "status": "ready",
+          "error": null,
+          "counts": {
+            "n": 4,
+            "fyi": 1,
+            "high": 1,
+            "caution": 2
+          },
+          "document_version": null,
+          "char_count": 659,
+          "job_id": "42e53993-80e5-4109-8cb1-c5102e848df0",
+          "created_at": "2026-12-16T13:51:02.045765+00:00",
+          "reviewed_at": "2026-12-16T13:51:02.099170+00:00"
+        }
+      },
+      {
+        "id": "5cf6e435-198b-468c-8c5e-2b187e544a04",
+        "title": "Mutual NDA",
+        "counterparty": "Example Partner Inc",
+        "contract_type": "nda",
+        "source": "template",
+        "template_key": "mutual_nda",
+        "status": "open",
+        "target": {
+          "kind": "document",
+          "id": "df03319c-cd61-49be-8405-6713096660e7",
+          "name": "Mutual NDA"
+        },
+        "advisor_request_id": null,
+        "accepted_at": null,
+        "signature": null,
+        "created_at": "2026-12-16T13:51:00.906408+00:00",
+        "updated_at": "2026-12-16T13:51:02.064437+00:00",
+        "created_by": "31e5c57b-e8bf-4498-8125-8752d6ae9c2f",
+        "accepted_by": null,
+        "latest_review": {
+          "id": "d3906cb4-5f61-406f-b853-3b2622378486",
+          "status": "ready",
+          "error": null,
+          "counts": {
+            "n": 4,
+            "fyi": 1,
+            "high": 1,
+            "caution": 2
+          },
+          "document_version": 1,
+          "char_count": 2535,
+          "job_id": "73e3d012-43ee-4303-8443-9ca651db7c9a",
+          "created_at": "2026-12-16T13:51:00.928006+00:00",
+          "reviewed_at": "2026-12-16T13:51:02.073685+00:00"
+        }
+      },
+      {
+        "id": "05c1c669-5a52-4413-ac16-9fccb69805a3",
+        "title": "Pilot NDA",
+        "counterparty": "Example Partner Inc",
+        "contract_type": "nda",
+        "source": "template",
+        "template_key": "nda",
+        "status": "accepted",
+        "target": {
+          "kind": "document",
+          "id": "0ce2c04b-96a7-4ab7-8aa3-5b25fb5d2a8d",
+          "name": "Pilot NDA"
+        },
+        "advisor_request_id": "a21914d3-8955-4b2e-b526-77d6fc9ce54d",
+        "accepted_at": "2026-12-16T13:51:02.607511+00:00",
+        "signature": {
+          "id": "e5611109-e058-435a-8e81-021e7b91a79d",
+          "status": "complete",
+          "file_id": "d0ad7ae9-f831-4ac3-9413-327fc6ef18a5",
+          "requested_at": "2026-12-16T13:51:02.760408+00:00",
+          "signed_at": "2026-12-16T13:51:02.809450+00:00"
+        },
+        "created_at": "2026-12-16T13:51:00.432704+00:00",
+        "updated_at": "2026-12-16T13:51:02.601160+00:00",
+        "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+        "accepted_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+        "latest_review": {
+          "id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
+          "status": "ready",
+          "error": null,
+          "counts": {
+            "n": 4,
+            "fyi": 1,
+            "high": 1,
+            "caution": 2
+          },
+          "document_version": 1,
+          "char_count": 2308,
+          "job_id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
+          "created_at": "2026-12-16T13:51:00.470860+00:00",
+          "reviewed_at": "2026-12-16T13:51:00.786992+00:00"
+        }
+      }
+    ]
+  },
+  "meta": null
+}

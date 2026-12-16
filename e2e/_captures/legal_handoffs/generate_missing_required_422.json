@@ -1,0 +1,20 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Fill in Receiving party.",
+    "field_errors": [
+      {
+        "field": "values.receiving_party",
+        "message": "Fill in Receiving party."
+      },
+      {
+        "field": "values.purpose",
+        "message": "Fill in Purpose of sharing."
+      },
+      {
+        "field": "values.governing_law",
+        "message": "Fill in Governing law."
+      }
+    ]
+  }
+}

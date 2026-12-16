@@ -372,8 +372,8 @@ def create_advisor_request(
 
     Founder + team member, the same set that may grant an outsider access to a document
     (`DOCUMENT_ROLES`), because a request is a share plus a note (D-LEG-9). A foreign or trashed
-    attachment is a 404; a file that has not passed the scan is a 409; an advisor who is not a
-    live `legal_advisor` here is a 422.
+    attachment is a 404; a file that has not passed the scan is a 422 on `file_id` (D-LEG-18);
+    an advisor who is not a live `legal_advisor` here is a 422 on `advisor_user_id`.
     """
     row = advisor_svc.create_request(
         db, startup_id=membership.startup_id, actor_id=user.id, data=payload
