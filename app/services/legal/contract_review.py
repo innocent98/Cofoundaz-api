@@ -186,7 +186,9 @@ class _Collector:
     """Gathers extracted pieces and refuses as soon as the text is certainly past MAX_CHARS, so a
     huge file never sits whole in memory. "Certainly": `floor` is a lower bound of the final tidied
     length (each non-empty piece tidied, plus one separator between pieces), so nothing that would
-    fit after tidying is refused, and nothing is ever truncated."""
+    fit after tidying is refused, and nothing is ever truncated. Only the tidied piece is kept, so
+    whitespace padding (which adds nothing to `floor`) cannot grow memory either; the total is
+    bounded by the page cap and the DOCX body cap."""
 
     def __init__(self) -> None:
         self.parts: list[str] = []
@@ -198,7 +200,7 @@ class _Collector:
             self.floor += len(tidy) + 1
             if self.floor > MAX_CHARS:
                 raise too_long()
-        self.parts.append(piece)
+        self.parts.append(tidy)
 
 
 def extract_pdf(content: bytes) -> str:

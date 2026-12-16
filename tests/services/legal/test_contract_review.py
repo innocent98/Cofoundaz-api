@@ -132,6 +132,11 @@ def test_collector_refuses_only_what_is_certainly_too_long():
     for _ in range(20):
         padded.add("x" * 2000 + " " * 3000 + "\n\n\n\n")
     assert len(cr._check_length(cr._tidy("\n".join(padded.parts)))) <= cr.MAX_CHARS
+    # Whitespace-only pieces are kept as empty strings, never as their raw padding.
+    blank = cr._Collector()
+    for _ in range(100):
+        blank.add(" " * 100_000 + "\n" * 1000)
+    assert sum(len(p) for p in blank.parts) == 0
     full = cr._Collector()
     with pytest.raises(AppError) as exc:
         for _ in range(30):
