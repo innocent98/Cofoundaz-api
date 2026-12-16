@@ -38,6 +38,8 @@ READ_ROLES: dict[str, frozenset[MembershipRole]] = {
     "legal.ip.renewal_due_soon": LEGAL_ROLES,
     # The return is for the workspace's writers only; the advisor who sent it is not told.
     "legal.advisor_request.returned": CORE,
+    # Slice 3: a flagged contract review goes to the writers, never the legal advisor.
+    "legal.contract.flagged": CORE,
     # Marketing hub: founder + team member
     "marketing.post.published": CORE,
     "marketing.campaign.launched": CORE,

@@ -78,6 +78,7 @@ EVENT_CATEGORY: dict[str, str] = {
     "legal.ip.renewal_due_soon": "legal",
     "legal.advisor_request.created": "legal",
     "legal.advisor_request.returned": "legal",
+    "legal.contract.flagged": "legal",
 }
 
 # Types not listed above are classified by their prefix, so a new module's events (Billing, ...)
