@@ -19,6 +19,7 @@ from app.db.models.enums import (
     MembershipRole,
 )
 from app.db.models.membership import Membership
+from app.db.models.startup import Startup
 from app.db.models.user import User
 from app.db.session import get_db
 from app.db.tenancy import require_role, resolve_workspace
@@ -37,6 +38,7 @@ from app.services.legal import advisor_requests as advisor_svc
 from app.services.legal import compliance as compliance_svc
 from app.services.legal import formation as formation_svc
 from app.services.legal import ip as ip_svc
+from app.services.legal import templates as templates_svc
 from app.services.legal.catalog import JURISDICTIONS
 
 router = APIRouter()
@@ -62,6 +64,32 @@ def _legal_request_reader(
     if membership.role not in LEGAL_ROLES:
         raise NotFound()
     return membership
+
+
+# --- contract templates (slice 3) --------------------------------------------------------------
+
+
+@router.get("/templates", response_model=dict[str, Any])
+def list_contract_templates(
+    membership: Membership = Depends(_legal_reader),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+) -> dict[str, Any]:
+    """The grouped catalogue. Unreviewed drafts are listed only where the flag is on (D-LEG-20)."""
+    return success_response(templates_svc.catalogue())
+
+
+@router.get("/templates/{key}", response_model=dict[str, Any])
+def get_contract_template(
+    key: str,
+    membership: Membership = Depends(_legal_reader),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    """One template with this workspace's auto-filled fields. Nothing is created."""
+    startup = db.get(Startup, membership.startup_id)
+    if startup is None:
+        raise NotFound()
+    return success_response(templates_svc.detail(db, startup, membership.user_id, key))
 
 
 # --- formation ---------------------------------------------------------------------------------

@@ -10,7 +10,7 @@ from app.services.documents.template_defs import (
 )
 
 
-def test_registry_has_the_nine_templates():
+def test_registry_has_the_five_business_and_ten_legal_templates():
     assert set(DOCUMENT_TEMPLATES) == {
         "business_plan",
         "pitch_deck",
@@ -21,6 +21,12 @@ def test_registry_has_the_nine_templates():
         "contractor_agreement",
         "founder_agreement",
         "safe",
+        "mutual_nda",
+        "employment_offer",
+        "convertible_note",
+        "services_agreement",
+        "founder_ip_assignment",
+        "contractor_ip_assignment",
     }
 
 

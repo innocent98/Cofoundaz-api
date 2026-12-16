@@ -1,0 +1,250 @@
+{
+  "status": 201,
+  "body": {
+    "data": {
+      "document": {
+        "id": "ce82b185-292d-46e0-811f-36c2238129ac",
+        "type": "document",
+        "kind": "nda",
+        "mime": "application/vnd.cofoundaz.document+json",
+        "title": "Mutual NDA",
+        "status": "draft",
+        "ai_generated": false,
+        "folder": null,
+        "tags": [],
+        "template_key": "mutual_nda",
+        "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it.",
+        "version": 1,
+        "owner": {
+          "id": "69d6f5be-56c5-4d41-9cc1-257125eb17ba",
+          "name": "Ada Founder"
+        },
+        "share_count": 0,
+        "updated_at": "2026-12-16T11:13:27.275241+00:00",
+        "trashed_at": null,
+        "purges_at": null,
+        "sections": [
+          {
+            "id": "d6723c95-d850-470e-ab50-f6bf61639757",
+            "body": "This Mutual Non-Disclosure Agreement is made on 2026-12-16 between Cofoundaz Legal Slice 3 and Acme Ltd. Each may share information with the other. The one sharing is the \"Disclosing Party\" and the one receiving is the \"Receiving Party\".",
+            "heading": "Parties"
+          },
+          {
+            "id": "232b8a24-e75b-41a7-b189-f183189915e4",
+            "body": "The parties will share confidential information solely for the following purpose: a pilot. Neither party may use the other's information for any other purpose.",
+            "heading": "Purpose"
+          },
+          {
+            "id": "ec7691a7-77ef-40f6-be7c-4ba7716321e7",
+            "body": "\"Confidential Information\" means any non-public information a party shares in any form, including business plans, financials, customer and supplier details, product designs, source code and know-how, whether or not it is marked confidential.",
+            "heading": "Confidential Information"
+          },
+          {
+            "id": "402a8a6e-8204-4b91-9512-6b93c3702d79",
+            "body": "Each Receiving Party will: keep the other's Confidential Information secret using at least the care it uses for its own confidential material; share it only with people who need to know it for the purpose above and who are bound by equivalent duties; and not copy it except as the purpose requires.",
+            "heading": "Obligations of Each Party"
+          },
+          {
+            "id": "b88830e3-da3d-4e31-b48d-b62637d2c0aa",
+            "body": "These duties do not apply to information that: is or becomes public through no fault of the Receiving Party; was already known to the Receiving Party without a duty of confidence; is received lawfully from a third party; is developed independently without using the other's information; or must be disclosed by law, in which case the Receiving Party will give the Disclosing Party prompt notice where allowed.",
+            "heading": "Exclusions"
+          },
+          {
+            "id": "d1ee1218-7848-44d5-a29d-43507944c296",
+            "body": "Nothing in this agreement gives either party a licence to the other's intellectual property, or obliges either party to enter into any further deal.",
+            "heading": "No Licence or Commitment"
+          },
+          {
+            "id": "6549ca3c-3d3c-4103-8b00-c4cf670f1dd5",
+            "body": "This agreement covers information shared from the effective date. The duties of confidentiality continue for 2 years after the effective date.",
+            "heading": "Term"
+          },
+          {
+            "id": "0dccd406-a5b4-4f1f-9035-12c681d8e4ab",
+            "body": "On request, a party will promptly return or destroy the other's Confidential Information and confirm in writing that it has done so.",
+            "heading": "Return or Destruction"
+          },
+          {
+            "id": "5231e732-f8c4-4933-b4f5-c7803746a555",
+            "body": "Each party acknowledges that a breach may cause harm that money alone cannot repair, and that the other may seek an injunction in addition to any other remedy.",
+            "heading": "Remedies"
+          },
+          {
+            "id": "6f2aa621-35ef-49a4-8408-9fc358eb6524",
+            "body": "This agreement is governed by the laws of Nigeria, and its courts have jurisdiction over any dispute.",
+            "heading": "Governing Law"
+          },
+          {
+            "id": "b74140d9-108c-46d8-ab0a-1cb1dc5400bd",
+            "body": "Signed for Cofoundaz Legal Slice 3:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________\n\nSigned for Acme Ltd:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________",
+            "heading": "Signatures"
+          }
+        ]
+      },
+      "form": {
+        "template_key": "mutual_nda",
+        "fields": [
+          {
+            "key": "party_a",
+            "label": "Your company",
+            "type": "text",
+            "required": true,
+            "value": "Cofoundaz Legal Slice 3",
+            "state": "filled",
+            "source": "profile",
+            "ai_draftable": false
+          },
+          {
+            "key": "party_b",
+            "label": "Other party",
+            "type": "text",
+            "required": true,
+            "value": "Acme Ltd",
+            "state": "filled",
+            "source": "you",
+            "ai_draftable": false
+          },
+          {
+            "key": "effective_date",
+            "label": "Effective date",
+            "type": "date",
+            "required": false,
+            "value": "2026-12-16",
+            "state": "filled",
+            "source": "system",
+            "ai_draftable": false
+          },
+          {
+            "key": "purpose",
+            "label": "Purpose of sharing",
+            "type": "longtext",
+            "required": true,
+            "value": "a pilot",
+            "state": "filled",
+            "source": "you",
+            "ai_draftable": false
+          },
+          {
+            "key": "term_years",
+            "label": "Confidentiality period (years)",
+            "type": "text",
+            "required": false,
+            "value": "2",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "governing_law",
+            "label": "Governing law",
+            "type": "text",
+            "required": true,
+            "value": "Nigeria",
+            "state": "filled",
+            "source": "formation",
+            "ai_draftable": false
+          }
+        ],
+        "sections": [
+          {
+            "key": "parties",
+            "heading": "Parties",
+            "value": "This Mutual Non-Disclosure Agreement is made on 2026-12-16 between Cofoundaz Legal Slice 3 and Acme Ltd. Each may share information with the other. The one sharing is the \"Disclosing Party\" and the one receiving is the \"Receiving Party\".",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "purpose",
+            "heading": "Purpose",
+            "value": "The parties will share confidential information solely for the following purpose: a pilot. Neither party may use the other's information for any other purpose.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "confidential_information",
+            "heading": "Confidential Information",
+            "value": "\"Confidential Information\" means any non-public information a party shares in any form, including business plans, financials, customer and supplier details, product designs, source code and know-how, whether or not it is marked confidential.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "obligations_of_each_party",
+            "heading": "Obligations of Each Party",
+            "value": "Each Receiving Party will: keep the other's Confidential Information secret using at least the care it uses for its own confidential material; share it only with people who need to know it for the purpose above and who are bound by equivalent duties; and not copy it except as the purpose requires.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "exclusions",
+            "heading": "Exclusions",
+            "value": "These duties do not apply to information that: is or becomes public through no fault of the Receiving Party; was already known to the Receiving Party without a duty of confidence; is received lawfully from a third party; is developed independently without using the other's information; or must be disclosed by law, in which case the Receiving Party will give the Disclosing Party prompt notice where allowed.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "no_licence_or_commitment",
+            "heading": "No Licence or Commitment",
+            "value": "Nothing in this agreement gives either party a licence to the other's intellectual property, or obliges either party to enter into any further deal.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "term",
+            "heading": "Term",
+            "value": "This agreement covers information shared from the effective date. The duties of confidentiality continue for 2 years after the effective date.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "return_or_destruction",
+            "heading": "Return or Destruction",
+            "value": "On request, a party will promptly return or destroy the other's Confidential Information and confirm in writing that it has done so.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "remedies",
+            "heading": "Remedies",
+            "value": "Each party acknowledges that a breach may cause harm that money alone cannot repair, and that the other may seek an injunction in addition to any other remedy.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "governing_law",
+            "heading": "Governing Law",
+            "value": "This agreement is governed by the laws of Nigeria, and its courts have jurisdiction over any dispute.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "signatures",
+            "heading": "Signatures",
+            "value": "Signed for Cofoundaz Legal Slice 3:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________\n\nSigned for Acme Ltd:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          }
+        ],
+        "unfilled_required": [],
+        "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it.",
+        "ai_available": false
+      },
+      "ai": {
+        "status": "not_requested",
+        "job_id": null,
+        "sections": []
+      }
+    },
+    "meta": null
+  }
+}

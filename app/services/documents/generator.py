@@ -14,6 +14,7 @@ from app.core.errors import AiBudgetExhausted, AppError
 from app.db.models.document import Document
 from app.db.models.enums import JobStatus
 from app.db.models.job import Job
+from app.db.models.legal import LegalFormationProgress
 from app.db.models.startup import Startup
 from app.platform.jobs import job_dispatcher
 from app.platform.llm_budget import over_budget
@@ -21,6 +22,7 @@ from app.services.business.plan_context import build_plan_context
 from app.services.documents.common import _invalid, display_name
 from app.services.documents.service import create_document
 from app.services.documents.template_defs import (
+    DOCUMENT_TEMPLATES,
     DocumentTemplate,
     FieldDef,
     SectionDef,
@@ -42,6 +44,23 @@ class Context:
     records: dict[str, list[dict[str, Any]]]
     user_name: str | None
     today: str
+    jurisdiction: str | None = None
+
+
+# How a formation jurisdiction reads after "governed by the laws of".
+_GOVERNING_LAW = {"NG": "Nigeria", "US-DE": "the State of Delaware, USA"}
+
+
+def _governing_law(db: Session, startup_id: uuid.UUID) -> str | None:
+    """The jurisdiction the founder last ticked a formation step in, if any."""
+    code = (
+        db.query(LegalFormationProgress.jurisdiction)
+        .filter(LegalFormationProgress.startup_id == startup_id)
+        .order_by(LegalFormationProgress.completed_at.desc())
+        .limit(1)
+        .scalar()
+    )
+    return _GOVERNING_LAW.get(code) if code else None
 
 
 def load_context(db: Session, startup: Startup, user_id: uuid.UUID | None) -> Context:
@@ -56,6 +75,7 @@ def load_context(db: Session, startup: Startup, user_id: uuid.UUID | None) -> Co
         records=built["records"],
         user_name=display_name(db, user_id),
         today=dt.datetime.now(dt.UTC).date().isoformat(),
+        jurisdiction=_governing_law(db, startup.id),
     )
 
 
@@ -93,6 +113,8 @@ def resolve_spec(spec: str, ctx: Context) -> tuple[str, str] | None:
     kind, _, rest = spec.partition(".")
     if spec == "today":
         return ctx.today, "system"
+    if spec == "legal.jurisdiction":
+        return (ctx.jurisdiction, "formation") if ctx.jurisdiction else None
     if spec == "user.full_name":
         return (ctx.user_name, "account") if ctx.user_name else None
     if kind == "profile":
@@ -279,7 +301,7 @@ def queue_redraft(
 ) -> dict[str, Any]:
     """Queue AI for the still-empty draftable sections of an existing templated document (the
     retry after a failed or skipped draft). 422 when there is nothing to draft, 429 over budget."""
-    tmpl = get_template(doc.template_key) if doc.template_key else None
+    tmpl = DOCUMENT_TEMPLATES.get(doc.template_key or "")
     if tmpl is None or not _draftable_keys(tmpl):
         raise AppError(
             "VALIDATION_ERROR", "AI can only draft documents made from a business template.", 422
