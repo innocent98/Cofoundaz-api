@@ -84,6 +84,9 @@ export PAYSTACK_TEST_SECRET_KEY=""
 # Marketplace checkout is off by default (D-MP-3, D-MP-9). The journey exercises it against the stubbed
 # Paystack above, with the throwaway test key above signing its webhooks.
 export MARKETPLACE_PAYMENTS_ENABLED="true"
+# Draft contract templates no lawyer has read are off by default (D-LEG-20). The legal templates journey
+# reads this too, so it asserts the same side of the gate as the server.
+export LEGAL_DRAFT_TEMPLATES_VISIBLE="${LEGAL_DRAFT_TEMPLATES_VISIBLE:-true}"
 # Mono bank link: fake sandbox-shaped values, set explicitly so a developer's real sandbox keys
 # in .env are never used (process env beats the env file) and no run can reach Mono. The
 # stubbed HTTP above answers api.withmono.com; the webhook secret is what the journey signs with.
