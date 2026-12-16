@@ -1,0 +1,45 @@
+{
+  "data": {
+    "contract": {
+      "id": "2422913d-1e88-461f-9b55-fd01986d1363",
+      "title": "Pilot NDA",
+      "counterparty": "Example Partner Inc",
+      "contract_type": "nda",
+      "source": "template",
+      "template_key": "nda",
+      "status": "accepted",
+      "target": {
+        "kind": "document",
+        "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+        "name": "Pilot NDA"
+      },
+      "advisor_request_id": "307f57bc-6d53-4fda-bdfe-3141dbbb1940",
+      "accepted_at": "2026-12-16T13:42:01.180482+00:00",
+      "signature": null,
+      "created_at": "2026-12-16T13:41:59.231732+00:00",
+      "updated_at": "2026-12-16T13:42:01.136045+00:00",
+      "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
+      "accepted_by": "8c59ca73-6b0d-432b-8e74-430bfedd6005",
+      "latest_review": {
+        "id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
+        "status": "ready",
+        "error": null,
+        "counts": {
+          "n": 4,
+          "fyi": 1,
+          "high": 1,
+          "caution": 2
+        },
+        "document_version": 1,
+        "char_count": 2308,
+        "job_id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
+        "created_at": "2026-12-16T13:41:59.266894+00:00",
+        "reviewed_at": "2026-12-16T13:41:59.582324+00:00"
+      }
+    },
+    "file_id": "b7b2eb8c-204a-4c28-a8a1-47de00c5f8b6",
+    "file_scan_status": "clean",
+    "sign_path": "/documents/signatures?file=b7b2eb8c-204a-4c28-a8a1-47de00c5f8b6"
+  },
+  "meta": null
+}

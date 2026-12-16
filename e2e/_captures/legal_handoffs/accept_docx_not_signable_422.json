@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CONTRACT_NOT_SIGNABLE",
+    "message": "E-signature needs a PDF. Export it as PDF and upload that copy.",
+    "field_errors": []
+  }
+}

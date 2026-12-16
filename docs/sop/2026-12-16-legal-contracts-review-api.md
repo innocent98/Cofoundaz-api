@@ -95,12 +95,11 @@ untouched). Run the downgrade before reverting the code.
 
 ## Follow-ups
 
-- L3-C: `POST /legal/templates/{key}/generate` (use `queue_review(..., skip_on_budget=True)`), send-to-advisor (set
-  `advisor_requests.contract_id` and `contracts.advisor_request_id`), accept + export + `sign_path`, the signed state on
-  `GET /legal/contracts/{id}` read from `signature_requests`, and the advisor's "AI review" panel on the request detail.
+- ~~L3-C: generate, send-to-advisor, accept + `sign_path`, the signed state, `contract_id` on the request detail.~~
+  Done in L3-C: `docs/sop/2026-12-16-legal-generate-handoffs-api.md`. Contract outputs now also carry `signature`.
 - `output_truncated` has no automatic recovery: a contract that truly needs more than 12k completion tokens fails every
   time. If it shows up in logs (`cut off at`), consider a larger limit for long contracts or a two-pass review.
-- `contracts.advisor_request_id` exists but nothing writes it until L3-C; advisor scoping reads
+- `contracts.advisor_request_id` is written by L3-C's send-to-advisor (the newest request); advisor scoping reads
   `advisor_requests.contract_id`, which is the source of truth.
 - The jurisdiction in the prompt is the last one used in Formation; L3-D's `legal_entities.jurisdiction` should replace
   it.

@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": "b7b2eb8c-204a-4c28-a8a1-47de00c5f8b6",
+    "filename": "Pilot NDA.pdf",
+    "content_type": "application/pdf",
+    "mime": "application/pdf",
+    "type": "file",
+    "origin": "export",
+    "source_document_id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+    "source_version": 1,
+    "size_bytes": 68717,
+    "folder": null,
+    "tags": [],
+    "owner": {
+      "id": "8c59ca73-6b0d-432b-8e74-430bfedd6005",
+      "name": "A team member"
+    },
+    "share_count": 0,
+    "scan_status": "clean",
+    "uploaded_at": "2026-12-16T13:42:01.136045+00:00",
+    "trashed_at": null,
+    "purges_at": null
+  },
+  "meta": null
+}

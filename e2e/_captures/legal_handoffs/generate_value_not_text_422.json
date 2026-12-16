@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Expected text.",
+    "field_errors": [
+      {
+        "field": "values.purpose",
+        "message": "Expected text."
+      }
+    ]
+  }
+}

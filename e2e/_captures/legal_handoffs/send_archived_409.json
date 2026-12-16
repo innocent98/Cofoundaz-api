@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CONTRACT_ARCHIVED",
+    "message": "This contract is archived. Restore it before you continue.",
+    "field_errors": []
+  }
+}

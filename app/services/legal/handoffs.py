@@ -10,6 +10,7 @@ callers hold the contract row lock (`contracts.get_contract(lock=True)`) for bot
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -21,7 +22,13 @@ from app.platform.events import event_bus
 from app.schemas.legal import AdvisorRequestCreate
 from app.schemas.legal_contracts import ContractAccept, ContractGenerate, ContractSendToAdvisor
 from app.services.documents.export import export_document
-from app.services.documents.generator import create_from_template
+from app.services.documents.generator import (
+    build_form,
+    clean_values,
+    create_from_template,
+    load_context,
+)
+from app.services.documents.template_defs import DocumentTemplate
 from app.services.legal import advisor_requests as advisor_svc
 from app.services.legal import contract_review as review_svc
 from app.services.legal.contracts import queue_review
@@ -49,17 +56,37 @@ def not_signable() -> AppError:
 
 
 def high_risk_not_acknowledged(high: int) -> AppError:
-    noun = "finding" if high == 1 else "findings"
+    noun, them = ("finding", "it") if high == 1 else ("findings", "them")
     return AppError(
         "HIGH_RISK_NOT_ACKNOWLEDGED",
         f"This contract has {high} high risk {noun}. "
-        "Confirm you have read them before you continue to signature.",
+        f"Confirm you have read {them} before you continue to signature.",
         422,
         extra={"high": high},
     )
 
 
 # ---- Generate (§3.3) ----------------------------------------------------------------------------
+
+
+def _require_fields(
+    db: Session,
+    startup: Startup,
+    user_id: uuid.UUID,
+    tmpl: DocumentTemplate,
+    values: dict[str, Any],
+) -> None:
+    """422 naming every required field still empty after auto-fill. Documents' own instantiate
+    leaves a missing value as a visible `[Label]` for the founder to edit; a Legal draft goes
+    straight to review and on to signature, so "the laws of [Governing law]" must never get
+    that far. Checked before anything is written."""
+    form = build_form(load_context(db, startup, user_id), tmpl, clean_values(tmpl, values))
+    missing = [f for f in form["fields"] if f["required"] and not f["value"]]
+    if missing:
+        errors = [
+            {"field": f"values.{f['key']}", "message": f"Fill in {f['label']}."} for f in missing
+        ]
+        raise AppError("VALIDATION_ERROR", errors[0]["message"], 422, field_errors=errors)
 
 
 def generate(
@@ -70,9 +97,10 @@ def generate(
 
     Over the daily AI allowance the draft and the contract are still created and the review is
     stored as `skipped_budget` (the founder re-runs it later). Every other refusal (unknown or
-    hidden template 404, a bad value 422, a draft too long to review 422) writes nothing: the
+    hidden template 404, a bad or missing required value 422, a draft too long to review 422) writes nothing: the
     caller commits only after this returns."""
     tmpl = get_legal_template(key)
+    _require_fields(db, startup, user_id, tmpl, data.values)
     doc, _form, _ai = create_from_template(
         db,
         startup,

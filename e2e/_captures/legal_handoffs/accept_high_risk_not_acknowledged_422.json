@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "HIGH_RISK_NOT_ACKNOWLEDGED",
+    "message": "This contract has 1 high risk finding. Confirm you have read it before you continue to signature.",
+    "field_errors": [],
+    "high": 1
+  }
+}

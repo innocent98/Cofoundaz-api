@@ -1,0 +1,68 @@
+{
+  "data": {
+    "advisor_request": {
+      "id": "307f57bc-6d53-4fda-bdfe-3141dbbb1940",
+      "subject": "Review: Pilot NDA",
+      "note": null,
+      "status": "requested",
+      "comment_count": 0,
+      "attachment": {
+        "kind": "document",
+        "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+        "title": "Pilot NDA"
+      },
+      "contract_id": "2422913d-1e88-461f-9b55-fd01986d1363",
+      "advisor": {
+        "id": "5aec4ca4-e24b-4458-8c07-49fb2ebf4e76",
+        "name": "A team member"
+      },
+      "returned_file": null,
+      "returned_at": null,
+      "cancelled_at": null,
+      "created_by": {
+        "id": "8c59ca73-6b0d-432b-8e74-430bfedd6005",
+        "name": "A team member"
+      },
+      "created_at": "2026-12-16T13:42:00.865918+00:00",
+      "updated_at": "2026-12-16T13:42:00.865918+00:00"
+    },
+    "contract": {
+      "id": "2422913d-1e88-461f-9b55-fd01986d1363",
+      "title": "Pilot NDA",
+      "counterparty": "Example Partner Inc",
+      "contract_type": "nda",
+      "source": "template",
+      "template_key": "nda",
+      "status": "open",
+      "target": {
+        "kind": "document",
+        "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+        "name": "Pilot NDA"
+      },
+      "advisor_request_id": "307f57bc-6d53-4fda-bdfe-3141dbbb1940",
+      "accepted_at": null,
+      "signature": null,
+      "created_at": "2026-12-16T13:41:59.231732+00:00",
+      "updated_at": "2026-12-16T13:42:00.865918+00:00",
+      "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
+      "accepted_by": null,
+      "latest_review": {
+        "id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
+        "status": "ready",
+        "error": null,
+        "counts": {
+          "n": 4,
+          "fyi": 1,
+          "high": 1,
+          "caution": 2
+        },
+        "document_version": 1,
+        "char_count": 2308,
+        "job_id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
+        "created_at": "2026-12-16T13:41:59.266894+00:00",
+        "reviewed_at": "2026-12-16T13:41:59.582324+00:00"
+      }
+    }
+  },
+  "meta": null
+}

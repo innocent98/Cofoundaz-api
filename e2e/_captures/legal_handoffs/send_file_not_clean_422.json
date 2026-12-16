@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "That file hasn't passed the virus scan, so it can't be sent for review.",
+    "field_errors": [
+      {
+        "field": "file_id",
+        "message": "That file hasn't passed the virus scan, so it can't be sent for review."
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "data": {
+    "id": "caff9398-efce-43f0-8f67-353896be088e",
+    "subject": "Review: partner-nda",
+    "note": "Is clause 3 normal for a pilot NDA?",
+    "status": "requested",
+    "comment_count": 0,
+    "attachment": {
+      "kind": "file",
+      "id": "a30be3d5-113c-4aaa-b8af-f85752273d64",
+      "title": "partner-nda.pdf"
+    },
+    "contract_id": "34285d0b-7ec7-45fb-9e54-027852d234f4",
+    "advisor": {
+      "id": "5aec4ca4-e24b-4458-8c07-49fb2ebf4e76",
+      "name": "A team member"
+    },
+    "returned_file": null,
+    "returned_at": null,
+    "cancelled_at": null,
+    "created_by": {
+      "id": "fb710009-92ad-4f06-9582-27183f9cc871",
+      "name": "Ada Obi"
+    },
+    "created_at": "2026-12-16T13:42:00.760295+00:00",
+    "updated_at": "2026-12-16T13:42:00.760295+00:00"
+  },
+  "meta": null
+}

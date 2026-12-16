@@ -29,7 +29,11 @@ C = f"{BASE}/contracts"
 T = f"{BASE}/templates"
 REQUESTS = f"{BASE}/advisor-requests"
 ZERO = "00000000-0000-0000-0000-000000000000"
-NDA_VALUES = {"receiving_party": "Example Partner Inc", "purpose": "Evaluate a pilot."}
+NDA_VALUES = {
+    "receiving_party": "Example Partner Inc",
+    "purpose": "Evaluate a pilot.",
+    "governing_law": "Nigeria",
+}
 
 
 @pytest.fixture(autouse=True)
@@ -146,7 +150,7 @@ def test_generate_over_budget_still_creates_the_draft(client, db, w, llm, monkey
 def test_hidden_draft_is_a_404_in_production_and_writes_nothing(client, db, w, llm, monkeypatch):
     monkeypatch.setattr(settings, "LEGAL_DRAFT_TEMPLATES_VISIBLE", False)
     before = _counts(db)
-    values = {"party_b": "Example Partner Inc", "purpose": "A pilot."}
+    values = {"party_b": "Example Partner Inc", "purpose": "A pilot.", "governing_law": "Nigeria"}
     r = _generate(client, w, key="mutual_nda", values=values)
     assert r.status_code == 404, r.text
     assert _counts(db) == before
@@ -173,6 +177,18 @@ def test_generate_bad_values_are_422_and_write_nothing(client, db, w, llm):
     assert r.json()["error"]["field_errors"][0]["field"] == "values.not_a_field"
     assert _generate(client, w, values={"purpose": 7}).status_code == 422
     assert _generate(client, w, surprise=True).status_code == 422
+    assert _counts(db) == before
+
+
+def test_generate_refuses_missing_required_fields_and_writes_nothing(client, db, w, llm):
+    """Auto-fill counts (the company name comes from the profile, the date from today); what is
+    still empty after it is a 422 per field, so no "[Governing law]" draft reaches signature."""
+    before = _counts(db)
+    r = _generate(client, w, values={"purpose": "   "})
+    assert r.status_code == 422, r.text
+    fields = [e["field"] for e in r.json()["error"]["field_errors"]]
+    assert fields == ["values.receiving_party", "values.purpose", "values.governing_law"]
+    assert r.json()["error"]["field_errors"][0]["message"] == "Fill in Receiving party."
     assert _counts(db) == before
 
 

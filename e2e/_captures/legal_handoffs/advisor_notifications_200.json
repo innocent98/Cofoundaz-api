@@ -1,0 +1,42 @@
+{
+  "data": {
+    "notifications": [
+      {
+        "id": "6c40b46f-7f5e-494f-9606-dbc01261fcb3",
+        "type": "legal.advisor_request.created",
+        "title": "Ada Obi requested your review of partner-nda.pdf",
+        "body": "Open request",
+        "data": {
+          "request_id": "caff9398-efce-43f0-8f67-353896be088e",
+          "startup_id": "f4112807-f569-40ee-8587-32875d536343",
+          "founder_name": "Ada Obi",
+          "document_title": "partner-nda.pdf",
+          "advisor_user_id": "5aec4ca4-e24b-4458-8c07-49fb2ebf4e76"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "legal",
+        "created_at": "2026-12-16T13:42:00.760295+00:00"
+      },
+      {
+        "id": "d94594bb-c9de-4ac5-a397-67ebbf0e6dff",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "mentor",
+          "user_id": "9cacc68a-139f-4f79-b3a8-49dedadbb290",
+          "startup_id": "f4112807-f569-40ee-8587-32875d536343"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-16T13:41:59.050719+00:00"
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": null
+}
