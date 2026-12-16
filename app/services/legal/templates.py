@@ -43,11 +43,19 @@ def catalogue() -> dict[str, Any]:
     return {"groups": groups, "disclaimer": DISCLAIMER}
 
 
-def detail(db: Session, startup: Startup, user_id: uuid.UUID, key: str) -> dict[str, Any]:
-    """404 for an unknown or hidden key, and for anything outside the Legal catalogue."""
+def get_legal_template(key: str) -> DocumentTemplate:
+    """A template of the Legal catalogue, or 404: an unknown key, an unreviewed draft where the
+    flag is off (D-LEG-20, so production never serves one), and anything outside the Legal
+    groups (the founder agreement stays in the Documents gallery only, D-LEG-21)."""
     tmpl = get_template(key)
     if tmpl.group not in _GROUP_KEYS:
         raise NotFound()
+    return tmpl
+
+
+def detail(db: Session, startup: Startup, user_id: uuid.UUID, key: str) -> dict[str, Any]:
+    """404 for an unknown or hidden key, and for anything outside the Legal catalogue."""
+    tmpl = get_legal_template(key)
     view = template_view(key)
     return {
         **_card(tmpl),

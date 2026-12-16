@@ -175,6 +175,10 @@ def serialize_requests(db: Session, rows: list[AdvisorRequest]) -> list[dict[str
             "status": r.status.value,
             "comment_count": counts.get(r.id, 0),
             "attachment": _attachment(r, titles),
+            # Slice 3 (D-LEG-25, D-LEG-30): the contract this request was sent from, so the
+            # request detail can show its AI review read-only. Null for a plain slice 2 request
+            # and after the contract is deleted (FK SET NULL).
+            "contract_id": str(r.contract_id) if r.contract_id else None,
             "advisor": people.get(r.advisor_user_id) if r.advisor_user_id else None,
             "returned_file": (
                 {

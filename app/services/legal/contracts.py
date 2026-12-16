@@ -21,7 +21,7 @@ from sqlalchemy import exists, func, text
 from sqlalchemy.orm import Query, Session
 
 from app.core.errors import AiBudgetExhausted, AppError, NotFound
-from app.db.models.document import Document, DocumentFile
+from app.db.models.document import Document, DocumentFile, SignatureRequest
 from app.db.models.enums import AdvisorRequestStatus, MembershipRole, ScanStatus
 from app.db.models.legal import AdvisorRequest, Contract, ContractReview
 from app.platform.jobs import job_dispatcher
@@ -392,6 +392,54 @@ def review_detail(r: ContractReview) -> dict[str, Any]:
     }
 
 
+def signatures_for(db: Session, contracts: list[Contract]) -> dict[uuid.UUID, SignatureRequest]:
+    """The newest e-signature request of each contract, in one query (design §5.2: the signed
+    state is READ from Documents, never copied). A file contract's request is on its file; a
+    document contract's is on any PDF exported from that document (`source_document_id`)."""
+    if not contracts:
+        return {}
+    file_ids = {c.file_id for c in contracts if c.file_id}
+    doc_ids = {c.document_id for c in contracts if c.document_id}
+    rows = (
+        db.query(SignatureRequest, DocumentFile.source_document_id)
+        .join(DocumentFile, DocumentFile.id == SignatureRequest.file_id)
+        .filter(
+            SignatureRequest.startup_id == contracts[0].startup_id,
+            SignatureRequest.file_id.in_(file_ids) | DocumentFile.source_document_id.in_(doc_ids),
+        )
+        .order_by(SignatureRequest.created_at.desc())
+        .all()
+    )
+    by_file: dict[uuid.UUID, SignatureRequest] = {}
+    by_doc: dict[uuid.UUID, SignatureRequest] = {}
+    for sig, source_doc in rows:
+        by_file.setdefault(sig.file_id, sig)
+        if source_doc is not None:
+            by_doc.setdefault(source_doc, sig)
+    out: dict[uuid.UUID, SignatureRequest] = {}
+    for c in contracts:
+        hit = None
+        if c.document_id is not None:
+            hit = by_doc.get(c.document_id)
+        elif c.file_id is not None:
+            hit = by_file.get(c.file_id)
+        if hit is not None:
+            out[c.id] = hit
+    return out
+
+
+def signature_out(sig: SignatureRequest | None) -> dict[str, Any] | None:
+    if sig is None:
+        return None
+    return {
+        "id": str(sig.id),
+        "status": sig.status.value,
+        "file_id": str(sig.file_id),
+        "requested_at": sig.created_at.isoformat(),
+        "signed_at": _iso(sig.completed_at),
+    }
+
+
 def _target_out(db: Session, c: Contract) -> dict[str, Any]:
     if c.document_id is not None:
         title = db.query(Document.title).filter(Document.id == c.document_id).scalar()
@@ -407,9 +455,13 @@ def contract_out(
     *,
     for_advisor: bool,
     detail: bool = False,
+    signatures: dict[uuid.UUID, SignatureRequest] | None = None,
 ) -> dict[str, Any]:
     """One shape for everyone, minus the member ids for a legal advisor (D-LEG-15: an advisor's
-    view carries no other member's user id)."""
+    view carries no other member's user id). A list passes `signatures` from one
+    `signatures_for` call; a single contract looks its own up."""
+    if signatures is None:
+        signatures = signatures_for(db, [c])
     out: dict[str, Any] = {
         "id": str(c.id),
         "title": c.title,
@@ -421,6 +473,7 @@ def contract_out(
         "target": _target_out(db, c),
         "advisor_request_id": str(c.advisor_request_id) if c.advisor_request_id else None,
         "accepted_at": _iso(c.accepted_at),
+        "signature": signature_out(signatures.get(c.id)),
         "created_at": c.created_at.isoformat(),
         "updated_at": c.updated_at.isoformat(),
     }

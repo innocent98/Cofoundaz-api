@@ -353,6 +353,7 @@ def test_the_advisors_shape_is_exactly_this_key_set(client, db):
         "note",
         "status",
         "attachment",
+        "contract_id",
         "returned_file",
         "returned_at",
         "cancelled_at",
