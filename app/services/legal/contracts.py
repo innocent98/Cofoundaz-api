@@ -25,7 +25,6 @@ from app.db.models.document import Document, DocumentFile
 from app.db.models.enums import AdvisorRequestStatus, MembershipRole, ScanStatus
 from app.db.models.legal import AdvisorRequest, Contract, ContractReview
 from app.platform.jobs import job_dispatcher
-from app.platform.llm_budget import over_budget
 from app.platform.storage import get_storage
 from app.schemas.legal_contracts import ContractCreate, ContractUpdate
 from app.services.legal import contract_review as review_svc
@@ -159,7 +158,7 @@ def queue_review(
         review_svc.reconcile(db, review)
         if review.status in ("queued", "running", "ready"):
             return review, False
-    if over_budget(db, contract.startup_id):
+    if review_svc.cannot_afford(db, contract.startup_id, len(body)):
         if not skip_on_budget:
             raise AiBudgetExhausted()
         if review is None:
@@ -222,7 +221,7 @@ def create_contract(
         review, review_created = queue_review(db, existing, user_id)
         return existing, review, review_created
     extracted = _text_of(doc, file)  # refuse no-text / too-long BEFORE the row exists
-    if over_budget(db, startup_id):
+    if review_svc.cannot_afford(db, startup_id, len(extracted[0])):
         raise AiBudgetExhausted()
     contract = Contract(
         startup_id=startup_id,

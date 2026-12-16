@@ -99,6 +99,51 @@ def test_docx_that_inflates_past_the_limit_is_refused(monkeypatch):
     assert _code(exc) == "CONTRACT_UNREADABLE"
 
 
+def test_docx_body_past_ten_mb_is_too_long_before_parsing(monkeypatch):
+    monkeypatch.setattr(cr, "MAX_DOCX_XML", 1000)
+    with pytest.raises(AppError) as exc:
+        cr.extract_docx(contract_docx())
+    assert _code(exc) == "CONTRACT_TOO_LONG"
+
+
+def test_pdf_stops_reading_pages_once_past_the_cap(monkeypatch):
+    from pypdf import PageObject, PdfReader
+
+    page_text = "The Company agrees to the following obligation in full. " * 70  # ~4k chars
+    content = contract_pdf([page_text] * 40)  # ~160k chars across many pages
+    real = PageObject.extract_text
+    reads: list[int] = []
+
+    def counting(self, *a, **k):
+        reads.append(1)
+        return real(self, *a, **k)
+
+    monkeypatch.setattr(PageObject, "extract_text", counting)
+    with pytest.raises(AppError) as exc:
+        cr.extract_pdf(content)
+    assert _code(exc) == "CONTRACT_TOO_LONG"
+    total_pages = len(PdfReader(io.BytesIO(content)).pages)
+    assert len(reads) < total_pages  # refused early, never read whole
+
+
+def test_collector_refuses_only_what_is_certainly_too_long():
+    # Raw text far past the cap that tidies to under it is kept (never refused early).
+    padded = cr._Collector()
+    for _ in range(20):
+        padded.add("x" * 2000 + " " * 3000 + "\n\n\n\n")
+    assert len(cr._check_length(cr._tidy("\n".join(padded.parts)))) <= cr.MAX_CHARS
+    full = cr._Collector()
+    with pytest.raises(AppError) as exc:
+        for _ in range(30):
+            full.add("y" * 2000)
+    assert _code(exc) == "CONTRACT_TOO_LONG"
+    assert len(full.parts) <= cr.MAX_CHARS // 2000 + 1  # stopped as soon as it was sure
+
+
+def test_tokens_needed_covers_contract_prompt_and_completion():
+    assert cr.tokens_needed(48_000) == 12_000 + cr.PROMPT_OVERHEAD_TOKENS + cr.LLM_MAX_TOKENS
+
+
 # ---- schema and prompt --------------------------------------------------------------------------
 
 

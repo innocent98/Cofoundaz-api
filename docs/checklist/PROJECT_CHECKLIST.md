@@ -2596,6 +2596,7 @@ team member + **legal advisor** read, founder + team member write. Spec
   - [x] `ai.legal.contract_review` job, wrapped (no commit in the SAVEPOINT), tested through `runner.run_once`; strict schema; excerpt guard; budget pre-flight 429; `reconcile()`
   - [x] `legal.contract.flagged` to F + TM (D-LEG-28); legal advisor scoped to linked live requests (D-LEG-25)
   - [x] 44 new tests; live journey (40 captures, canned model) + one real-model run (1.8k to 2.6k tokens per short contract)
+  - [x] Opus review fixes on #280: 12k completion limit, a reply cut off at it fails once (`output_truncated`, no paid retries); pre-flight needs room for a worst-case review (create, re-run and in the job); success debit on its own session; `legal.contract.flagged` in-app only (never emailed); extraction stops past the cap, DOCX body over 10 MB refused; 8 new tests, live journey re-run (captures unchanged)
 - [ ] L3-D: entity card, compliance owner and linked docs
 - [ ] L3-C: generate and hand-offs
 - [ ] Name a lawyer to review the template text (D-LEG-20), and set

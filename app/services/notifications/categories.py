@@ -131,6 +131,11 @@ CATEGORY_DEFAULTS: dict[str, bool] = {
 # Every other Legal type stays off by default.
 TYPE_EMAIL_DEFAULTS: frozenset[str] = frozenset({"legal.advisor_request.created"})
 
+# Never emailed, whatever the switches (critical types aside). Their category still drives the
+# in-app switch and the inbox chip. `legal.contract.flagged` (D-LEG-28): in-app only, so a
+# contract's title and its findings count never leave the product by email.
+IN_APP_ONLY_TYPES: frozenset[str] = frozenset({"legal.contract.flagged"})
+
 
 CRITICAL_TYPES: frozenset[str] = frozenset(
     {

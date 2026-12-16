@@ -39,7 +39,18 @@ MAX_CHARS = 48_000  # D-LEG-24: about 12k tokens. Longer is refused, never trunc
 MIN_TEXT_CHARS = 200  # less than this is a scan or a photo (D-LEG-23: no OCR in v1)
 MAX_PDF_PAGES = 500  # past this a PDF is refused as too long without reading every page
 MAX_DOCX_UNZIPPED = 60 * 1024 * 1024  # a 15 MB upload that inflates past this is a zip bomb
-LLM_MAX_TOKENS = 3000
+# The body XML is what python-docx parses into memory. 48k characters of text is well under 2 MB
+# of XML even with heavy formatting, so past 10 MB the text cannot fit the cap: refused as too
+# long before parsing.
+MAX_DOCX_XML = 10 * 1024 * 1024
+# max_completion_tokens covers the hidden reasoning AND the visible JSON on a reasoning model. The
+# JSON for 20 findings is about 6k tokens (each finding: a 300-character excerpt plus its
+# explanation and suggestion, about 250 tokens, plus the overview), and a 48k-character contract
+# can take a comparable amount of reasoning. 12k leaves room for both; a reply still cut off at
+# this limit ends the review (`output_truncated`) instead of retrying, because a retry with the
+# same prompt and limit stops in the same place and pays again.
+LLM_MAX_TOKENS = 12_000
+PROMPT_OVERHEAD_TOKENS = 1_000  # system prompt, jurisdiction and fences around the contract
 MAX_FINDINGS = 20
 EXCERPT_MAX = 300
 
@@ -171,8 +182,27 @@ def _check_length(text: str) -> str:
     return text
 
 
+class _Collector:
+    """Gathers extracted pieces and refuses as soon as the text is certainly past MAX_CHARS, so a
+    huge file never sits whole in memory. "Certainly": `floor` is a lower bound of the final tidied
+    length (each non-empty piece tidied, plus one separator between pieces), so nothing that would
+    fit after tidying is refused, and nothing is ever truncated."""
+
+    def __init__(self) -> None:
+        self.parts: list[str] = []
+        self.floor = -1
+
+    def add(self, piece: str) -> None:
+        tidy = _tidy(piece)
+        if tidy:
+            self.floor += len(tidy) + 1
+            if self.floor > MAX_CHARS:
+                raise too_long()
+        self.parts.append(piece)
+
+
 def extract_pdf(content: bytes) -> str:
-    """Every page's text, in order. Stops reading as soon as the text passes MAX_CHARS, so a huge
+    """Every page's text, in order. Stops reading as soon as the text is past MAX_CHARS, so a huge
     PDF is refused without extracting all of it."""
     from pypdf import PdfReader
 
@@ -188,23 +218,24 @@ def extract_pdf(content: bytes) -> str:
         raise unreadable() from exc
     if count > MAX_PDF_PAGES:
         raise too_long()
-    parts: list[str] = []
-    total = 0
+    text = _Collector()
     for page in pages:
         try:
             body = page.extract_text() or ""
         except Exception:
             body = ""
-        parts.append(body)
-        total += len(body)
-        if total > MAX_CHARS * 2:  # well past the cap even after tidying: stop reading
-            break
-    return _check_length(_tidy("\n\n".join(parts)))
+        text.add(body)
+    return _check_length(_tidy("\n\n".join(text.parts)))
 
 
-def _docx_too_big(content: bytes) -> bool:
+def _check_docx_size(content: bytes) -> None:
+    """Before python-docx parses anything: a zip bomb is unreadable, an oversized body too long."""
     with zipfile.ZipFile(io.BytesIO(content)) as zf:
-        return sum(i.file_size for i in zf.infolist()) > MAX_DOCX_UNZIPPED
+        infos = zf.infolist()
+        if sum(i.file_size for i in infos) > MAX_DOCX_UNZIPPED:
+            raise unreadable()
+        if any(i.filename == "word/document.xml" and i.file_size > MAX_DOCX_XML for i in infos):
+            raise too_long()
 
 
 def _row_lines(table: Any) -> list[str]:
@@ -226,21 +257,18 @@ def extract_docx(content: bytes) -> str:
     from docx import Document as DocxDocument
     from docx.table import Table
 
+    text = _Collector()
     try:
-        if _docx_too_big(content):
-            raise unreadable()
+        _check_docx_size(content)
         doc = DocxDocument(io.BytesIO(content))
-        lines: list[str] = []
         for block in doc.iter_inner_content():
-            if isinstance(block, Table):
-                lines += _row_lines(block)
-            else:
-                lines.append(block.text)
+            for line in _row_lines(block) if isinstance(block, Table) else [block.text]:
+                text.add(line)
     except AppError:
         raise
     except Exception as exc:  # a damaged or non-Word zip
         raise unreadable() from exc
-    return _check_length(_tidy("\n".join(lines)))
+    return _check_length(_tidy("\n".join(text.parts)))
 
 
 def extract_sections(sections: list[dict[str, Any]]) -> str:
@@ -394,6 +422,23 @@ def reconcile(db: Session, review: ContractReview) -> bool:
     return bool(changed)
 
 
+def tokens_needed(chars: int) -> int:
+    """A worst-case estimate of one review's cost: the contract (about 4 characters a token), the
+    prompt around it, and the whole completion allowance."""
+    return chars // 4 + PROMPT_OVERHEAD_TOKENS + LLM_MAX_TOKENS
+
+
+def cannot_afford(db: Session, startup_id: uuid.UUID, chars: int) -> bool:
+    """True when today's allowance is spent or has less left than this review may cost, so a
+    review is refused up front instead of overrunning the budget halfway."""
+    from app.platform import llm_budget
+
+    if llm_budget.over_budget(db, startup_id):
+        return True
+    left = llm_budget.headroom(db, startup_id)
+    return left is not None and left < tokens_needed(chars)
+
+
 def _fail(review: ContractReview, job: Job, reason: str) -> None:
     review.status = "failed"
     review.error = reason
@@ -417,12 +462,16 @@ def flagged_payload(contract: Contract, review: ContractReview) -> dict[str, Any
 def run_review(db: Session, job: Job, *, last_attempt: bool) -> None:
     """The job body. Registered WRAPPED (`manages_transactions=False`): the runner holds a
     SAVEPOINT around this call, so nothing on this path may commit, roll back or begin on `db`
-    (API #269/#271). It only flushes. The token debit runs on its own session inside
-    `metered_complete_json`, so it survives a rollback of this one.
+    (API #269/#271). It only flushes. The token debit, success or failure, runs on its own
+    session (`independent_debit=True`), so a later rollback of this one never makes a paid call
+    free. That is lock safe here: this path only reads today's usage row on `db`.
 
     A provider error re-raises until the last attempt (the runner retries with backoff); on the
-    last attempt the review is marked failed. `None` from the metered call means the daily
-    allowance ran out between the request and now: failed with `over_budget`."""
+    last attempt the review is marked failed. A reply cut off at the token limit fails at once
+    (`output_truncated`): the same prompt stops in the same place. Not enough allowance left for
+    this review (checked again here, it may have run down since the request) fails with
+    `over_budget`."""
+    from app.platform.llm import TruncatedCompletionError
     from app.platform.llm_budget import metered_complete_json
 
     try:
@@ -437,6 +486,10 @@ def run_review(db: Session, job: Job, *, last_attempt: bool) -> None:
     if review.status == "ready":
         job.result = {"status": "ready", "review_id": str(review.id)}
         return
+    if cannot_afford(db, startup.id, review.char_count):
+        _fail(review, job, "over_budget")
+        db.flush()
+        return
     review.status = "running"
     usage: list[int] = []
     try:
@@ -447,7 +500,13 @@ def run_review(db: Session, job: Job, *, last_attempt: bool) -> None:
             schema=CONTRACT_REVIEW_SCHEMA,
             max_tokens=LLM_MAX_TOKENS,
             usage=usage,
+            independent_debit=True,
         )
+    except TruncatedCompletionError:
+        log.warning("contract review {} cut off at {} tokens", review.id, LLM_MAX_TOKENS)
+        _fail(review, job, "output_truncated")
+        db.flush()
+        return
     except Exception:
         if not last_attempt:
             raise

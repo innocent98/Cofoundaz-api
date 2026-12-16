@@ -297,7 +297,7 @@ back when the review has something to say.
 | `queued` | waiting for the worker | "Reading the contract. This usually takes under a minute." Keep polling |
 | `running` | the model is reading it | same |
 | `ready` | done (even with zero findings) | show overview, findings, counts, disclaimer |
-| `failed` | `error` says why: `job_failed` (the job died), `generation_failed` (the model kept failing), `over_budget` (the day's AI allowance ran out between queuing and running) | show the error and a **Run review** button (`POST .../reviews`) |
+| `failed` | `error` says why: `job_failed` (the job died), `generation_failed` (the model kept failing), `over_budget` (the day's AI allowance ran down between queuing and running), `output_truncated` (the model's answer hit its length limit; not retried automatically, see the note below) | show the error and a **Run review** button (`POST .../reviews`) |
 | `skipped_budget` | **not produced by L3-B.** L3-C's generate creates the draft even over budget and stores this, `error: "over_budget"` | "Run review" button |
 
 The job while queued (`job_queued_200.json`):
@@ -957,7 +957,9 @@ if it had been accepted, once L3-C exists).
 ## 9. Notification `legal.contract.flagged`
 
 Sent to **founders and team members** (never the legal advisor or other roles) when a review finishes with at least one
-`high` or `caution` finding (`fyi` alone sends nothing). Category `legal`, email **off** by default, not critical.
+`high` or `caution` finding (`fyi` alone sends nothing). Category `legal`, **in-app only**: never emailed, not even in a digest, whatever the founder's Legal email switch
+says (D-LEG-28: a contract's title and its findings count never leave the product by email). Not critical. The Legal
+in-app switch still applies. **Do not** describe this alert in the email settings copy.
 Title, PRD copy: "Contract review flagged {n} issues in {title}" (singular "1 issue"); `n` counts all findings. Body is the
 CTA label; open `data.href`. From `GET /api/v1/notifications` for the founder (`notifications_founder_200.json`,
 filtered to this item, verbatim):
@@ -1000,7 +1002,7 @@ All are refused **before anything is written** (no contract, no review, no job).
 | damaged or password-protected file | 422 | `CONTRACT_UNREADABLE` | show the message (unit-tested; not captured live) |
 | both or neither of `file_id`/`document_id`, unknown key, bad `source`/`status` | 422 | `VALIDATION_ERROR` | a form bug |
 | unknown, trashed or other workspace's id | 404 | `NOT_FOUND` | |
-| AI allowance for today used up | 429 | `AI_BUDGET_EXHAUSTED` | the shared low-budget message the other AI features use |
+| AI allowance for today too low for this review | 429 | `AI_BUDGET_EXHAUSTED` | the shared low-budget message the other AI features use. Fires when the allowance left is below a worst-case review of this contract (characters / 4 + about 13k tokens), so it can appear before the meter reads 100% |
 | more than 20 review requests in an hour, per workspace | 429 | `RATE_LIMITED` | "Too many requests. Slow down a moment." |
 | role not allowed | 403 | `FORBIDDEN` | hide the controls for these roles |
 
@@ -1259,7 +1261,7 @@ the workspace's configured model (`gpt-5.6-luna`). It never runs in CI. Captures
 | Documents `nda` template draft (rich document) | 2,298 | **2,575** | 10 (2 / 6 / 2) | 0 |
 
 The design estimated about 4k tokens for a 3-page NDA; these short contracts cost about 2k to 2.6k. At the 48k cap
-expect about 16k. The template draft's `governing_law` came back as `[Governing law]` because the template field had not
+expect about 16k (the review allows up to 12k completion tokens, reasoning included). The template draft's `governing_law` came back as `[Governing law]` because the template field had not
 been filled in: the review quotes what is there.
 
 The PDF review, verbatim (`detail_pdf_200.json`, `latest_review` only):
@@ -1393,6 +1395,12 @@ The PDF review, verbatim (`detail_pdf_200.json`, `latest_review` only):
 - **Deleting removes the review only.** The file stays in Documents.
 - **Trashing the file in Documents hides the contract**; restoring brings it back.
 - **The AI allowance is per workspace per day.** 429 `AI_BUDGET_EXHAUSTED` uses the shared low-budget message.
+  A review reserves room for its worst case up front (a 25-page contract about 25k tokens), so a founder with some
+  allowance left can still be refused a long contract. Say "not enough AI allowance left today for this contract",
+  not "you have used all your allowance".
+- **`output_truncated` is final for that text.** The model's answer hit its length limit; an automatic retry would stop
+  in the same place and pay again, so none happens. Show "This contract produced more findings than we can return in
+  one review. Try again, or split the contract." with the **Run review** button (a manual re-run does try again).
 - **Highlight only verified quotes.**
 
 ## 15. Verification
@@ -1405,11 +1413,14 @@ The PDF review, verbatim (`detail_pdf_200.json`, `latest_review` only):
 | `legal.contract.flagged` to founder + team member only; singular copy; `fyi`-only sends nothing | live (founder/TM/LA/mentor) + unit (singular, fyi-only) |
 | Re-run: same text 200, new document version 202, after failure re-queues the same row | **live** |
 | Dead job reconciled to `failed` on read | **live** (`DB:` lost job) + unit |
-| `generation_failed` after retries, `over_budget` mid-flight | unit, through `runner.run_once` |
+| `generation_failed` after retries, `over_budget` mid-flight (allowance re-checked in the job) | unit, through `runner.run_once` |
+| `output_truncated`: one call, no retry, tokens billed | unit, through `runner.run_once`. **Not captured live**: the stub model never hits a length limit and the real NDAs used about 2k tokens. Shape is the same `failed` review as `over_budget`, with this `error` value |
+| 429 when allowance left is below the review's worst case (not only at 100%) | unit (one token short refused, exact amount accepted). The live capture is the fully-spent case; same status, code and message |
+| `legal.contract.flagged` never emailed with the Legal email switch on | unit (no `email.notification` job; route `skip`) |
 | `skipped_budget` | not produced in L3-B (L3-C) |
 | 409 `FILE_NOT_CLEAN` | **live** (`DB:` scan status pending) |
 | 422 no text, too long, unsupported, bad body; 404 unknown | **live** |
-| 422 `CONTRACT_UNREADABLE`, DOCX zip-bomb guard | unit only |
+| 422 `CONTRACT_UNREADABLE`, DOCX zip-bomb guard; DOCX body over 10 MB and long PDFs refused as `CONTRACT_TOO_LONG` without reading the whole file | unit only |
 | 429 `AI_BUDGET_EXHAUSTED` | **live** (`DB:` allowance spent) |
 | 429 `RATE_LIMITED` per workspace, any spelling of the workspace id | live + unit |
 | Roles: mentor 403, advisor 403 on writes, other workspace 404 | **live** + unit for every role |

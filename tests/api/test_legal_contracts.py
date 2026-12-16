@@ -32,6 +32,15 @@ C = f"{BASE}/contracts"
 ZERO = "00000000-0000-0000-0000-000000000000"
 
 
+@pytest.fixture(autouse=True)
+def billed(db, monkeypatch):
+    """The job bills on its own session (`independent_debit`). In tests that session cannot see
+    the uncommitted test data, so record what would be billed instead."""
+    charges: list[int] = []
+    monkeypatch.setattr(llm_budget, "_debit_independent", lambda _sid, n: charges.append(n))
+    return charges
+
+
 @pytest.fixture()
 def llm(monkeypatch):
     canned = CannedContractLLM()
@@ -269,9 +278,6 @@ def test_create_refusals_write_nothing(client, db, w, llm, monkeypatch):
 
     # Over the daily budget: 429 before anything is written.
     monkeypatch.setattr(llm_budget, "over_budget", lambda _db, _sid: True)
-    from app.services.legal import contracts as svc
-
-    monkeypatch.setattr(svc, "over_budget", lambda _db, _sid: True)
     r = _create(client, w)
     assert r.status_code == 429 and r.json()["error"]["code"] == "AI_BUDGET_EXHAUSTED"
     assert db.query(Contract).count() == 0 and db.query(Job).count() == 0
@@ -402,6 +408,87 @@ def test_over_budget_mid_flight_fails_the_review(client, db, w, llm, monkeypatch
     assert rv["latest_review"]["status"] == "failed"
     assert rv["latest_review"]["error"] == "over_budget"
     assert llm.calls == []
+
+
+def _chars(w):
+    return len(contract_review.extract_pdf(contract_pdf()))
+
+
+def test_preflight_needs_room_for_the_whole_review_not_just_some(client, db, w, llm, monkeypatch):
+    need = contract_review.tokens_needed(_chars(w))
+    assert need > contract_review.LLM_MAX_TOKENS
+    # One token short of a worst-case review: refused up front, nothing written.
+    monkeypatch.setattr(settings, "LLM_DAILY_TOKEN_BUDGET", need - 1)
+    r = _create(client, w)
+    assert r.status_code == 429 and r.json()["error"]["code"] == "AI_BUDGET_EXHAUSTED"
+    assert db.query(Contract).count() == 0 and db.query(Job).count() == 0
+    # Exactly enough: accepted.
+    monkeypatch.setattr(settings, "LLM_DAILY_TOKEN_BUDGET", need)
+    cid = _contract_id(client, w)
+    # Spent down before the job runs: the job checks again and fails without a call.
+    llm_budget.debit(db, w["s"].id, 1)
+    db.commit()
+    _drain(db)
+    rv = client.get(f"{C}/{cid}", headers=w["h"][MembershipRole.founder]).json()["data"]
+    assert rv["latest_review"]["status"] == "failed"
+    assert rv["latest_review"]["error"] == "over_budget"
+    assert llm.calls == []
+
+
+def test_reply_cut_off_at_the_limit_fails_once_without_retrying(client, db, w, monkeypatch, billed):
+    from app.platform.llm import TruncatedCompletionError
+
+    monkeypatch.setattr(settings, "LLM_DAILY_TOKEN_BUDGET", 100_000)
+    cut = CannedContractLLM(boom=TruncatedCompletionError("cut off"))
+    monkeypatch.setattr(llm_budget, "get_llm_client", lambda: cut)
+    cid = _contract_id(client, w)
+    for _ in range(3):
+        _drain(db)
+        for j in db.query(Job).filter_by(type=contract_review.JOB_TYPE):
+            j.run_after = datetime.now(UTC)
+        db.commit()
+    rv = client.get(f"{C}/{cid}", headers=w["h"][MembershipRole.founder]).json()["data"]
+    assert rv["latest_review"]["status"] == "failed"
+    assert rv["latest_review"]["error"] == "output_truncated"
+    assert len(cut.calls) == 1  # one paid call, never a retry loop
+    assert billed == [3900]
+    job = db.get(Job, rv["latest_review"]["job_id"])
+    assert job.status.value == "succeeded" and job.result["reason"] == "output_truncated"
+    assert contract_review.LLM_MAX_TOKENS >= 8000
+
+
+def test_success_charge_survives_a_rollback_after_the_call(client, db, w, llm, monkeypatch, billed):
+    cid = _contract_id(client, w)
+
+    def broken(*_a, **_k):
+        raise RuntimeError("flush failed after the call")
+
+    monkeypatch.setattr(contract_review, "clean_result", broken)
+    _drain(db)
+    assert len(llm.calls) == 1
+    assert billed == [3900]  # billed on its own session, not inside the rolled-back SAVEPOINT
+    assert llm_budget.headroom(db, w["s"].id) == settings.LLM_DAILY_TOKEN_BUDGET  # db untouched
+    rv = client.get(f"{C}/{cid}", headers=w["h"][MembershipRole.founder]).json()["data"]
+    assert rv["latest_review"]["status"] == "queued"  # the runner retries the job later
+
+
+def test_flagged_is_never_emailed_even_with_legal_email_on(client, db, w, llm):
+    from app.services.notifications.preferences import email_route, set_preferences
+
+    for role in (MembershipRole.founder, MembershipRole.team_member):
+        set_preferences(db, user_id=w["u"][role].id, startup_id=w["s"].id,
+                        master_email=True, categories={"legal": True})  # fmt: skip
+    db.commit()
+    founder = w["u"][MembershipRole.founder]
+    assert email_route(db, user_id=founder.id, startup_id=w["s"].id,
+                       event="legal.contract.flagged") == "skip"  # fmt: skip
+    # The same switch does email a Legal type that is not in-app only.
+    assert email_route(db, user_id=founder.id, startup_id=w["s"].id,
+                       event="legal.compliance.due_soon") != "skip"  # fmt: skip
+    _contract_id(client, w)
+    _drain(db)
+    assert db.query(Notification).filter_by(type="legal.contract.flagged").count() == 2
+    assert db.query(Job).filter(Job.type == "email.notification").count() == 0
 
 
 def test_rerun_deduplicates_same_text_and_reviews_a_new_version(client, db, w, llm):

@@ -123,8 +123,14 @@ def metered_complete_json(
     schema: dict,
     max_tokens: int,
     usage: list[int] | None = None,
+    independent_debit: bool = False,
 ) -> dict | None:
-    """`usage`, when given, receives the tokens this call cost (for callers that store it)."""
+    """`usage`, when given, receives the tokens this call cost (for callers that store it).
+
+    `independent_debit=True` bills a successful call on its own session too, so the charge
+    survives a later rollback of `db` (a wrapped worker job whose flush fails after the call).
+    Only for callers that never write today's usage row on `db` themselves: the second session
+    would wait on that row lock (see docs/sop/2026-12-15-worker-job-savepoint-audit.md)."""
     if over_budget(db, startup_id):
         return None
     client = get_llm_client()
@@ -136,7 +142,10 @@ def metered_complete_json(
         _debit_independent(startup_id, getattr(client, "last_usage_tokens", 0))
         raise
     spent = getattr(client, "last_usage_tokens", 0)
-    debit(db, startup_id, spent)
+    if independent_debit:
+        _debit_independent(startup_id, spent)
+    else:
+        debit(db, startup_id, spent)
     if usage is not None:
         usage.append(spent)
     return result
