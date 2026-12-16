@@ -1,0 +1,23 @@
+{
+  "data": {
+    "reviews": [
+      {
+        "id": "b81c2bff-f8cc-44fe-b160-65c93d7ed223",
+        "status": "ready",
+        "error": null,
+        "counts": {
+          "n": 4,
+          "fyi": 1,
+          "high": 1,
+          "caution": 2
+        },
+        "document_version": null,
+        "char_count": 659,
+        "job_id": "da5d3085-5624-4830-a952-1cd71fd6bb9e",
+        "created_at": "2026-12-16T11:24:06.023640+00:00",
+        "reviewed_at": "2026-12-16T11:24:06.334031+00:00"
+      }
+    ]
+  },
+  "meta": null
+}

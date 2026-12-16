@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_verified_user
 from app.core.envelope import success_response
-from app.core.rate_limit import limiter
+from app.core.rate_limit import _rate_limit_key, limiter
 from app.db.models.enums import LEGAL_ROLES, MembershipRole
 from app.db.models.membership import Membership
 from app.db.models.user import User
@@ -38,7 +38,13 @@ REVIEW_SCOPE = "legal-contract-review"
 
 
 def _workspace_key(request: Request) -> str:
-    return f"ws:{request.headers.get('X-Workspace-Id', '')}"
+    """The CANONICAL workspace id. FastAPI accepts any UUID spelling in the header (upper case,
+    no hyphens, braces), so keying on the raw string would let one workspace use many counters.
+    An unparseable header never reaches the endpoint (422), but falls back to the caller."""
+    try:
+        return f"ws:{uuid.UUID(request.headers.get('X-Workspace-Id', ''))}"
+    except ValueError:
+        return _rate_limit_key(request)
 
 
 def _for_advisor(membership: Membership) -> bool:

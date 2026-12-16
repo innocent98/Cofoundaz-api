@@ -1,0 +1,91 @@
+{
+  "data": {
+    "notifications": [
+      {
+        "id": "9f6f30d6-2aa6-49e0-bb69-415931bddb2f",
+        "type": "legal.contract.flagged",
+        "title": "Contract review flagged 4 issues in partner-nda",
+        "body": "See findings",
+        "data": {
+          "n": 4,
+          "high": 1,
+          "href": "/legal/review/769357b9-5586-495b-a6e0-ea1dbd43a4b8",
+          "title": "partner-nda",
+          "review_id": "b81c2bff-f8cc-44fe-b160-65c93d7ed223",
+          "startup_id": "69be917d-6ce7-4fc1-b4a3-2e5f32cae538",
+          "contract_id": "769357b9-5586-495b-a6e0-ea1dbd43a4b8"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "legal",
+        "created_at": "2026-12-16T11:24:06.321340+00:00"
+      },
+      {
+        "id": "4bdc84aa-7426-48d5-a016-154e5c8f3432",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "mentor",
+          "user_id": "6dd2c248-a117-4f57-80f9-d8f13a440b3c",
+          "startup_id": "69be917d-6ce7-4fc1-b4a3-2e5f32cae538"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-16T11:24:05.945526+00:00"
+      },
+      {
+        "id": "b1796867-3458-4a26-b5b7-ff729de5cded",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "legal_advisor",
+          "user_id": "1af741f2-a851-422c-b5f0-cfdb026bafa3",
+          "startup_id": "69be917d-6ce7-4fc1-b4a3-2e5f32cae538"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-16T11:24:05.351922+00:00"
+      },
+      {
+        "id": "c301aa65-d69e-4ef1-afda-494c3e775f01",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "team_member",
+          "user_id": "663b031e-23f7-42d6-9f44-aee6c0597935",
+          "startup_id": "69be917d-6ce7-4fc1-b4a3-2e5f32cae538"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-16T11:24:04.706204+00:00"
+      },
+      {
+        "id": "d0cd1422-0025-45ca-a911-02768db5f2ed",
+        "type": "notification.onboarding_complete",
+        "title": "Your workspace is ready",
+        "body": "Your roadmap and Health Score are being set up. Take the Kickoff Assessment to sharpen them.",
+        "data": {
+          "user_id": "572cc018-eaca-4f89-b6c9-9631ba781d85",
+          "startup_id": "69be917d-6ce7-4fc1-b4a3-2e5f32cae538"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "other",
+        "created_at": "2026-12-16T11:24:04.119715+00:00"
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": null
+}

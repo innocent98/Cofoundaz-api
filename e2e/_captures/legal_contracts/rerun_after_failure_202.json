@@ -1,0 +1,17 @@
+{
+  "data": {
+    "review": {
+      "id": "79fde9ca-5381-4b53-8fae-e640ea8c243a",
+      "status": "queued",
+      "error": null,
+      "counts": null,
+      "document_version": null,
+      "char_count": 704,
+      "job_id": "1dc4feb6-7e07-42be-a83e-66728435f702",
+      "created_at": "2026-12-16T11:24:07.321414+00:00",
+      "reviewed_at": null
+    },
+    "deduplicated": false
+  },
+  "meta": null
+}

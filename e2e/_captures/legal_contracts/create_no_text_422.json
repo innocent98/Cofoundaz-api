@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CONTRACT_NO_TEXT",
+    "message": "We could not read any text in this PDF. It may be a scan. Upload the original PDF or a DOCX.",
+    "field_errors": []
+  }
+}

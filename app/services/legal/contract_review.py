@@ -295,7 +295,7 @@ def build_messages(db: Session, startup: Startup, text: str) -> list[LLMMessage]
     ]
 
 
-_DASHES = re.compile("[–—]")
+_DASHES = re.compile("[\u2013\u2014]")
 _WS = re.compile(r"\s+")
 
 

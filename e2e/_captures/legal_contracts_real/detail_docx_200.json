@@ -1,0 +1,165 @@
+{
+  "data": {
+    "id": "93144c42-2d5b-4bb6-b014-321c49b892a5",
+    "title": "supplier-agreement",
+    "counterparty": "Example Partner Inc",
+    "contract_type": "nda",
+    "source": "upload",
+    "template_key": null,
+    "status": "open",
+    "target": {
+      "kind": "file",
+      "id": "9d59e9e8-ea89-480b-8a0a-fea75b70d83b",
+      "name": "supplier-agreement.docx"
+    },
+    "advisor_request_id": null,
+    "accepted_at": null,
+    "created_at": "2026-12-16T11:22:31.841776+00:00",
+    "updated_at": "2026-12-16T11:22:48.766184+00:00",
+    "created_by": "257fca95-0699-4542-aa17-f6e9ef2510f0",
+    "accepted_by": null,
+    "latest_review": {
+      "id": "e51b32ee-60cf-4e3f-aba6-8cb51a0e0ac8",
+      "status": "ready",
+      "error": null,
+      "counts": {
+        "n": 12,
+        "fyi": 1,
+        "high": 3,
+        "caution": 8
+      },
+      "document_version": null,
+      "char_count": 704,
+      "job_id": "387981ca-3c01-41bf-98ee-162a2d66fa0f",
+      "created_at": "2026-12-16T11:22:31.841776+00:00",
+      "reviewed_at": "2026-12-16T11:23:07.043315+00:00",
+      "overview": "This agreement is intended to let the parties share information while evaluating a possible pilot. Despite being called mutual, several important obligations apply only to Placeholder Startup Ltd, including an unlimited indemnity and a five year hiring restriction.",
+      "governing_law": "England and Wales",
+      "findings": [
+        {
+          "title": "Unlimited indemnity for every disclosure loss",
+          "excerpt": "The Company shall indemnify the Partner for all losses of any kind arising from any disclosure, without limit.",
+          "category": "indemnity",
+          "severity": "high",
+          "clause_ref": "3",
+          "explanation": "Placeholder Startup Ltd would have to pay the Partner for any kind of loss connected with any disclosure, with no financial cap or requirement that the loss be caused by the Company\u2019s breach or negligence.",
+          "suggested_action": "Ask for the indemnity to be mutual or limited to losses caused by the Company\u2019s breach, fraud, or deliberate misconduct. Request a reasonable liability cap and exclusion of indirect or consequential losses.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Five year restriction on hiring Partner personnel",
+          "excerpt": "The Company shall not hire any person who has worked with the Partner for five years after this agreement ends.",
+          "category": "non_compete",
+          "severity": "high",
+          "clause_ref": "4",
+          "explanation": "The Company could be prevented from hiring anyone who has worked with the Partner, even if that person applies independently or was not involved in the pilot. Five years is unusually long and may restrict recruitment substantially.",
+          "suggested_action": "Ask to remove this clause. If it remains, limit it to active solicitation of named personnel directly involved in the pilot, for a much shorter period, with exceptions for general advertising and unsolicited applications.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Unclear monthly fee",
+          "excerpt": "Fee | NGN 500,000 per month",
+          "category": "payment",
+          "severity": "high",
+          "clause_ref": null,
+          "explanation": "The document states a monthly fee but does not say who pays it, what services it covers, when it starts, whether it is refundable, or whether taxes and expenses are included. This could create an unexpected payment obligation.",
+          "suggested_action": "Ask the parties to state clearly whether the Company must pay, what the fee is for, the start and end dates, invoicing requirements, taxes, cancellation rights, and whether the fee applies if no pilot proceeds.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Perpetual obligations that the Company cannot end",
+          "excerpt": "The obligations in this agreement survive in perpetuity and may not be terminated by the Company.",
+          "category": "term",
+          "severity": "caution",
+          "clause_ref": "2",
+          "explanation": "The confidentiality obligations would continue forever and the Company cannot terminate them. Perpetual protection may be appropriate for trade secrets, but is unusually broad for all information and is one sided.",
+          "suggested_action": "Ask for a defined confidentiality period, such as two to five years, with perpetual protection only for information that qualifies as a trade secret. Make termination rights mutual.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Agreement called mutual but duties are not mutual",
+          "excerpt": "The obligations in this agreement survive in perpetuity and may not be terminated by the Company.",
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": "2",
+          "explanation": "The agreement is described as mutual, but the operative clauses provided impose the indemnity, hiring restriction, and non termination position on the Company only. It is unclear whether the Partner has equivalent duties.",
+          "suggested_action": "Ask for the confidentiality, liability, termination, and other obligations to apply equally to both parties, unless a specific difference is justified.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Net 60 payment term is incomplete",
+          "excerpt": "Payment | Net 60",
+          "category": "payment",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "Net 60 usually means payment is due 60 days after an invoice, but the agreement does not identify the payer, invoice process, currency treatment, late payment consequences, or whether payment depends on acceptance of services.",
+          "suggested_action": "Define the invoicing date, payment due date, payer, bank details, taxes, currency, disputed invoice process, and any interest on late payment.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No definition of confidential information or exclusions",
+          "excerpt": null,
+          "category": "missing_clause",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "The agreement does not say what information is protected or exclude information that is already public, already known, independently developed, or received lawfully from another source.",
+          "suggested_action": "Add a clear definition of confidential information and standard exclusions, with the burden of proving an exclusion allocated clearly.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No permitted disclosure rules",
+          "excerpt": null,
+          "category": "missing_clause",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "There is no provision allowing disclosure to employees, contractors, professional advisers, investors, or affiliates who need the information and are bound by confidentiality duties. There is also no clear rule for legally required disclosures.",
+          "suggested_action": "Add permitted recipient provisions and a process for legally compelled disclosure, including advance notice where legally allowed.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No return or destruction process",
+          "excerpt": null,
+          "category": "missing_clause",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "The agreement does not say what happens to confidential information when discussions end or a party asks for it back. This leaves uncertainty about deletion, retained backups, and confirmation of destruction.",
+          "suggested_action": "Add a return or destruction obligation, reasonable backup exceptions, and a deadline for compliance.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No security or breach notification standard",
+          "excerpt": null,
+          "category": "missing_clause",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "The agreement does not state how confidential information must be protected or how quickly a suspected unauthorised disclosure must be reported.",
+          "suggested_action": "Add reasonable security requirements and prompt notice of actual or suspected unauthorised access or disclosure.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Governing law without dispute forum",
+          "excerpt": "This agreement is governed by the laws of England and Wales.",
+          "category": "dispute",
+          "severity": "caution",
+          "clause_ref": "5",
+          "explanation": "The clause selects the law but does not say which courts or arbitration process will decide disputes. A dispute could therefore involve uncertainty and extra cost about where proceedings should occur.",
+          "suggested_action": "Add an exclusive court jurisdiction or a clear arbitration clause, and check that the choice is workable for a company incorporated in an unknown jurisdiction.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Purpose is narrow but the information scope is unclear",
+          "excerpt": "The parties will share information to evaluate a possible pilot.",
+          "category": "other",
+          "severity": "fyi",
+          "clause_ref": "1",
+          "explanation": "The stated purpose is limited to evaluating a possible pilot, but the agreement does not explain whether information may be used to negotiate, conduct, or implement the pilot.",
+          "suggested_action": "Clarify the permitted purpose and state that information may not be used for any other purpose without written consent.",
+          "excerpt_unverified": false
+        }
+      ],
+      "extracted_text": "MUTUAL NON-DISCLOSURE AGREEMENT\nThis agreement is made between Placeholder Startup Ltd (the Company) and Example Partner Inc (the Partner).\n1. Purpose. The parties will share information to evaluate a possible pilot.\n2. Term. The obligations in this agreement survive in perpetuity and may not be terminated by the Company.\n3. Remedies. The Company shall indemnify the Partner for all losses of any kind arising from any disclosure, without limit.\n4. Non-solicitation. The Company shall not hire any person who has worked with the Partner for five years after this agreement ends.\n5. Governing law. This agreement is governed by the laws of England and Wales.\nFee | NGN 500,000 per month\nPayment | Net 60",
+      "disclaimer": "This is AI-assisted guidance, not legal advice. Cofoundaz is not a law firm, and this review can miss things. For anything non-standard, involve a licensed lawyer before you sign."
+    }
+  },
+  "meta": null
+}

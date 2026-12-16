@@ -1,0 +1,83 @@
+{
+  "data": {
+    "id": "769357b9-5586-495b-a6e0-ea1dbd43a4b8",
+    "title": "partner-nda",
+    "counterparty": "Example Partner Inc",
+    "contract_type": "nda",
+    "source": "upload",
+    "template_key": null,
+    "status": "open",
+    "target": {
+      "kind": "file",
+      "id": "2daf04f6-ac83-4b96-bf54-ab38d629bf86",
+      "name": "partner-nda.pdf"
+    },
+    "advisor_request_id": null,
+    "accepted_at": null,
+    "created_at": "2026-12-16T11:24:06.023640+00:00",
+    "updated_at": "2026-12-16T11:24:06.321340+00:00",
+    "latest_review": {
+      "id": "b81c2bff-f8cc-44fe-b160-65c93d7ed223",
+      "status": "ready",
+      "error": null,
+      "counts": {
+        "n": 4,
+        "fyi": 1,
+        "high": 1,
+        "caution": 2
+      },
+      "document_version": null,
+      "char_count": 659,
+      "job_id": "da5d3085-5624-4830-a952-1cd71fd6bb9e",
+      "created_at": "2026-12-16T11:24:06.023640+00:00",
+      "reviewed_at": "2026-12-16T11:24:06.334031+00:00",
+      "overview": "A mutual NDA for a pilot - with an uncapped indemnity on the Company.",
+      "governing_law": "England and Wales",
+      "findings": [
+        {
+          "title": "Uncapped indemnity",
+          "excerpt": "The Company shall indemnify the Partner for all losses of any kind arising from any disclosure, without limit.",
+          "category": "indemnity",
+          "severity": "high",
+          "clause_ref": "Clause 3",
+          "explanation": "Your company pays for every loss with no ceiling - even small leaks.",
+          "suggested_action": "Cap the indemnity at a fixed amount and make it mutual.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Never ends",
+          "excerpt": "The obligations in this agreement survive in perpetuity and may not be terminated by the Company.",
+          "category": "term",
+          "severity": "caution",
+          "clause_ref": "Clause 2",
+          "explanation": "The confidentiality duty has no end date.",
+          "suggested_action": "Ask for a two or three year term.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Invented quote",
+          "excerpt": null,
+          "category": "non_compete",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "This quote is not in the contract and must not be highlighted.",
+          "suggested_action": "Check the clause.",
+          "excerpt_unverified": true
+        },
+        {
+          "title": "Foreign governing law",
+          "excerpt": "This agreement is governed by the laws of England and Wales.",
+          "category": "governing_law",
+          "severity": "fyi",
+          "clause_ref": "Clause 5",
+          "explanation": "Disputes would be decided under English law.",
+          "suggested_action": "Ask for Nigerian law if you are based in Nigeria.",
+          "excerpt_unverified": false
+        }
+      ],
+      "extracted_text": "MUTUAL NON-DISCLOSURE AGREEMENT\nThis agreement is made between Placeholder Startup Ltd (the Company) and Example Partner\nInc (the Partner).\n1. Purpose. The parties will share information to evaluate a possible pilot.\n2. Term. The obligations in this agreement survive in perpetuity and may not be terminated\nby the Company.\n3. Remedies. The Company shall indemnify the Partner for all losses of any kind arising\nfrom any disclosure, without limit.\n4. Non-solicitation. The Company shall not hire any person who has worked with the Partner\nfor five years after this agreement ends.\n5. Governing law. This agreement is governed by the laws of England and Wales.",
+      "disclaimer": "This is AI-assisted guidance, not legal advice. Cofoundaz is not a law firm, and this review can miss things. For anything non-standard, involve a licensed lawyer before you sign."
+    }
+  },
+  "meta": null
+}

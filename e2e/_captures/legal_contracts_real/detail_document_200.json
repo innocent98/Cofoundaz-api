@@ -1,0 +1,145 @@
+{
+  "data": {
+    "id": "b42477d1-57af-466b-9b78-c4b7d5b26f58",
+    "title": "Pilot NDA",
+    "counterparty": "Example Partner Inc",
+    "contract_type": "nda",
+    "source": "library",
+    "template_key": null,
+    "status": "open",
+    "target": {
+      "kind": "document",
+      "id": "be244bce-f1f6-4800-b521-77d685a6a50d",
+      "name": "Pilot NDA"
+    },
+    "advisor_request_id": null,
+    "accepted_at": null,
+    "created_at": "2026-12-16T11:22:31.879125+00:00",
+    "updated_at": "2026-12-16T11:23:07.067183+00:00",
+    "created_by": "257fca95-0699-4542-aa17-f6e9ef2510f0",
+    "accepted_by": null,
+    "latest_review": {
+      "id": "7480b402-8aea-418c-9ae6-fc01bc5b365b",
+      "status": "ready",
+      "error": null,
+      "counts": {
+        "n": 10,
+        "fyi": 2,
+        "high": 2,
+        "caution": 6
+      },
+      "document_version": 1,
+      "char_count": 2298,
+      "job_id": "c2b3032d-d3bd-4b51-b633-a0883d733794",
+      "created_at": "2026-12-16T11:22:31.879125+00:00",
+      "reviewed_at": "2026-12-16T11:23:27.197462+00:00",
+      "overview": "This is a one way confidentiality agreement for Example Partner Inc to evaluate a payments pilot using information from Placeholder Startup Ltd. It limits use and sharing of the information, but the confidentiality duties last only two years and the governing law has not been completed.",
+      "governing_law": "[Governing law]",
+      "findings": [
+        {
+          "title": "Confidentiality period may be too short",
+          "excerpt": "The duties of confidentiality continue for 2 years after the effective date.",
+          "category": "term",
+          "severity": "high",
+          "clause_ref": "Term",
+          "explanation": "The two year period starts on the effective date, not when each item of information is disclosed. Sensitive information could therefore lose protection relatively soon, even if it is disclosed near the end of the evaluation or remains commercially valuable.",
+          "suggested_action": "Ask for confidentiality duties to continue for a longer period, such as three to five years after each disclosure, and for trade secrets to remain protected for as long as they remain trade secrets.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Governing law is incomplete",
+          "excerpt": "This agreement is governed by the laws of [Governing law], and its courts have jurisdiction over any dispute.",
+          "category": "governing_law",
+          "severity": "high",
+          "clause_ref": "Governing Law",
+          "explanation": "The governing law is still a placeholder. This creates uncertainty about which legal rules apply and where disputes can be brought, which can increase cost and delay.",
+          "suggested_action": "Fill in the governing law and identify the specific courts or location for disputes. Confirm that the choice works for Placeholder Startup Ltd's jurisdiction.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No security incident notice duty",
+          "excerpt": null,
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "The agreement requires secrecy but does not expressly require Example Partner Inc to notify Placeholder Startup Ltd if information is lost, accessed without permission, or disclosed improperly.",
+          "suggested_action": "Add a prompt notice requirement for suspected or actual security incidents, together with reasonable cooperation to investigate and reduce the harm.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Care standard could be weak",
+          "excerpt": "keep the Confidential Information secret using at least the care it uses for its own confidential material",
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": "Obligations of the Receiving Party",
+          "explanation": "The standard depends on Example Partner Inc's own practices. If its internal protection is weak, the agreement may not require strong safeguards for the startup's information.",
+          "suggested_action": "Require at least reasonable care and appropriate technical and organisational safeguards, rather than relying only on its treatment of its own information.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No clear responsibility for representatives",
+          "excerpt": "share it only with people who need to know it for the purpose above and who are bound by equivalent duties",
+          "category": "confidentiality",
+          "severity": "caution",
+          "clause_ref": "Obligations of the Receiving Party",
+          "explanation": "The agreement says representatives must have equivalent duties, but it does not clearly state that Example Partner Inc is responsible for their breaches. This could make recovery harder if an employee, adviser, or contractor misuses the information.",
+          "suggested_action": "State that Example Partner Inc is responsible for breaches by its employees, contractors, advisers, affiliates, and other representatives who receive the information.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "Effective date is not expressly defined",
+          "excerpt": "This agreement covers information shared from the effective date.",
+          "category": "term",
+          "severity": "caution",
+          "clause_ref": "Term",
+          "explanation": "The document has a date, but it does not expressly say whether the effective date is the date shown at the start, the last signature date, or another date. This affects which disclosures are covered and when the two year period ends.",
+          "suggested_action": "Define the effective date explicitly and state whether information shared before signing is covered.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No express protection for information shared before signing",
+          "excerpt": null,
+          "category": "other",
+          "severity": "caution",
+          "clause_ref": null,
+          "explanation": "The agreement says it covers information shared from the effective date. If discussions or data sharing have already started, earlier information may not be covered by this document.",
+          "suggested_action": "Add wording covering confidential information disclosed before the effective date, for example during discussions about the payments pilot.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No permitted backup or legal retention process",
+          "excerpt": "On request, the Receiving Party will promptly return or destroy all Confidential Information and confirm in writing that it has done so.",
+          "category": "other",
+          "severity": "caution",
+          "clause_ref": "Return or Destruction",
+          "explanation": "The clause does not address routine backups, archived records, or information that must be retained for legal or compliance reasons. Strict compliance may be impractical, while leaving the issue unclear can create disputes.",
+          "suggested_action": "Allow limited retention in automatic backups or records required by law, provided the retained material remains protected and is not used.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "The agreement is one way only",
+          "excerpt": "between Placeholder Startup Ltd (the \"Disclosing Party\") and Example Partner Inc (the \"Receiving Party\").",
+          "category": "confidentiality",
+          "severity": "fyi",
+          "clause_ref": "Parties",
+          "explanation": "Only Placeholder Startup Ltd's information is protected. Information that Example Partner Inc may share is not covered by this agreement, which may be acceptable for the planned exchange but should be understood.",
+          "suggested_action": "If both sides will share sensitive information, ask for a mutual NDA or add equivalent protection for Example Partner Inc information.",
+          "excerpt_unverified": false
+        },
+        {
+          "title": "No express independent development exclusion",
+          "excerpt": "These duties do not apply to information that: is or becomes public through no fault of the Receiving Party; was already known to the Receiving Party without a duty of confidence; is received lawfully from a third party; or must be disclosed by law, in which case the Receiving Party will give the Di",
+          "category": "term",
+          "severity": "fyi",
+          "clause_ref": "Exclusions",
+          "explanation": "The exclusions do not expressly cover information independently developed by Example Partner Inc. This generally gives Placeholder Startup Ltd broader protection, but it may lead to disagreement if the partner later develops similar ideas without using the startup's information.",
+          "suggested_action": "Decide whether to add an independent development exclusion and, if so, require contemporaneous written records showing that the development was independent.",
+          "excerpt_unverified": false
+        }
+      ],
+      "extracted_text": "Parties\nThis Non-Disclosure Agreement is made on 2026-12-16 between Placeholder Startup Ltd (the \"Disclosing Party\") and Example Partner Inc (the \"Receiving Party\").\n\nPurpose\nThe Disclosing Party will share confidential information with the Receiving Party solely for the following purpose: evaluating a payments pilot. The Receiving Party may not use the information for any other purpose.\n\nConfidential Information\n\"Confidential Information\" means any non-public information the Disclosing Party shares in any form, including business plans, financials, customer and supplier details, product designs, source code and know-how, whether or not it is marked confidential.\n\nObligations of the Receiving Party\nThe Receiving Party will: keep the Confidential Information secret using at least the care it uses for its own confidential material; share it only with people who need to know it for the purpose above and who are bound by equivalent duties; and not copy it except as the purpose requires.\n\nExclusions\nThese duties do not apply to information that: is or becomes public through no fault of the Receiving Party; was already known to the Receiving Party without a duty of confidence; is received lawfully from a third party; or must be disclosed by law, in which case the Receiving Party will give the Disclosing Party prompt notice where allowed.\n\nTerm\nThis agreement covers information shared from the effective date. The duties of confidentiality continue for 2 years after the effective date.\n\nReturn or Destruction\nOn request, the Receiving Party will promptly return or destroy all Confidential Information and confirm in writing that it has done so.\n\nRemedies\nThe Receiving Party acknowledges that a breach may cause harm that money alone cannot repair, and that the Disclosing Party may seek an injunction in addition to any other remedy.\n\nGoverning Law\nThis agreement is governed by the laws of [Governing law], and its courts have jurisdiction over any dispute.\n\nSignatures\nSigned for Placeholder Startup Ltd:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________\n\nSigned for Example Partner Inc:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________",
+      "disclaimer": "This is AI-assisted guidance, not legal advice. Cofoundaz is not a law firm, and this review can miss things. For anything non-standard, involve a licensed lawyer before you sign."
+    }
+  },
+  "meta": null
+}

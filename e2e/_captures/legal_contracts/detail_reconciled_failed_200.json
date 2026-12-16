@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "6211e052-17aa-4dc2-93d4-5aedacb6887c",
+    "title": "Supplier agreement",
+    "counterparty": "Example Partner Inc",
+    "contract_type": "nda",
+    "source": "upload",
+    "template_key": null,
+    "status": "archived",
+    "target": {
+      "kind": "file",
+      "id": "e0d6c35c-b820-404d-a9c2-3030de3a3abc",
+      "name": "supplier-agreement.docx"
+    },
+    "advisor_request_id": null,
+    "accepted_at": null,
+    "created_at": "2026-12-16T11:24:06.560781+00:00",
+    "updated_at": "2026-12-16T11:24:07.240115+00:00",
+    "created_by": "663b031e-23f7-42d6-9f44-aee6c0597935",
+    "accepted_by": null,
+    "latest_review": {
+      "id": "79fde9ca-5381-4b53-8fae-e640ea8c243a",
+      "status": "failed",
+      "error": "job_failed",
+      "counts": null,
+      "document_version": null,
+      "char_count": 704,
+      "job_id": "76ab4ea8-91d6-481a-97b8-636ded93d2f8",
+      "created_at": "2026-12-16T11:24:06.560781+00:00",
+      "reviewed_at": "2026-12-16T11:24:07.306423+00:00",
+      "overview": null,
+      "governing_law": null,
+      "findings": [],
+      "extracted_text": "MUTUAL NON-DISCLOSURE AGREEMENT\nThis agreement is made between Placeholder Startup Ltd (the Company) and Example Partner Inc (the Partner).\n1. Purpose. The parties will share information to evaluate a possible pilot.\n2. Term. The obligations in this agreement survive in perpetuity and may not be terminated by the Company.\n3. Remedies. The Company shall indemnify the Partner for all losses of any kind arising from any disclosure, without limit.\n4. Non-solicitation. The Company shall not hire any person who has worked with the Partner for five years after this agreement ends.\n5. Governing law. This agreement is governed by the laws of England and Wales.\nFee | NGN 500,000 per month\nPayment | Net 60",
+      "disclaimer": "This is AI-assisted guidance, not legal advice. Cofoundaz is not a law firm, and this review can miss things. For anything non-standard, involve a licensed lawyer before you sign."
+    }
+  },
+  "meta": null
+}

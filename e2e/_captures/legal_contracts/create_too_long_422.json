@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CONTRACT_TOO_LONG",
+    "message": "This contract is too long to review in one go (the limit is about 25 pages). Review the main agreement on its own, or ask a lawyer to read it in full.",
+    "field_errors": []
+  }
+}

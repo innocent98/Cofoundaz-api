@@ -512,6 +512,8 @@ def test_review_routes_share_a_per_workspace_limit(client, db, w, llm):
     try:
         fh, th = w["h"][MembershipRole.founder], w["h"][MembershipRole.team_member]
         codes = [client.post(f"{C}/{cid}/reviews", headers=fh).status_code for _ in range(12)]
+        # Another spelling of the same workspace id is the same counter.
+        th = {**th, "X-Workspace-Id": th["X-Workspace-Id"].upper().replace("-", "")}
         codes += [client.post(f"{C}/{cid}/reviews", headers=th).status_code for _ in range(8)]
         codes.append(_create(client, w, MembershipRole.team_member).status_code)
         # A mentor is refused by role first and never moves the counter.
