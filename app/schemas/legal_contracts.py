@@ -73,9 +73,11 @@ class ContractSendToAdvisor(BaseModel):
 
 
 class ContractAccept(BaseModel):
-    """`POST /legal/contracts/{id}/accept` (design §5.2, D-LEG-27). `acknowledge_high_risk` must be
-    true when the latest finished review has a high risk finding."""
+    """`POST /legal/contracts/{id}/accept` (design §5.2, D-LEG-27). Both flags are about the
+    review of the CURRENT text: `acknowledge_high_risk` when it has high risk findings,
+    `acknowledge_unreviewed` when the current text has no finished review."""
 
     model_config = ConfigDict(extra="forbid")
 
     acknowledge_high_risk: bool = False
+    acknowledge_unreviewed: bool = False

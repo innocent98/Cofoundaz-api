@@ -1,7 +1,7 @@
 {
   "data": {
     "contract": {
-      "id": "4793d09c-b63f-4ee2-889a-f60ea8231d6c",
+      "id": "5cf6e435-198b-468c-8c5e-2b187e544a04",
       "title": "Mutual NDA",
       "counterparty": null,
       "contract_type": null,
@@ -10,30 +10,30 @@
       "status": "open",
       "target": {
         "kind": "document",
-        "id": "96fdad2c-e805-4125-8c74-75e671b3e2a5",
+        "id": "df03319c-cd61-49be-8405-6713096660e7",
         "name": "Mutual NDA"
       },
       "advisor_request_id": null,
       "accepted_at": null,
       "signature": null,
-      "created_at": "2026-12-16T13:41:59.707584+00:00",
-      "updated_at": "2026-12-16T13:41:59.707584+00:00",
-      "created_by": "8c59ca73-6b0d-432b-8e74-430bfedd6005",
+      "created_at": "2026-12-16T13:51:00.906408+00:00",
+      "updated_at": "2026-12-16T13:51:00.906408+00:00",
+      "created_by": "31e5c57b-e8bf-4498-8125-8752d6ae9c2f",
       "accepted_by": null,
       "latest_review": {
-        "id": "ff41b07f-ecf4-47df-a73b-a4d60a3edbdc",
+        "id": "d3906cb4-5f61-406f-b853-3b2622378486",
         "status": "queued",
         "error": null,
         "counts": null,
         "document_version": 1,
         "char_count": 2535,
-        "job_id": "7d83b7c8-2faf-4f11-9ff5-1da2d15769da",
-        "created_at": "2026-12-16T13:41:59.731553+00:00",
+        "job_id": "73e3d012-43ee-4303-8443-9ca651db7c9a",
+        "created_at": "2026-12-16T13:51:00.928006+00:00",
         "reviewed_at": null
       }
     },
     "document": {
-      "id": "96fdad2c-e805-4125-8c74-75e671b3e2a5",
+      "id": "df03319c-cd61-49be-8405-6713096660e7",
       "type": "document",
       "kind": "nda",
       "mime": "application/vnd.cofoundaz.document+json",
@@ -46,80 +46,80 @@
       "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it.",
       "version": 1,
       "owner": {
-        "id": "8c59ca73-6b0d-432b-8e74-430bfedd6005",
+        "id": "31e5c57b-e8bf-4498-8125-8752d6ae9c2f",
         "name": "A team member"
       },
       "share_count": 0,
-      "updated_at": "2026-12-16T13:41:59.707584+00:00",
+      "updated_at": "2026-12-16T13:51:00.906408+00:00",
       "trashed_at": null,
       "purges_at": null,
       "sections": [
         {
-          "id": "2910c376-5405-434d-878d-39d903a03114",
+          "id": "ffa6f5d6-1852-4ba1-8c91-47b2f9e5323e",
           "body": "This Mutual Non-Disclosure Agreement is made on 2026-12-16 between Placeholder Startup Ltd and Example Partner Inc. Each may share information with the other. The one sharing is the \"Disclosing Party\" and the one receiving is the \"Receiving Party\".",
           "heading": "Parties"
         },
         {
-          "id": "ff23ee58-008a-471b-b138-9d77f1d12bba",
+          "id": "248a9a48-569f-45e8-8430-70d3bee90d9d",
           "body": "The parties will share confidential information solely for the following purpose: A joint pilot. Neither party may use the other's information for any other purpose.",
           "heading": "Purpose"
         },
         {
-          "id": "2092c217-5918-4df3-8c71-6b56d251c185",
+          "id": "ba458ae7-6bb0-4967-9c43-3140dea46d20",
           "body": "\"Confidential Information\" means any non-public information a party shares in any form, including business plans, financials, customer and supplier details, product designs, source code and know-how, whether or not it is marked confidential.",
           "heading": "Confidential Information"
         },
         {
-          "id": "22432e1a-c1bf-402f-85d9-a1b488f1d24f",
+          "id": "fcc99e4f-2e97-46e0-bfaa-79fe071a08bf",
           "body": "Each Receiving Party will: keep the other's Confidential Information secret using at least the care it uses for its own confidential material; share it only with people who need to know it for the purpose above and who are bound by equivalent duties; and not copy it except as the purpose requires.",
           "heading": "Obligations of Each Party"
         },
         {
-          "id": "4aa013c2-22e5-483d-8c04-ca3302615fe6",
+          "id": "560864f6-ff51-49e5-8641-aa2f46d01447",
           "body": "These duties do not apply to information that: is or becomes public through no fault of the Receiving Party; was already known to the Receiving Party without a duty of confidence; is received lawfully from a third party; is developed independently without using the other's information; or must be disclosed by law, in which case the Receiving Party will give the Disclosing Party prompt notice where allowed.",
           "heading": "Exclusions"
         },
         {
-          "id": "936b18cc-60ac-40fb-9243-757cd6d49e2d",
+          "id": "7519c4b9-a988-40c2-b051-581175dfa7a1",
           "body": "Nothing in this agreement gives either party a licence to the other's intellectual property, or obliges either party to enter into any further deal.",
           "heading": "No Licence or Commitment"
         },
         {
-          "id": "ca7d653c-be04-49df-ad5a-3375edf14785",
+          "id": "56707a40-2b2f-4748-9712-3434caddfea4",
           "body": "This agreement covers information shared from the effective date. The duties of confidentiality continue for 2 years after the effective date.",
           "heading": "Term"
         },
         {
-          "id": "1cedd82f-edf8-44f4-ad7c-3997a0147675",
+          "id": "5b1f3af6-6efe-4084-946e-e87cd1850ac0",
           "body": "On request, a party will promptly return or destroy the other's Confidential Information and confirm in writing that it has done so.",
           "heading": "Return or Destruction"
         },
         {
-          "id": "7b9024bd-e237-47ef-87bf-bedee5dbb4db",
+          "id": "8b956873-e7ae-4c27-88d3-41ede0abb7be",
           "body": "Each party acknowledges that a breach may cause harm that money alone cannot repair, and that the other may seek an injunction in addition to any other remedy.",
           "heading": "Remedies"
         },
         {
-          "id": "0e780ce4-ea62-428e-a29c-f0fe06e49b17",
+          "id": "7821e261-ad2d-4a4f-8951-a7ac5d0d741a",
           "body": "This agreement is governed by the laws of Nigeria, and its courts have jurisdiction over any dispute.",
           "heading": "Governing Law"
         },
         {
-          "id": "8c7ae730-2c1a-412f-8b44-aba7492706e7",
+          "id": "b7090ded-87eb-4f4e-8115-92a68ca24dda",
           "body": "Signed for Placeholder Startup Ltd:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________\n\nSigned for Example Partner Inc:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________",
           "heading": "Signatures"
         }
       ]
     },
     "review": {
-      "id": "ff41b07f-ecf4-47df-a73b-a4d60a3edbdc",
+      "id": "d3906cb4-5f61-406f-b853-3b2622378486",
       "status": "queued",
       "error": null,
       "counts": null,
       "document_version": 1,
       "char_count": 2535,
-      "job_id": "7d83b7c8-2faf-4f11-9ff5-1da2d15769da",
-      "created_at": "2026-12-16T13:41:59.731553+00:00",
+      "job_id": "73e3d012-43ee-4303-8443-9ca651db7c9a",
+      "created_at": "2026-12-16T13:51:00.928006+00:00",
       "reviewed_at": null
     }
   },

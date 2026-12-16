@@ -2600,13 +2600,13 @@ team member + **legal advisor** read, founder + team member write. Spec
 - [ ] L3-D: entity card, compliance owner and linked docs
 - [x] **L3-C: generate and the two hand-offs** (2026-12-16, branch `feature/legal-s3-handoffs`, no migration, PR to
       `develop` open, not merged). SOP `docs/sop/2026-12-16-legal-generate-handoffs-api.md`, FE guide
-      `docs/fe-integration-guide-legal-generate-handoffs.md` (39 live captures, canned model)
+      `docs/fe-integration-guide-legal-generate-handoffs.md` (41 live captures, canned model)
   - [x] `POST /legal/templates/{key}/generate`: document + `source=template` contract + one review (D-LEG-22); over budget the draft is kept and the review is `skipped_budget`; required fields enforced after auto-fill; hidden drafts 404 in production; founder agreement 404
   - [x] `POST /legal/contracts/{id}/send-to-advisor` (D-LEG-30): slice 2 `create_request` in-process, linked both ways, slice 2 notification; shares slice 2's 30/hour counter; request detail returns `contract_id`
-  - [x] `POST /legal/contracts/{id}/accept` (D-LEG-27): 422 `HIGH_RISK_NOT_ACKNOWLEDGED` (with `high`), PDF export for documents (deduped per version), 422 `CONTRACT_NOT_SIGNABLE` for DOCX, 409 `CONTRACT_ARCHIVED`, `sign_path`
+  - [x] `POST /legal/contracts/{id}/accept` (D-LEG-27): gate reads the review of the text being signed (by content hash; Opus review fix); 422 `HIGH_RISK_NOT_ACKNOWLEDGED` (with `high`), 422 `CONTRACT_NOT_REVIEWED` unless confirmed, PDF export for documents (deduped per version), 422 `CONTRACT_NOT_SIGNABLE` for DOCX, 409 `CONTRACT_ARCHIVED`, `sign_path`
   - [x] `signature` on every contract, read from Documents' signature requests (awaiting, complete, cancelled)
   - [x] Slice 2 docstring: an unscanned file is a 422 on `file_id`, not a 409 (gap row 57)
-  - [x] 39 new API tests (every role, other workspace 404, hidden draft in production, high-risk confirm, DOCX refusal, signed state); live journey incl. a real public signature
+  - [x] 43 new API test cases (every role, other workspace 404, hidden draft in production, high-risk confirm, DOCX refusal, signed state); live journey incl. a real public signature
 - [ ] Name a lawyer to review the template text (D-LEG-20), and set
       `LEGAL_DRAFT_TEMPLATES_VISIBLE=true` in the staging env file
 

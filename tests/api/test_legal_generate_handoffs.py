@@ -29,6 +29,7 @@ C = f"{BASE}/contracts"
 T = f"{BASE}/templates"
 REQUESTS = f"{BASE}/advisor-requests"
 ZERO = "00000000-0000-0000-0000-000000000000"
+BOTH = {"acknowledge_high_risk": True, "acknowledge_unreviewed": True}
 NDA_VALUES = {
     "receiving_party": "Example Partner Inc",
     "purpose": "Evaluate a pilot.",
@@ -324,7 +325,7 @@ def test_another_workspace_gets_404_on_both_handoffs(client, db, w, llm):
 @pytest.mark.parametrize("role", list(MembershipRole))
 def test_accept_by_role(client, db, w, llm, role):
     cid = _upload_contract(client, w)
-    r = client.post(f"{C}/{cid}/accept", headers=w["h"][role], json={"acknowledge_high_risk": True})
+    r = client.post(f"{C}/{cid}/accept", headers=w["h"][role], json=BOTH)
     assert r.status_code == (200 if role in WRITER_ROLES else 403), r.text
 
 
@@ -368,7 +369,7 @@ def test_accepting_a_generated_draft_exports_one_pdf(client, db, w, llm):
     fh = w["h"][MembershipRole.founder]
     data = _generate(client, w, title="Pilot NDA").json()["data"]
     cid, doc_id = data["contract"]["id"], data["document"]["id"]
-    first = client.post(f"{C}/{cid}/accept", headers=fh, json={"acknowledge_high_risk": True})
+    first = client.post(f"{C}/{cid}/accept", headers=fh, json=BOTH)
     assert first.status_code == 200, first.text
     fid = first.json()["data"]["file_id"]
     db.expire_all()
@@ -376,7 +377,7 @@ def test_accepting_a_generated_draft_exports_one_pdf(client, db, w, llm):
     assert f.content_type == "application/pdf" and str(f.source_document_id) == doc_id
     assert first.json()["data"]["sign_path"] == f"/documents/signatures?file={fid}"
     # Accepting again without an edit returns the same export, not a second file.
-    again = client.post(f"{C}/{cid}/accept", headers=fh, json={"acknowledge_high_risk": True})
+    again = client.post(f"{C}/{cid}/accept", headers=fh, json=BOTH)
     assert again.json()["data"]["file_id"] == fid
     assert db.query(DocumentFile).filter_by(source_document_id=doc_id).count() == 1
 
@@ -406,9 +407,7 @@ def test_signed_state_is_read_from_the_signature_request(client, db, w, llm):
     cid = _upload_contract(client, w)
     gen = _generate(client, w).json()["data"]
     gcid = gen["contract"]["id"]
-    export_id = client.post(
-        f"{C}/{gcid}/accept", headers=fh, json={"acknowledge_high_risk": True}
-    ).json()["data"]["file_id"]
+    export_id = client.post(f"{C}/{gcid}/accept", headers=fh, json=BOTH).json()["data"]["file_id"]
 
     sig = SignatureRequest(startup_id=w["s"].id, file_id=w["file"].id, title="Partner NDA")
     gsig = SignatureRequest(startup_id=w["s"].id, file_id=export_id, title="NDA")
@@ -436,3 +435,113 @@ def test_send_shares_slice2_create_limit(client, db, w, llm):
     assert legal_contracts.ADVISOR_REQUEST_SCOPE == "legal-advisor-request-create"
     assert legal_contracts.ADVISOR_REQUEST_LIMIT == "30/hour"
     assert contract_review.JOB_TYPE == "ai.legal.contract_review"
+
+
+# ---- the gate reads the review of the CURRENT text (Opus review on #281) ----------------------
+
+
+def _use(monkeypatch, payload):
+    canned = CannedContractLLM(payload)
+    monkeypatch.setattr(llm_budget, "get_llm_client", lambda: canned)
+    return canned
+
+
+def _clean_payload():
+    payload = canned_review()
+    payload["findings"] = [f for f in payload["findings"] if f["severity"] != "high"]
+    return payload
+
+
+def _set_text(db, doc_id, marker):
+    """Edit the document's text in place (what the Documents editor does), keeping everything
+    else. Returns the sections written, so a test can put the same text back later."""
+    from sqlalchemy.orm.attributes import flag_modified
+
+    db.expire_all()
+    doc = db.get(Document, doc_id)
+    sections = [dict(s) for s in doc.sections]
+    sections[0]["body"] = f"{sections[0]['body']} {marker}"
+    doc.sections = sections
+    flag_modified(doc, "sections")
+    db.commit()
+    return sections
+
+
+def _restore(db, doc_id, sections):
+    from sqlalchemy.orm.attributes import flag_modified
+
+    db.expire_all()
+    doc = db.get(Document, doc_id)
+    doc.sections = sections
+    flag_modified(doc, "sections")
+    db.commit()
+
+
+def test_reverting_to_risky_text_still_needs_the_high_risk_confirm(client, db, w, monkeypatch):
+    """v1 high risk, v2 clean and newer, back to v1: re-review dedupes to v1's OLD row, so the
+    newest ready review is v2's. The gate must read v1's, because v1 is what gets exported."""
+    monkeypatch.setattr(settings, "LLM_DAILY_TOKEN_BUDGET", 100_000)
+    fh = w["h"][MembershipRole.founder]
+    _use(monkeypatch, canned_review())
+    data = _generate(client, w).json()["data"]
+    cid, doc_id = data["contract"]["id"], data["document"]["id"]
+    _drain(db)
+    db.expire_all()
+    v1 = [dict(s) for s in db.get(Document, doc_id).sections]
+
+    _set_text(db, doc_id, "Edited to remove the indemnity.")
+    _use(monkeypatch, _clean_payload())
+    assert client.post(f"{C}/{cid}/reviews", headers=fh).status_code == 202
+    _drain(db)
+    latest = client.get(f"{C}/{cid}", headers=fh).json()["data"]["latest_review"]
+    assert latest["status"] == "ready" and latest["counts"]["high"] == 0
+
+    _restore(db, doc_id, v1)
+    again = client.post(f"{C}/{cid}/reviews", headers=fh)
+    assert again.status_code == 200 and again.json()["data"]["deduplicated"] is True
+    r = client.post(f"{C}/{cid}/accept", headers=fh, json={})
+    assert r.status_code == 422, r.text
+    assert r.json()["error"]["code"] == "HIGH_RISK_NOT_ACKNOWLEDGED"
+    assert r.json()["error"]["high"] == 1
+    ok = client.post(f"{C}/{cid}/accept", headers=fh, json={"acknowledge_high_risk": True})
+    assert ok.status_code == 200, ok.text
+
+
+def test_edited_unreviewed_text_needs_its_own_confirm(client, db, w, monkeypatch):
+    monkeypatch.setattr(settings, "LLM_DAILY_TOKEN_BUDGET", 100_000)
+    fh = w["h"][MembershipRole.founder]
+    _use(monkeypatch, _clean_payload())
+    data = _generate(client, w).json()["data"]
+    cid, doc_id = data["contract"]["id"], data["document"]["id"]
+    _drain(db)
+    _set_text(db, doc_id, "A clause added after the review.")
+
+    for body in ({}, {"acknowledge_high_risk": True}):
+        r = client.post(f"{C}/{cid}/accept", headers=fh, json=body)
+        assert r.status_code == 422, r.text
+        err = r.json()["error"]
+        assert err["code"] == "CONTRACT_NOT_REVIEWED" and err["review_status"] is None
+    db.expire_all()
+    assert db.get(Contract, cid).status == "open"
+    assert db.query(DocumentFile).filter_by(source_document_id=doc_id).count() == 0
+
+    ok = client.post(f"{C}/{cid}/accept", headers=fh, json={"acknowledge_unreviewed": True})
+    assert ok.status_code == 200, ok.text
+
+
+def test_a_review_still_running_needs_the_unreviewed_confirm(client, db, w, llm):
+    fh = w["h"][MembershipRole.founder]
+    cid = _upload_contract(client, w)  # queued, not drained
+    r = client.post(f"{C}/{cid}/accept", headers=fh, json={"acknowledge_high_risk": True})
+    assert r.status_code == 422, r.text
+    assert r.json()["error"]["review_status"] == "queued"
+
+
+def test_a_clean_current_review_needs_no_confirm(client, db, w, monkeypatch):
+    monkeypatch.setattr(settings, "LLM_DAILY_TOKEN_BUDGET", 100_000)
+    fh = w["h"][MembershipRole.founder]
+    _use(monkeypatch, _clean_payload())
+    data = _generate(client, w).json()["data"]
+    _drain(db)
+    r = client.post(f"{C}/{data['contract']['id']}/accept", headers=fh, json={})
+    assert r.status_code == 200, r.text

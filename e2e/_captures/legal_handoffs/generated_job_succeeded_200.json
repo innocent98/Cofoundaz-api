@@ -1,13 +1,13 @@
 {
   "data": {
-    "id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
+    "id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
     "type": "ai.legal.contract_review",
     "status": "succeeded",
     "result": {
       "status": "ready",
       "tokens": 3900,
-      "review_id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
-      "contract_id": "2422913d-1e88-461f-9b55-fd01986d1363"
+      "review_id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
+      "contract_id": "05c1c669-5a52-4413-ac16-9fccb69805a3"
     },
     "error": null
   },

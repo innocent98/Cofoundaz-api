@@ -25,7 +25,7 @@ Generate was a Documents-only action with no review, and the review screen's two
 | Required fields | **Enforced** on generate: every `required` field still empty after auto-fill is a 422, one field error per field (`values.<key>`, "Fill in {label}."). Documents' own instantiate leaves `[Label]` in the text for the founder to edit; a Legal draft goes straight to review and signature, and the first live capture showed "the laws of [Governing law]" | Leaving it to the FE (lead call, see Follow-ups) |
 | Send to advisor | Builds an `AdvisorRequestCreate` (subject "Review: {title}", the contract's own document or file) and calls slice 2's `create_request`, so its rules hold unchanged: live `legal_advisor` (422 `advisor_user_id`), scanned file (422 `file_id`), 404 foreign or trashed. Sets `advisor_requests.contract_id` (the source of truth for the advisor's access, D-LEG-25) and `contracts.advisor_request_id` (the newest request). Publishes slice 2's `legal.advisor_request.created` before commit, as slice 2's route does | A new request type |
 | Its rate limit | `30/hour`, scope `legal-advisor-request-create`, default key: **the same counter** as `POST /legal/advisor-requests` (design §5.1) | A separate counter (would double the off-platform mail budget) |
-| Which review gates accept | The newest **ready** review's `counts.high`. A newer review still running (the document was edited) does not hide what the last finished one found; findings exist only on ready reviews. No ready review: no confirm needed | The newest review of any status (a running re-review would skip the confirm) |
+| Which review gates accept | **The review of the text being signed**, matched by `content_sha256` exactly as `queue_review` keys reviews (file bytes; a document's current extracted text, computed under the document row lock so the checked text is the exported text). `ready` with high findings: 422 `HIGH_RISK_NOT_ACKNOWLEDGED` unless `acknowledge_high_risk`. No ready review of this text (none, queued, running, failed, skipped, too long): 422 `CONTRACT_NOT_REVIEWED` (with `review_status`) unless `acknowledge_unreviewed`, so accept stays possible after an explicit confirm (D-LEG-27). Ready and no high: no confirm. **Fix from the lead's Opus review of #281**: the first cut gated on the newest ready review by `created_at`, which re-review dedupe defeats (v1 high, v2 clean, back to v1: dedupe returns v1's old row, the newest ready is v2's, and v1's risky text was exported with no confirm) | Gating on the newest review by time; refusing accept outright when unreviewed (D-LEG-27 allows accept after an API-enforced confirm) |
 | Accept file | Document contract: `export_document(fmt="pdf")` under the document row lock (deduped per version, so accepting twice returns the same file). File contract: the uploaded PDF; DOCX 422 `CONTRACT_NOT_SIGNABLE` (signatures take PDF only). Re-accepting refreshes `accepted_by` / `accepted_at` | Converting DOCX to PDF (no converter; out of scope) |
 | Archived contracts | Send and accept are **409 `CONTRACT_ARCHIVED`**. Accepting an archived contract would otherwise silently un-archive it | Allowing both (lead call, see Follow-ups) |
 | Signed state | `signature` on every contract output, from `contracts.signatures_for` (one query for a list): newest `SignatureRequest` on the file, or on any PDF exported from the document (`source_document_id`). Status is Documents' own value (`awaiting` / `complete` / `cancelled`), `signed_at` = `completed_at` | Copying it onto the contract (a second source of truth, design §5.2) |
@@ -43,11 +43,13 @@ Generate was a Documents-only action with no review, and the review screen's two
 
 Endpoints: `POST /legal/templates/{key}/generate` (201), `POST /legal/contracts/{id}/send-to-advisor` (201),
 `POST /legal/contracts/{id}/accept` (200). New error codes: `HIGH_RISK_NOT_ACKNOWLEDGED` (422, `error.high`),
-`CONTRACT_NOT_SIGNABLE` (422), `CONTRACT_ARCHIVED` (409).
+`CONTRACT_NOT_REVIEWED` (422, `error.review_status`), `CONTRACT_NOT_SIGNABLE` (422), `CONTRACT_ARCHIVED` (409).
 
 ## Verification
 
-- API: `tests/api/test_legal_generate_handoffs.py`, 21 tests / 39 cases: every role on generate, send and accept;
+- API: `tests/api/test_legal_generate_handoffs.py`, 25 tests / 43 cases. The gate: revert to risky text after a newer
+  clean review still needs the high risk confirm; edited unreviewed text and a queued review need
+  `acknowledge_unreviewed` (the high risk flag does not do); a clean current review needs nothing. Also: every role on generate, send and accept;
   other workspace 404 on both hand-offs (403 on generate, whose workspace is the caller's header); hidden draft 404 in
   production with nothing written, grandfathered `nda` still served, draft served with the flag on; founder agreement,
   non-Legal and unknown keys 404; bad and missing required values 422 with nothing written; over budget keeps the draft
@@ -59,7 +61,7 @@ Endpoints: `POST /legal/templates/{key}/generate` (201), `POST /legal/contracts/
 - Touched suites: `tests/api/test_legal_contracts.py`, `test_legal_advisor_requests.py`, `test_legal_templates.py`,
   `tests/services/legal/` (322 passed) on a scratch Postgres and Redis.
 - Live: the journey above against uvicorn on a scratch stack (own Postgres and Redis containers, migrated from zero),
-  canned model, 39 captures, including a real Documents signature request signed through the public `/sign/{token}`
+  canned model, 41 captures (incl. `CONTRACT_NOT_REVIEWED` on a budget-skipped draft), including a real Documents signature request signed through the public `/sign/{token}`
   route. `DB:` states: allowance spent, unscanned file.
 - Lint: black, isort, ruff, mypy (CI's commands) clean.
 - Not exercised: a real scanner's timing (the scanner is a no-op, exports are `clean` at once); the production 404 for
@@ -74,7 +76,7 @@ contracts, linked requests, accepted states) stay valid under L3-B.
 ## Follow-ups
 
 - Lead calls made here, to confirm: required fields enforced on generate (422); send and accept refuse archived
-  contracts (409 `CONTRACT_ARCHIVED`); accept is gated by the newest **ready** review.
+  contracts (409 `CONTRACT_ARCHIVED`); an unreviewed current text needs its own confirm (`acknowledge_unreviewed`).
 - `contract_type` is left for the model to fill on generated contracts; the template already says what it is
   (`nda`, `contractor`, ...). A key-to-type map on generate would make the list right before the review finishes.
 - A generated draft over 48k characters would be refused as `CONTRACT_TOO_LONG` with nothing written. Not reachable

@@ -58,7 +58,7 @@ product", "governing_law": "Nigeria"}, "title": "Pilot NDA", "counterparty": "Ex
 {
   "data": {
     "contract": {
-      "id": "2422913d-1e88-461f-9b55-fd01986d1363",
+      "id": "05c1c669-5a52-4413-ac16-9fccb69805a3",
       "title": "Pilot NDA",
       "counterparty": "Example Partner Inc",
       "contract_type": null,
@@ -67,30 +67,30 @@ product", "governing_law": "Nigeria"}, "title": "Pilot NDA", "counterparty": "Ex
       "status": "open",
       "target": {
         "kind": "document",
-        "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+        "id": "0ce2c04b-96a7-4ab7-8aa3-5b25fb5d2a8d",
         "name": "Pilot NDA"
       },
       "advisor_request_id": null,
       "accepted_at": null,
       "signature": null,
-      "created_at": "2026-12-16T13:41:59.231732+00:00",
-      "updated_at": "2026-12-16T13:41:59.231732+00:00",
-      "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
+      "created_at": "2026-12-16T13:51:00.432704+00:00",
+      "updated_at": "2026-12-16T13:51:00.432704+00:00",
+      "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
       "accepted_by": null,
       "latest_review": {
-        "id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
+        "id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
         "status": "queued",
         "error": null,
         "counts": null,
         "document_version": 1,
         "char_count": 2308,
-        "job_id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
-        "created_at": "2026-12-16T13:41:59.266894+00:00",
+        "job_id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
+        "created_at": "2026-12-16T13:51:00.470860+00:00",
         "reviewed_at": null
       }
     },
     "document": {
-      "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+      "id": "0ce2c04b-96a7-4ab7-8aa3-5b25fb5d2a8d",
       "type": "document",
       "kind": "nda",
       "mime": "application/vnd.cofoundaz.document+json",
@@ -103,35 +103,35 @@ product", "governing_law": "Nigeria"}, "title": "Pilot NDA", "counterparty": "Ex
       "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it.",
       "version": 1,
       "owner": {
-        "id": "fb710009-92ad-4f06-9582-27183f9cc871",
+        "id": "897b8a29-befa-44ef-a639-11fed9fbf21e",
         "name": "Ada Obi"
       },
       "share_count": 0,
-      "updated_at": "2026-12-16T13:41:59.231732+00:00",
+      "updated_at": "2026-12-16T13:51:00.432704+00:00",
       "trashed_at": null,
       "purges_at": null,
       "sections": [
         {
-          "id": "241e3ac7-6928-4db0-94e6-e89e8728f887",
+          "id": "6715ea02-804b-4094-85db-d81830bb5131",
           "body": "This Non-Disclosure Agreement is made on 2026-12-16 between Placeholder Startup Ltd (the \"Disclosing Party\") and Example Partner Inc (the \"Receiving Party\").",
           "heading": "Parties"
         },
         {
-          "id": "763eddcc-5d81-41a4-89dd-053857154536",
+          "id": "ad81c4f0-e84e-4672-9af8-d4993d75ca1e",
           "body": "The Disclosing Party will share confidential information with the Receiving Party solely for the following purpose: Evaluate a paid pilot of the payments product. The Receiving Party may not use the information for any other purpose.",
           "heading": "Purpose"
         }
       ]
     },
     "review": {
-      "id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
+      "id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
       "status": "queued",
       "error": null,
       "counts": null,
       "document_version": 1,
       "char_count": 2308,
-      "job_id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
-      "created_at": "2026-12-16T13:41:59.266894+00:00",
+      "job_id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
+      "created_at": "2026-12-16T13:51:00.470860+00:00",
       "reviewed_at": null
     }
   },
@@ -145,14 +145,14 @@ contract detail is the better poll because it carries the findings. After the wo
 ```json
 {
   "data": {
-    "id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
+    "id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
     "type": "ai.legal.contract_review",
     "status": "succeeded",
     "result": {
       "status": "ready",
       "tokens": 3900,
-      "review_id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
-      "contract_id": "2422913d-1e88-461f-9b55-fd01986d1363"
+      "review_id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
+      "contract_id": "05c1c669-5a52-4413-ac16-9fccb69805a3"
     },
     "error": null
   },
@@ -165,7 +165,7 @@ contract detail is the better poll because it carries the findings. After the wo
 ```json
 {
   "data": {
-    "id": "2422913d-1e88-461f-9b55-fd01986d1363",
+    "id": "05c1c669-5a52-4413-ac16-9fccb69805a3",
     "title": "Pilot NDA",
     "counterparty": "Example Partner Inc",
     "contract_type": "nda",
@@ -174,18 +174,18 @@ contract detail is the better poll because it carries the findings. After the wo
     "status": "open",
     "target": {
       "kind": "document",
-      "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+      "id": "0ce2c04b-96a7-4ab7-8aa3-5b25fb5d2a8d",
       "name": "Pilot NDA"
     },
     "advisor_request_id": null,
     "accepted_at": null,
     "signature": null,
-    "created_at": "2026-12-16T13:41:59.231732+00:00",
-    "updated_at": "2026-12-16T13:41:59.556092+00:00",
-    "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
+    "created_at": "2026-12-16T13:51:00.432704+00:00",
+    "updated_at": "2026-12-16T13:51:00.759384+00:00",
+    "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
     "accepted_by": null,
     "latest_review": {
-      "id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
+      "id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
       "status": "ready",
       "error": null,
       "counts": {
@@ -196,9 +196,9 @@ contract detail is the better poll because it carries the findings. After the wo
       },
       "document_version": 1,
       "char_count": 2308,
-      "job_id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
-      "created_at": "2026-12-16T13:41:59.266894+00:00",
-      "reviewed_at": "2026-12-16T13:41:59.582324+00:00",
+      "job_id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
+      "created_at": "2026-12-16T13:51:00.470860+00:00",
+      "reviewed_at": "2026-12-16T13:51:00.786992+00:00",
       "overview": "A mutual NDA for a pilot - with an uncapped indemnity on the Company.",
       "governing_law": "England and Wales",
       "findings": [
@@ -233,7 +233,7 @@ first two.
 {
   "data": {
     "contract": {
-      "id": "d40d385c-8f02-416e-9d12-2692ac03f143",
+      "id": "cd04f183-b4d0-45f2-b1da-51cc47ed9ad2",
       "title": "One-way NDA",
       "counterparty": null,
       "contract_type": null,
@@ -242,30 +242,30 @@ first two.
       "status": "open",
       "target": {
         "kind": "document",
-        "id": "52945a76-e71e-4ac4-8112-d4ab590ff195",
+        "id": "ae1e6b2f-62cd-4842-975d-4dec9c08f6b7",
         "name": "One-way NDA"
       },
       "advisor_request_id": null,
       "accepted_at": null,
       "signature": null,
-      "created_at": "2026-12-16T13:42:00.515669+00:00",
-      "updated_at": "2026-12-16T13:42:00.515669+00:00",
-      "created_by": "7f1f9840-b2af-4b5e-b3fd-58dcd155160d",
+      "created_at": "2026-12-16T13:51:01.743541+00:00",
+      "updated_at": "2026-12-16T13:51:01.743541+00:00",
+      "created_by": "82391e1e-09ab-4fff-a7ea-53d14b18314a",
       "accepted_by": null,
       "latest_review": {
-        "id": "f4d72e5f-139d-4a55-b480-ae49b1a8a48d",
+        "id": "76a27434-7ecc-47d2-96e0-498c6241c70a",
         "status": "skipped_budget",
         "error": "over_budget",
         "counts": null,
         "document_version": 1,
         "char_count": 2304,
         "job_id": null,
-        "created_at": "2026-12-16T13:42:00.590507+00:00",
+        "created_at": "2026-12-16T13:51:01.833476+00:00",
         "reviewed_at": null
       }
     },
     "document": {
-      "id": "52945a76-e71e-4ac4-8112-d4ab590ff195",
+      "id": "ae1e6b2f-62cd-4842-975d-4dec9c08f6b7",
       "type": "document",
       "kind": "nda",
       "mime": "application/vnd.cofoundaz.document+json",
@@ -278,35 +278,35 @@ first two.
       "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it.",
       "version": 1,
       "owner": {
-        "id": "7f1f9840-b2af-4b5e-b3fd-58dcd155160d",
+        "id": "82391e1e-09ab-4fff-a7ea-53d14b18314a",
         "name": "Ada Obi"
       },
       "share_count": 0,
-      "updated_at": "2026-12-16T13:42:00.515669+00:00",
+      "updated_at": "2026-12-16T13:51:01.743541+00:00",
       "trashed_at": null,
       "purges_at": null,
       "sections": [
         {
-          "id": "ed08534d-b185-4372-af88-9b87dfbf7b90",
+          "id": "b6b150c9-1b1b-47af-8fe6-38d95a180d9c",
           "body": "This Non-Disclosure Agreement is made on 2026-12-16 between Other Placeholder Ltd (the \"Disclosing Party\") and Example Partner Inc (the \"Receiving Party\").",
           "heading": "Parties"
         },
         {
-          "id": "9aa25df5-3cb4-4f0a-9291-f05930439428",
+          "id": "6cdb2276-5aa4-4450-8358-6f5436e48f4c",
           "body": "The Disclosing Party will share confidential information with the Receiving Party solely for the following purpose: Evaluate a paid pilot of the payments product. The Receiving Party may not use the information for any other purpose.",
           "heading": "Purpose"
         }
       ]
     },
     "review": {
-      "id": "f4d72e5f-139d-4a55-b480-ae49b1a8a48d",
+      "id": "76a27434-7ecc-47d2-96e0-498c6241c70a",
       "status": "skipped_budget",
       "error": "over_budget",
       "counts": null,
       "document_version": 1,
       "char_count": 2304,
       "job_id": null,
-      "created_at": "2026-12-16T13:42:00.590507+00:00",
+      "created_at": "2026-12-16T13:51:01.833476+00:00",
       "reviewed_at": null
     }
   },
@@ -458,33 +458,33 @@ Request: `{"advisor_user_id": "<the advisor's user id>", "note": "Is clause 3 no
 {
   "data": {
     "advisor_request": {
-      "id": "caff9398-efce-43f0-8f67-353896be088e",
+      "id": "e519b309-bf55-4496-a0df-e7bc84d0eaaa",
       "subject": "Review: partner-nda",
       "note": "Is clause 3 normal for a pilot NDA?",
       "status": "requested",
       "comment_count": 0,
       "attachment": {
         "kind": "file",
-        "id": "a30be3d5-113c-4aaa-b8af-f85752273d64",
+        "id": "1d5b419e-f857-4d58-9669-548ba3852d93",
         "title": "partner-nda.pdf"
       },
-      "contract_id": "34285d0b-7ec7-45fb-9e54-027852d234f4",
+      "contract_id": "3fdaad82-6f20-4f73-8880-e1763dbc8858",
       "advisor": {
-        "id": "5aec4ca4-e24b-4458-8c07-49fb2ebf4e76",
+        "id": "a9e7cd47-a4d5-4bbd-83f5-7ce6b26240df",
         "name": "A team member"
       },
       "returned_file": null,
       "returned_at": null,
       "cancelled_at": null,
       "created_by": {
-        "id": "fb710009-92ad-4f06-9582-27183f9cc871",
+        "id": "897b8a29-befa-44ef-a639-11fed9fbf21e",
         "name": "Ada Obi"
       },
-      "created_at": "2026-12-16T13:42:00.760295+00:00",
-      "updated_at": "2026-12-16T13:42:00.760295+00:00"
+      "created_at": "2026-12-16T13:51:02.147491+00:00",
+      "updated_at": "2026-12-16T13:51:02.147491+00:00"
     },
     "contract": {
-      "id": "34285d0b-7ec7-45fb-9e54-027852d234f4",
+      "id": "3fdaad82-6f20-4f73-8880-e1763dbc8858",
       "title": "partner-nda",
       "counterparty": "Example Partner Inc",
       "contract_type": "nda",
@@ -493,18 +493,18 @@ Request: `{"advisor_user_id": "<the advisor's user id>", "note": "Is clause 3 no
       "status": "open",
       "target": {
         "kind": "file",
-        "id": "a30be3d5-113c-4aaa-b8af-f85752273d64",
+        "id": "1d5b419e-f857-4d58-9669-548ba3852d93",
         "name": "partner-nda.pdf"
       },
-      "advisor_request_id": "caff9398-efce-43f0-8f67-353896be088e",
+      "advisor_request_id": "e519b309-bf55-4496-a0df-e7bc84d0eaaa",
       "accepted_at": null,
       "signature": null,
-      "created_at": "2026-12-16T13:42:00.657526+00:00",
-      "updated_at": "2026-12-16T13:42:00.760295+00:00",
-      "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
+      "created_at": "2026-12-16T13:51:02.032037+00:00",
+      "updated_at": "2026-12-16T13:51:02.147491+00:00",
+      "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
       "accepted_by": null,
       "latest_review": {
-        "id": "100428df-6b37-4d77-bc1d-b385717e5fb6",
+        "id": "d1a9b017-a92a-4375-9dab-ecd210b9e657",
         "status": "ready",
         "error": null,
         "counts": {
@@ -515,9 +515,9 @@ Request: `{"advisor_user_id": "<the advisor's user id>", "note": "Is clause 3 no
         },
         "document_version": null,
         "char_count": 659,
-        "job_id": "17c230d4-e69e-4389-9d9c-d2627530b111",
-        "created_at": "2026-12-16T13:42:00.673822+00:00",
-        "reviewed_at": "2026-12-16T13:42:00.721506+00:00"
+        "job_id": "42e53993-80e5-4109-8cb1-c5102e848df0",
+        "created_at": "2026-12-16T13:51:02.045765+00:00",
+        "reviewed_at": "2026-12-16T13:51:02.099170+00:00"
       }
     }
   },
@@ -537,30 +537,30 @@ the contract is deleted). The founder's shape:
 ```json
 {
   "data": {
-    "id": "caff9398-efce-43f0-8f67-353896be088e",
+    "id": "e519b309-bf55-4496-a0df-e7bc84d0eaaa",
     "subject": "Review: partner-nda",
     "note": "Is clause 3 normal for a pilot NDA?",
     "status": "requested",
     "comment_count": 0,
     "attachment": {
       "kind": "file",
-      "id": "a30be3d5-113c-4aaa-b8af-f85752273d64",
+      "id": "1d5b419e-f857-4d58-9669-548ba3852d93",
       "title": "partner-nda.pdf"
     },
-    "contract_id": "34285d0b-7ec7-45fb-9e54-027852d234f4",
+    "contract_id": "3fdaad82-6f20-4f73-8880-e1763dbc8858",
     "advisor": {
-      "id": "5aec4ca4-e24b-4458-8c07-49fb2ebf4e76",
+      "id": "a9e7cd47-a4d5-4bbd-83f5-7ce6b26240df",
       "name": "A team member"
     },
     "returned_file": null,
     "returned_at": null,
     "cancelled_at": null,
     "created_by": {
-      "id": "fb710009-92ad-4f06-9582-27183f9cc871",
+      "id": "897b8a29-befa-44ef-a639-11fed9fbf21e",
       "name": "Ada Obi"
     },
-    "created_at": "2026-12-16T13:42:00.760295+00:00",
-    "updated_at": "2026-12-16T13:42:00.760295+00:00"
+    "created_at": "2026-12-16T13:51:02.147491+00:00",
+    "updated_at": "2026-12-16T13:51:02.147491+00:00"
   },
   "meta": null
 }
@@ -571,21 +571,21 @@ The advisor's (narrower: no user ids):
 ```json
 {
   "data": {
-    "id": "caff9398-efce-43f0-8f67-353896be088e",
+    "id": "e519b309-bf55-4496-a0df-e7bc84d0eaaa",
     "subject": "Review: partner-nda",
     "note": "Is clause 3 normal for a pilot NDA?",
     "status": "requested",
     "attachment": {
       "kind": "file",
-      "id": "a30be3d5-113c-4aaa-b8af-f85752273d64",
+      "id": "1d5b419e-f857-4d58-9669-548ba3852d93",
       "title": "partner-nda.pdf"
     },
-    "contract_id": "34285d0b-7ec7-45fb-9e54-027852d234f4",
+    "contract_id": "3fdaad82-6f20-4f73-8880-e1763dbc8858",
     "returned_file": null,
     "returned_at": null,
     "cancelled_at": null,
-    "created_at": "2026-12-16T13:42:00.760295+00:00",
-    "updated_at": "2026-12-16T13:42:00.760295+00:00",
+    "created_at": "2026-12-16T13:51:02.147491+00:00",
+    "updated_at": "2026-12-16T13:51:02.147491+00:00",
     "requested_by": {
       "name": "Ada Obi"
     }
@@ -607,22 +607,22 @@ The advisor's notification (other types trimmed):
   "data": {
     "notifications": [
       {
-        "id": "6c40b46f-7f5e-494f-9606-dbc01261fcb3",
+        "id": "e1f3b10b-e8c0-40d1-b319-8c0ef52a49e0",
         "type": "legal.advisor_request.created",
         "title": "Ada Obi requested your review of partner-nda.pdf",
         "body": "Open request",
         "data": {
-          "request_id": "caff9398-efce-43f0-8f67-353896be088e",
-          "startup_id": "f4112807-f569-40ee-8587-32875d536343",
+          "request_id": "e519b309-bf55-4496-a0df-e7bc84d0eaaa",
+          "startup_id": "4fd2668f-67b0-4624-97ce-0459515e0d9d",
           "founder_name": "Ada Obi",
           "document_title": "partner-nda.pdf",
-          "advisor_user_id": "5aec4ca4-e24b-4458-8c07-49fb2ebf4e76"
+          "advisor_user_id": "a9e7cd47-a4d5-4bbd-83f5-7ce6b26240df"
         },
         "read": false,
         "archived": false,
         "priority": "normal",
         "module": "legal",
-        "created_at": "2026-12-16T13:42:00.760295+00:00"
+        "created_at": "2026-12-16T13:51:02.147491+00:00"
       }
     ],
     "next_cursor": null
@@ -706,11 +706,24 @@ Another workspace's contract:
 
 ## 4. Accept & continue to signature: `POST /api/v1/legal/contracts/{id}/accept`
 
-Founder and team member. Body (closed): `acknowledge_high_risk` (boolean, default false).
+Founder and team member. Body (closed): `acknowledge_high_risk` and `acknowledge_unreviewed` (booleans, default
+false).
+
+**Which review counts.** The gate reads the review of the **text that will be signed**, matched by content: the
+uploaded file's bytes, or the document's current text. Not "the newest review": if the founder edits a document, the
+old review no longer counts; if they edit it back, the review of that older text counts again. So:
+
+| Review of the current text | What accept needs |
+|---|---|
+| `ready` with `counts.high > 0` | `acknowledge_high_risk: true`, else 422 `HIGH_RISK_NOT_ACKNOWLEDGED` (§4.1) |
+| `ready` with no high risk finding | nothing |
+| none, or `queued`, `running`, `failed`, `skipped_budget` | `acknowledge_unreviewed: true`, else 422 `CONTRACT_NOT_REVIEWED` (§4.1b) |
+
+Only send a flag after the founder has seen and confirmed the matching dialog.
 
 ### 4.1 High risk findings need a confirm first, 422
 
-When the newest **finished** (`ready`) review has high risk findings and `acknowledge_high_risk` is not true.
+When the review of the current text has high risk findings and `acknowledge_high_risk` is not true.
 `error.high` is the count, for the dialog copy ("This contract has {h} high risk findings. Continue to signature
 anyway?" with the checkbox "I have read the high risk findings"):
 
@@ -725,8 +738,29 @@ anyway?" with the checkbox "I have read the high risk findings"):
 }
 ```
 
-Nothing changes. Send again with `{"acknowledge_high_risk": true}` after the founder ticks the box. Sending `true`
-when there are no high findings is harmless, but only send it after a real confirm.
+Nothing changes. Send again with `{"acknowledge_high_risk": true}` after the founder ticks the box.
+
+### 4.1b The current text has not been reviewed, 422
+
+The text to be signed has no finished review: it was edited after the review, its review is still running, failed,
+or was skipped for budget. `error.review_status` is that review's status, or `null` when this text was never
+reviewed. Captured on a draft generated over the AI allowance (`review_status: "skipped_budget"`), sent with only
+`acknowledge_high_risk: true`:
+
+```json
+{
+  "error": {
+    "code": "CONTRACT_NOT_REVIEWED",
+    "message": "The current text of this contract has not been reviewed. Confirm to continue to signature without a review.",
+    "field_errors": [],
+    "review_status": "skipped_budget"
+  }
+}
+```
+
+Offer **Run review** (`POST /legal/contracts/{id}/reviews`, then poll) or a confirm ("This version has not been
+reviewed. Continue to signature anyway?"). After the confirm, send `{"acknowledge_unreviewed": true}`: 200 as in §4.2
+(`accept_unreviewed_confirmed_200.json`). While a review is `queued` or `running`, prefer waiting for it.
 
 ### 4.2 Uploaded PDF, 200
 
@@ -736,7 +770,7 @@ The uploaded file itself is the one to sign:
 {
   "data": {
     "contract": {
-      "id": "34285d0b-7ec7-45fb-9e54-027852d234f4",
+      "id": "3fdaad82-6f20-4f73-8880-e1763dbc8858",
       "title": "partner-nda",
       "counterparty": "Example Partner Inc",
       "contract_type": "nda",
@@ -745,18 +779,18 @@ The uploaded file itself is the one to sign:
       "status": "accepted",
       "target": {
         "kind": "file",
-        "id": "a30be3d5-113c-4aaa-b8af-f85752273d64",
+        "id": "1d5b419e-f857-4d58-9669-548ba3852d93",
         "name": "partner-nda.pdf"
       },
-      "advisor_request_id": "caff9398-efce-43f0-8f67-353896be088e",
-      "accepted_at": "2026-12-16T13:42:01.096774+00:00",
+      "advisor_request_id": "e519b309-bf55-4496-a0df-e7bc84d0eaaa",
+      "accepted_at": "2026-12-16T13:51:02.500819+00:00",
       "signature": null,
-      "created_at": "2026-12-16T13:42:00.657526+00:00",
-      "updated_at": "2026-12-16T13:42:01.091093+00:00",
-      "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
-      "accepted_by": "fb710009-92ad-4f06-9582-27183f9cc871",
+      "created_at": "2026-12-16T13:51:02.032037+00:00",
+      "updated_at": "2026-12-16T13:51:02.494515+00:00",
+      "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+      "accepted_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
       "latest_review": {
-        "id": "100428df-6b37-4d77-bc1d-b385717e5fb6",
+        "id": "d1a9b017-a92a-4375-9dab-ecd210b9e657",
         "status": "ready",
         "error": null,
         "counts": {
@@ -767,14 +801,14 @@ The uploaded file itself is the one to sign:
         },
         "document_version": null,
         "char_count": 659,
-        "job_id": "17c230d4-e69e-4389-9d9c-d2627530b111",
-        "created_at": "2026-12-16T13:42:00.673822+00:00",
-        "reviewed_at": "2026-12-16T13:42:00.721506+00:00"
+        "job_id": "42e53993-80e5-4109-8cb1-c5102e848df0",
+        "created_at": "2026-12-16T13:51:02.045765+00:00",
+        "reviewed_at": "2026-12-16T13:51:02.099170+00:00"
       }
     },
-    "file_id": "a30be3d5-113c-4aaa-b8af-f85752273d64",
+    "file_id": "1d5b419e-f857-4d58-9669-548ba3852d93",
     "file_scan_status": "clean",
-    "sign_path": "/documents/signatures?file=a30be3d5-113c-4aaa-b8af-f85752273d64"
+    "sign_path": "/documents/signatures?file=1d5b419e-f857-4d58-9669-548ba3852d93"
   },
   "meta": null
 }
@@ -789,7 +823,7 @@ The document is exported to PDF; `file_id` is the new file. Accepting again with
 {
   "data": {
     "contract": {
-      "id": "2422913d-1e88-461f-9b55-fd01986d1363",
+      "id": "05c1c669-5a52-4413-ac16-9fccb69805a3",
       "title": "Pilot NDA",
       "counterparty": "Example Partner Inc",
       "contract_type": "nda",
@@ -798,18 +832,18 @@ The document is exported to PDF; `file_id` is the new file. Accepting again with
       "status": "accepted",
       "target": {
         "kind": "document",
-        "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+        "id": "0ce2c04b-96a7-4ab7-8aa3-5b25fb5d2a8d",
         "name": "Pilot NDA"
       },
-      "advisor_request_id": "307f57bc-6d53-4fda-bdfe-3141dbbb1940",
-      "accepted_at": "2026-12-16T13:42:01.180482+00:00",
+      "advisor_request_id": "a21914d3-8955-4b2e-b526-77d6fc9ce54d",
+      "accepted_at": "2026-12-16T13:51:02.570830+00:00",
       "signature": null,
-      "created_at": "2026-12-16T13:41:59.231732+00:00",
-      "updated_at": "2026-12-16T13:42:01.136045+00:00",
-      "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
-      "accepted_by": "8c59ca73-6b0d-432b-8e74-430bfedd6005",
+      "created_at": "2026-12-16T13:51:00.432704+00:00",
+      "updated_at": "2026-12-16T13:51:02.547167+00:00",
+      "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+      "accepted_by": "31e5c57b-e8bf-4498-8125-8752d6ae9c2f",
       "latest_review": {
-        "id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
+        "id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
         "status": "ready",
         "error": null,
         "counts": {
@@ -820,14 +854,14 @@ The document is exported to PDF; `file_id` is the new file. Accepting again with
         },
         "document_version": 1,
         "char_count": 2308,
-        "job_id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
-        "created_at": "2026-12-16T13:41:59.266894+00:00",
-        "reviewed_at": "2026-12-16T13:41:59.582324+00:00"
+        "job_id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
+        "created_at": "2026-12-16T13:51:00.470860+00:00",
+        "reviewed_at": "2026-12-16T13:51:00.786992+00:00"
       }
     },
-    "file_id": "b7b2eb8c-204a-4c28-a8a1-47de00c5f8b6",
+    "file_id": "d0ad7ae9-f831-4ac3-9413-327fc6ef18a5",
     "file_scan_status": "clean",
-    "sign_path": "/documents/signatures?file=b7b2eb8c-204a-4c28-a8a1-47de00c5f8b6"
+    "sign_path": "/documents/signatures?file=d0ad7ae9-f831-4ac3-9413-327fc6ef18a5"
   },
   "meta": null
 }
@@ -841,24 +875,24 @@ up to 30 s with "Preparing the PDF for signing", then route when `data.scan_stat
 ```json
 {
   "data": {
-    "id": "b7b2eb8c-204a-4c28-a8a1-47de00c5f8b6",
+    "id": "d0ad7ae9-f831-4ac3-9413-327fc6ef18a5",
     "filename": "Pilot NDA.pdf",
     "content_type": "application/pdf",
     "mime": "application/pdf",
     "type": "file",
     "origin": "export",
-    "source_document_id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+    "source_document_id": "0ce2c04b-96a7-4ab7-8aa3-5b25fb5d2a8d",
     "source_version": 1,
     "size_bytes": 68717,
     "folder": null,
     "tags": [],
     "owner": {
-      "id": "8c59ca73-6b0d-432b-8e74-430bfedd6005",
+      "id": "31e5c57b-e8bf-4498-8125-8752d6ae9c2f",
       "name": "A team member"
     },
     "share_count": 0,
     "scan_status": "clean",
-    "uploaded_at": "2026-12-16T13:42:01.136045+00:00",
+    "uploaded_at": "2026-12-16T13:51:02.547167+00:00",
     "trashed_at": null,
     "purges_at": null
   },
@@ -923,7 +957,7 @@ PDF:
 ```json
 {
   "data": {
-    "id": "2422913d-1e88-461f-9b55-fd01986d1363",
+    "id": "05c1c669-5a52-4413-ac16-9fccb69805a3",
     "title": "Pilot NDA",
     "counterparty": "Example Partner Inc",
     "contract_type": "nda",
@@ -932,24 +966,24 @@ PDF:
     "status": "accepted",
     "target": {
       "kind": "document",
-      "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+      "id": "0ce2c04b-96a7-4ab7-8aa3-5b25fb5d2a8d",
       "name": "Pilot NDA"
     },
-    "advisor_request_id": "307f57bc-6d53-4fda-bdfe-3141dbbb1940",
-    "accepted_at": "2026-12-16T13:42:01.208824+00:00",
+    "advisor_request_id": "a21914d3-8955-4b2e-b526-77d6fc9ce54d",
+    "accepted_at": "2026-12-16T13:51:02.607511+00:00",
     "signature": {
-      "id": "f7246d56-449a-47a4-9496-06979cf797cc",
+      "id": "e5611109-e058-435a-8e81-021e7b91a79d",
       "status": "awaiting",
-      "file_id": "b7b2eb8c-204a-4c28-a8a1-47de00c5f8b6",
-      "requested_at": "2026-12-16T13:42:01.346291+00:00",
+      "file_id": "d0ad7ae9-f831-4ac3-9413-327fc6ef18a5",
+      "requested_at": "2026-12-16T13:51:02.760408+00:00",
       "signed_at": null
     },
-    "created_at": "2026-12-16T13:41:59.231732+00:00",
-    "updated_at": "2026-12-16T13:42:01.202658+00:00",
-    "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
-    "accepted_by": "fb710009-92ad-4f06-9582-27183f9cc871",
+    "created_at": "2026-12-16T13:51:00.432704+00:00",
+    "updated_at": "2026-12-16T13:51:02.601160+00:00",
+    "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+    "accepted_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
     "latest_review": {
-      "id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
+      "id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
       "status": "ready",
       "error": null,
       "counts": {
@@ -960,9 +994,9 @@ PDF:
       },
       "document_version": 1,
       "char_count": 2308,
-      "job_id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
-      "created_at": "2026-12-16T13:41:59.266894+00:00",
-      "reviewed_at": "2026-12-16T13:41:59.582324+00:00",
+      "job_id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
+      "created_at": "2026-12-16T13:51:00.470860+00:00",
+      "reviewed_at": "2026-12-16T13:51:00.786992+00:00",
       "overview": "A mutual NDA for a pilot - with an uncapped indemnity on the Company.",
       "governing_law": "England and Wales",
       "findings": [
@@ -1023,7 +1057,7 @@ trimmed):
   "data": {
     "contracts": [
       {
-        "id": "2422913d-1e88-461f-9b55-fd01986d1363",
+        "id": "05c1c669-5a52-4413-ac16-9fccb69805a3",
         "title": "Pilot NDA",
         "counterparty": "Example Partner Inc",
         "contract_type": "nda",
@@ -1032,24 +1066,24 @@ trimmed):
         "status": "accepted",
         "target": {
           "kind": "document",
-          "id": "d4f184ce-a5d6-4da3-a14b-2dc3582d9b4c",
+          "id": "0ce2c04b-96a7-4ab7-8aa3-5b25fb5d2a8d",
           "name": "Pilot NDA"
         },
-        "advisor_request_id": "307f57bc-6d53-4fda-bdfe-3141dbbb1940",
-        "accepted_at": "2026-12-16T13:42:01.208824+00:00",
+        "advisor_request_id": "a21914d3-8955-4b2e-b526-77d6fc9ce54d",
+        "accepted_at": "2026-12-16T13:51:02.607511+00:00",
         "signature": {
-          "id": "f7246d56-449a-47a4-9496-06979cf797cc",
+          "id": "e5611109-e058-435a-8e81-021e7b91a79d",
           "status": "complete",
-          "file_id": "b7b2eb8c-204a-4c28-a8a1-47de00c5f8b6",
-          "requested_at": "2026-12-16T13:42:01.346291+00:00",
-          "signed_at": "2026-12-16T13:42:01.393023+00:00"
+          "file_id": "d0ad7ae9-f831-4ac3-9413-327fc6ef18a5",
+          "requested_at": "2026-12-16T13:51:02.760408+00:00",
+          "signed_at": "2026-12-16T13:51:02.809450+00:00"
         },
-        "created_at": "2026-12-16T13:41:59.231732+00:00",
-        "updated_at": "2026-12-16T13:42:01.202658+00:00",
-        "created_by": "fb710009-92ad-4f06-9582-27183f9cc871",
-        "accepted_by": "fb710009-92ad-4f06-9582-27183f9cc871",
+        "created_at": "2026-12-16T13:51:00.432704+00:00",
+        "updated_at": "2026-12-16T13:51:02.601160+00:00",
+        "created_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
+        "accepted_by": "897b8a29-befa-44ef-a639-11fed9fbf21e",
         "latest_review": {
-          "id": "8590147d-74f9-4842-9f05-e5d59b5c5942",
+          "id": "dcf40089-c7cc-47d2-95e0-d288e0698ef5",
           "status": "ready",
           "error": null,
           "counts": {
@@ -1060,9 +1094,9 @@ trimmed):
           },
           "document_version": 1,
           "char_count": 2308,
-          "job_id": "3a213c08-9360-4ab5-a25d-9f5b656d54bb",
-          "created_at": "2026-12-16T13:41:59.266894+00:00",
-          "reviewed_at": "2026-12-16T13:41:59.582324+00:00"
+          "job_id": "b590faca-2cf4-4b60-8bee-94f1dde8bc6f",
+          "created_at": "2026-12-16T13:51:00.470860+00:00",
+          "reviewed_at": "2026-12-16T13:51:00.786992+00:00"
         }
       }
     ]
@@ -1080,15 +1114,19 @@ Suggested chips: `awaiting` "Awaiting signature", `complete` "Signed {date}", `c
 - Accept returns `file_id`, `file_scan_status`, `sign_path` **beside** `contract`, not inside it.
 - The exported file's scan state is `scan_status` on `GET /documents/files/{id}`, but `file_scan_status` on accept.
 - `signature.status` is `complete` (Documents' value), not `completed`.
-- `HIGH_RISK_NOT_ACKNOWLEDGED` carries the count at `error.high`, beside `code` and `message`.
+- `HIGH_RISK_NOT_ACKNOWLEDGED` carries the count at `error.high`; `CONTRACT_NOT_REVIEWED` carries
+  `error.review_status` (present, and `null` when this text was never reviewed).
+- The accept gate follows the **current text**, not `latest_review`: after an edit back to older text, `latest_review`
+  can be clean while accept still asks for the high risk confirm. Drive the dialog from the 422, not from
+  `latest_review`.
 - A `skipped_budget` review has `job_id: null`: do not poll a job.
 - `send-to-advisor` fails on an unscanned file with **422 on `file_id`** (slice 2's rule), while
   `POST /legal/contracts` fails the same case with **409 `FILE_NOT_CLEAN`**.
 
 ## 7. UX consequences to surface
 
-- **Never route to signature with unconfirmed high risk findings.** Show the confirm dialog first; the API refuses
-  otherwise.
+- **Never route to signature with unconfirmed high risk findings, or an unreviewed version, without a confirm.** Show
+  the matching dialog from the 422; the API refuses otherwise.
 - **Generated drafts carry the D-DOC-4 disclaimer** (`document.disclaimer`); it also prints on the exported PDF. Show
   it in the generator and on the draft.
 - **Over budget, the draft still exists.** Do not show the generate as failed: route to the review screen, which says
@@ -1116,6 +1154,8 @@ Suggested chips: `awaiting` "Awaiting signature", `complete` "Signed {date}", `c
 | Send 422 not an advisor, 422 unscanned file, 409 archived, 403 roles, 404 other workspace; nothing written | **live** (`DB:` unscanned) + unit |
 | Send shares slice 2's 30/hour limit and counter | unit (same scope and limit); not driven to 429 live |
 | Accept 422 high risk unconfirmed (count, singular copy), confirmed 200 | **live** + unit |
+| Gate reads the current text's review: revert to risky text after a clean newer review still needs the high risk confirm | unit (`test_reverting_to_risky_text_still_needs_the_high_risk_confirm`) |
+| Accept 422 `CONTRACT_NOT_REVIEWED`: skipped for budget (live), edited after the review and queued (unit); confirmed 200; clean current review needs nothing | **live** + unit |
 | Accept uploaded PDF uses the file; generated draft exports once per version | **live** + unit |
 | Accept 422 DOCX, 409 archived, 403 roles, 404 other workspace | **live** + unit |
 | Real scanner timing (`pending` then `clean`) | **not exercisable locally** (scanner is a no-op) |

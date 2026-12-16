@@ -19,6 +19,7 @@ from app.db.models.document import Document, DocumentFile
 from app.db.models.legal import AdvisorRequest, Contract, ContractReview
 from app.db.models.startup import Startup
 from app.platform.events import event_bus
+from app.platform.storage import get_storage
 from app.schemas.legal import AdvisorRequestCreate
 from app.schemas.legal_contracts import ContractAccept, ContractGenerate, ContractSendToAdvisor
 from app.services.documents.export import export_document
@@ -63,6 +64,16 @@ def high_risk_not_acknowledged(high: int) -> AppError:
         f"Confirm you have read {them} before you continue to signature.",
         422,
         extra={"high": high},
+    )
+
+
+def not_reviewed(review_status: str | None) -> AppError:
+    return AppError(
+        "CONTRACT_NOT_REVIEWED",
+        "The current text of this contract has not been reviewed. "
+        "Confirm to continue to signature without a review.",
+        422,
+        extra={"review_status": review_status},
     )
 
 
@@ -162,20 +173,38 @@ def send_to_advisor(
 # ---- Accept & continue to signature (§5.2, D-LEG-27) --------------------------------------------
 
 
-def _latest_ready(db: Session, contract: Contract) -> ContractReview | None:
-    """The newest FINISHED review. Only a ready review has findings; a newer review still running
-    (the document was edited) does not wipe out what the last finished one found."""
-    return (
-        db.query(ContractReview)
-        .filter_by(contract_id=contract.id, status="ready")
-        .order_by(ContractReview.created_at.desc())
-        .first()
-    )
+def _current_review(
+    db: Session, contract: Contract, doc: Document | None, file: DocumentFile | None
+) -> ContractReview | None:
+    """The review of the text that will actually be signed, or None.
+
+    Matched by content hash, exactly as `contracts.queue_review` keys reviews: a file by its
+    bytes, a document by its current extracted text. Never "the newest ready review": re-review
+    dedupes on the hash and hands back the OLD row, so after v1 (high risk) -> v2 (clean) ->
+    back to v1, the newest ready review is v2's while v1's text is what gets exported. A
+    document whose text cannot be reviewed at all (too long, no text) has no review."""
+    if doc is not None:
+        try:
+            sha = review_svc.sha256(review_svc.extract_sections(doc.sections))
+        except AppError:
+            return None
+    else:
+        assert file is not None  # nosec B101 - exactly one target
+        content = get_storage().read_private(file.storage_key)
+        if content is None:
+            raise NotFound()
+        sha = review_svc.sha256(content)
+    review = db.query(ContractReview).filter_by(contract_id=contract.id, content_sha256=sha).first()
+    if review is not None:
+        review_svc.reconcile(db, review)
+    return review
 
 
-def _signable_file(db: Session, contract: Contract, user_id: uuid.UUID) -> DocumentFile:
-    """The PDF to sign. A rich document is exported (deduped per version, so accepting twice
-    without an edit returns the same file); an uploaded PDF is itself; a DOCX cannot be signed."""
+def _target_for_signing(
+    db: Session, contract: Contract
+) -> tuple[Document | None, DocumentFile | None]:
+    """The live document (row-locked, so the text checked is the text exported) or the uploaded
+    PDF. 404 when gone or trashed; 422 for a DOCX, before any confirmation is asked for."""
     if contract.document_id is not None:
         doc = (
             db.query(Document)
@@ -189,8 +218,7 @@ def _signable_file(db: Session, contract: Contract, user_id: uuid.UUID) -> Docum
         )
         if doc is None:
             raise NotFound()
-        exported, _created = export_document(db, doc, "pdf", actor_id=user_id)
-        return exported
+        return doc, None
     file = (
         db.query(DocumentFile)
         .filter(
@@ -198,13 +226,14 @@ def _signable_file(db: Session, contract: Contract, user_id: uuid.UUID) -> Docum
             DocumentFile.startup_id == contract.startup_id,
             DocumentFile.trashed_at.is_(None),
         )
+        .with_for_update()
         .first()
     )
     if file is None:
         raise NotFound()
     if file.content_type != review_svc.PDF:
         raise not_signable()
-    return file
+    return None, file
 
 
 def accept(
@@ -212,16 +241,29 @@ def accept(
 ) -> DocumentFile:
     """Mark the contract accepted and return the PDF to send for signature.
 
-    Refused, with nothing written: archived 409; high risk findings in the newest finished
-    review without `acknowledge_high_risk` 422; a DOCX 422. Accepting again refreshes who and
-    when (the text may have changed since)."""
+    The gate (D-LEG-27) reads the review of the CURRENT text only (`_current_review`):
+    - ready with high risk findings: 422 `HIGH_RISK_NOT_ACKNOWLEDGED` unless
+      `acknowledge_high_risk`;
+    - no ready review of this text (never reviewed, queued, running, failed, skipped for
+      budget, or too long to review): 422 `CONTRACT_NOT_REVIEWED` unless
+      `acknowledge_unreviewed`. Accept stays possible, after an explicit confirmation;
+    - ready with no high risk finding: no confirmation.
+    Other refusals: archived 409, a DOCX 422. Nothing is written on any refusal. Accepting again
+    refreshes who and when (the text may have changed since)."""
     if contract.status == "archived":
         raise contract_archived()
-    reviewed = _latest_ready(db, contract)
-    high = int((reviewed.counts or {}).get("high", 0)) if reviewed is not None else 0
-    if high and not data.acknowledge_high_risk:
-        raise high_risk_not_acknowledged(high)
-    file = _signable_file(db, contract, user_id)
+    doc, file = _target_for_signing(db, contract)
+    review = _current_review(db, contract, doc, file)
+    if review is None or review.status != "ready":
+        if not data.acknowledge_unreviewed:
+            raise not_reviewed(review.status if review is not None else None)
+    else:
+        high = int((review.counts or {}).get("high", 0))
+        if high and not data.acknowledge_high_risk:
+            raise high_risk_not_acknowledged(high)
+    if doc is not None:
+        file, _created = export_document(db, doc, "pdf", actor_id=user_id)
+    assert file is not None  # nosec B101
     contract.status = "accepted"
     contract.accepted_by = user_id
     contract.accepted_at = datetime.now(UTC)

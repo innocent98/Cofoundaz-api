@@ -10,7 +10,7 @@ and a mentor. Then:
     `contract_id` back for the founder and the advisor, and the advisor can now read the review;
     every refusal (not an advisor, unscanned file, archived, mentor, another workspace);
   * "Accept & continue to signature": high risk unconfirmed (422), confirmed (200 with
-    `sign_path`), a generated draft exported to PDF, the file polled, a DOCX refused (422);
+    `sign_path`), current text not reviewed (422, then confirmed 200), a generated draft exported to PDF, the file polled, a DOCX refused (422);
   * the signed state: a real signature request on the accepted PDF, signed through the public
     `/sign/{token}` route, read back on the contract (`awaiting`, then `complete`).
 
@@ -155,9 +155,18 @@ def test_generate_and_handoffs_journey(  # noqa: C901 - one journey, read top to
         r = c.post(f"{L}/templates/nda/generate", headers=oh, json={"values": NDA_VALUES})
         capture(G, "generate_over_budget_201", r)
         assert _ok(r, 201)["data"]["review"]["status"] == "skipped_budget"
-        r = c.post(f"{C}/{r.json()['data']['contract']['id']}/reviews", headers=oh)
+        skipped_cid = r.json()["data"]["contract"]["id"]
+        r = c.post(f"{C}/{skipped_cid}/reviews", headers=oh)
         capture(G, "rerun_after_skipped_still_over_budget_429", r)
         assert r.status_code == 429
+
+        # 4b. Its current text has no finished review: accept needs its own confirmation.
+        r = c.post(f"{C}/{skipped_cid}/accept", headers=oh, json={"acknowledge_high_risk": True})
+        capture(G, "accept_not_reviewed_422", r)
+        assert _ok(r, 422)["error"]["code"] == "CONTRACT_NOT_REVIEWED"
+        r = c.post(f"{C}/{skipped_cid}/accept", headers=oh, json={"acknowledge_unreviewed": True})
+        capture(G, "accept_unreviewed_confirmed_200", r)
+        assert _ok(r, 200)["data"]["contract"]["status"] == "accepted"
 
         # 5. An uploaded NDA with a high risk finding, reviewed.
         nda = _upload(c, fh, "partner-nda.pdf", contract_pdf())

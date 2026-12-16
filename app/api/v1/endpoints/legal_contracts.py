@@ -333,10 +333,12 @@ def accept_contract(
     200 `{contract, file_id, file_scan_status, sign_path}`. A generated or library document is
     exported to PDF (the same file again if this version was already exported); an uploaded PDF
     is used as it is. Open `sign_path` once `file_scan_status` is `clean`; until then poll
-    `GET /documents/files/{file_id}`. Refusals, nothing written: 422 `HIGH_RISK_NOT_ACKNOWLEDGED`
-    (with `high`) when the newest finished review has high risk findings and
-    `acknowledge_high_risk` is not true; 422 `CONTRACT_NOT_SIGNABLE` for a DOCX; 409
-    `CONTRACT_ARCHIVED`."""
+    `GET /documents/files/{file_id}`. The confirmations are about the review of the CURRENT text
+    (matched by content, never "the newest review"). Refusals, nothing written: 422
+    `HIGH_RISK_NOT_ACKNOWLEDGED` (with `high`) when that review has high risk findings and
+    `acknowledge_high_risk` is not true; 422 `CONTRACT_NOT_REVIEWED` (with `review_status`) when
+    the current text has no finished review and `acknowledge_unreviewed` is not true; 422
+    `CONTRACT_NOT_SIGNABLE` for a DOCX; 409 `CONTRACT_ARCHIVED`."""
     c = svc.get_contract(
         db,
         startup_id=membership.startup_id,
