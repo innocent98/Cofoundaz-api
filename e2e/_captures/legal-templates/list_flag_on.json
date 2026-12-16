@@ -1,0 +1,133 @@
+{
+  "status": 200,
+  "body": {
+    "data": {
+      "groups": [
+        {
+          "key": "ndas",
+          "label": "NDAs",
+          "note": null,
+          "templates": [
+            {
+              "key": "nda",
+              "name": "One-way NDA",
+              "one_liner": "A one-way NDA for sharing confidential information with a partner, investor or contractor.",
+              "jurisdictions": [
+                "NG",
+                "US-DE"
+              ],
+              "review_status": "draft"
+            },
+            {
+              "key": "mutual_nda",
+              "name": "Mutual NDA",
+              "one_liner": "Two-way confidentiality for partners and pilots.",
+              "jurisdictions": [
+                "NG",
+                "US-DE"
+              ],
+              "review_status": "draft"
+            }
+          ]
+        },
+        {
+          "key": "employment",
+          "label": "Employment & Contractors",
+          "note": null,
+          "templates": [
+            {
+              "key": "contractor_agreement",
+              "name": "Contractor Agreement",
+              "one_liner": "An independent contractor agreement for freelancers and short engagements.",
+              "jurisdictions": [
+                "NG",
+                "US-DE"
+              ],
+              "review_status": "draft"
+            },
+            {
+              "key": "employment_offer",
+              "name": "Employment Offer Letter",
+              "one_liner": "A written offer of employment with pay, probation and notice terms.",
+              "jurisdictions": [
+                "NG"
+              ],
+              "review_status": "draft"
+            }
+          ]
+        },
+        {
+          "key": "fundraising",
+          "label": "Fundraising",
+          "note": "Standard instruments only. Anything negotiated belongs with a lawyer.",
+          "templates": [
+            {
+              "key": "safe",
+              "name": "SAFE (Simple Agreement for Future Equity)",
+              "one_liner": "A plain-language SAFE-style agreement for an early investment.",
+              "jurisdictions": [
+                "GENERAL"
+              ],
+              "review_status": "draft"
+            },
+            {
+              "key": "convertible_note",
+              "name": "Convertible Note",
+              "one_liner": "A short loan that converts into shares at the next priced round.",
+              "jurisdictions": [
+                "GENERAL"
+              ],
+              "review_status": "draft"
+            }
+          ]
+        },
+        {
+          "key": "commercial",
+          "label": "Commercial",
+          "note": null,
+          "templates": [
+            {
+              "key": "services_agreement",
+              "name": "Simple Services Agreement",
+              "one_liner": "Scope, fee and liability for a service one business provides to another.",
+              "jurisdictions": [
+                "NG",
+                "US-DE"
+              ],
+              "review_status": "draft"
+            }
+          ]
+        },
+        {
+          "key": "ip_assignment",
+          "label": "IP Assignment",
+          "note": null,
+          "templates": [
+            {
+              "key": "founder_ip_assignment",
+              "name": "Founder IP Assignment",
+              "one_liner": "Move a founder's work for the business into the company's ownership.",
+              "jurisdictions": [
+                "NG",
+                "US-DE"
+              ],
+              "review_status": "draft"
+            },
+            {
+              "key": "contractor_ip_assignment",
+              "name": "Contractor IP Assignment",
+              "one_liner": "Confirm the company owns what a contractor made for it.",
+              "jurisdictions": [
+                "NG",
+                "US-DE"
+              ],
+              "review_status": "draft"
+            }
+          ]
+        }
+      ],
+      "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it."
+    },
+    "meta": null
+  }
+}

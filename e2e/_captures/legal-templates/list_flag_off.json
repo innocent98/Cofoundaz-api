@@ -1,0 +1,61 @@
+{
+  "status": 200,
+  "body": {
+    "data": {
+      "groups": [
+        {
+          "key": "ndas",
+          "label": "NDAs",
+          "note": null,
+          "templates": [
+            {
+              "key": "nda",
+              "name": "One-way NDA",
+              "one_liner": "A one-way NDA for sharing confidential information with a partner, investor or contractor.",
+              "jurisdictions": [
+                "NG",
+                "US-DE"
+              ],
+              "review_status": "draft"
+            }
+          ]
+        },
+        {
+          "key": "employment",
+          "label": "Employment & Contractors",
+          "note": null,
+          "templates": [
+            {
+              "key": "contractor_agreement",
+              "name": "Contractor Agreement",
+              "one_liner": "An independent contractor agreement for freelancers and short engagements.",
+              "jurisdictions": [
+                "NG",
+                "US-DE"
+              ],
+              "review_status": "draft"
+            }
+          ]
+        },
+        {
+          "key": "fundraising",
+          "label": "Fundraising",
+          "note": "Standard instruments only. Anything negotiated belongs with a lawyer.",
+          "templates": [
+            {
+              "key": "safe",
+              "name": "SAFE (Simple Agreement for Future Equity)",
+              "one_liner": "A plain-language SAFE-style agreement for an early investment.",
+              "jurisdictions": [
+                "GENERAL"
+              ],
+              "review_status": "draft"
+            }
+          ]
+        }
+      ],
+      "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it."
+    },
+    "meta": null
+  }
+}

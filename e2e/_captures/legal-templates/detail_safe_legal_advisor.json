@@ -1,0 +1,194 @@
+{
+  "status": 200,
+  "body": {
+    "data": {
+      "key": "safe",
+      "name": "SAFE (Simple Agreement for Future Equity)",
+      "one_liner": "A plain-language SAFE-style agreement for an early investment.",
+      "jurisdictions": [
+        "GENERAL"
+      ],
+      "review_status": "draft",
+      "group": "fundraising",
+      "kind": "safe",
+      "sections": [
+        "Parties and Investment",
+        "Equity Financing",
+        "Valuation Cap and Discount",
+        "Liquidity Event",
+        "Dissolution",
+        "Representations",
+        "No Shareholder Rights",
+        "Termination",
+        "Governing Law",
+        "Signatures"
+      ],
+      "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it.",
+      "form": {
+        "template_key": "safe",
+        "fields": [
+          {
+            "key": "company_name",
+            "label": "Company name",
+            "type": "text",
+            "required": true,
+            "value": "Cofoundaz Legal Slice 3",
+            "state": "filled",
+            "source": "profile",
+            "ai_draftable": false
+          },
+          {
+            "key": "investor_name",
+            "label": "Investor name",
+            "type": "text",
+            "required": true,
+            "value": "",
+            "state": "empty",
+            "source": null,
+            "ai_draftable": false
+          },
+          {
+            "key": "effective_date",
+            "label": "Effective date",
+            "type": "date",
+            "required": false,
+            "value": "2026-12-16",
+            "state": "filled",
+            "source": "system",
+            "ai_draftable": false
+          },
+          {
+            "key": "purchase_amount",
+            "label": "Purchase amount (with currency)",
+            "type": "text",
+            "required": true,
+            "value": "",
+            "state": "empty",
+            "source": null,
+            "ai_draftable": false
+          },
+          {
+            "key": "valuation_cap",
+            "label": "Valuation cap (with currency)",
+            "type": "text",
+            "required": true,
+            "value": "",
+            "state": "empty",
+            "source": null,
+            "ai_draftable": false
+          },
+          {
+            "key": "discount_rate",
+            "label": "Discount",
+            "type": "text",
+            "required": false,
+            "value": "none",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "governing_law",
+            "label": "Governing law",
+            "type": "text",
+            "required": true,
+            "value": "Nigeria",
+            "state": "filled",
+            "source": "formation",
+            "ai_draftable": false
+          }
+        ],
+        "sections": [
+          {
+            "key": "parties_and_investment",
+            "heading": "Parties and Investment",
+            "value": "On 2026-12-16, [Investor name] (the \"Investor\") pays [Purchase amount (with currency)] (the \"Purchase Amount\") to Cofoundaz Legal Slice 3 (the \"Company\"). In return the Company grants the Investor the right to receive shares of the Company's capital stock on the terms below.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "equity_financing",
+            "heading": "Equity Financing",
+            "value": "If the Company sells shares at a fixed price in a financing round led by new investors, this SAFE converts into shares of the same type sold in that round. The number of shares is the Purchase Amount divided by the conversion price, which is the lower of the round price and the price implied by the valuation cap below, reduced by any discount.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "valuation_cap_and_discount",
+            "heading": "Valuation Cap and Discount",
+            "value": "Valuation cap: [Valuation cap (with currency)]. Discount: none. The cap and the discount are alternatives; the Investor receives whichever gives the lower conversion price.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "liquidity_event",
+            "heading": "Liquidity Event",
+            "value": "If the Company is sold or merged before this SAFE converts, the Investor can choose to receive either the Purchase Amount back or the shares it would have converted into, as determined by the valuation cap, whichever is greater.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "dissolution",
+            "heading": "Dissolution",
+            "value": "If the Company winds up before this SAFE converts, the Investor is paid the Purchase Amount out of the Company's remaining assets after creditors are paid and before holders of common stock.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "representations",
+            "heading": "Representations",
+            "value": "The Company confirms that it is validly organised, that it has the authority to enter this agreement, and that doing so does not break any other agreement it is party to. The Investor confirms that it is investing for its own account and understands that the investment is risky and may be lost in full.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "no_shareholder_rights",
+            "heading": "No Shareholder Rights",
+            "value": "This SAFE is not a share. Until it converts, the Investor has no voting rights and no right to dividends or to information beyond what the law requires.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "termination",
+            "heading": "Termination",
+            "value": "This agreement ends when this SAFE converts to shares, when the Investor is paid under the Liquidity Event or Dissolution terms, or when both parties agree in writing.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "governing_law",
+            "heading": "Governing Law",
+            "value": "This agreement is governed by the laws of Nigeria.",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          },
+          {
+            "key": "signatures",
+            "heading": "Signatures",
+            "value": "Signed for Cofoundaz Legal Slice 3:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________\n\nSigned for [Investor name]:\n\nName: ______________________\nTitle: ______________________\nSignature: ___________________\nDate: ______________________",
+            "state": "filled",
+            "source": "template",
+            "ai_draftable": false
+          }
+        ],
+        "unfilled_required": [
+          "investor_name",
+          "purchase_amount",
+          "valuation_cap"
+        ],
+        "disclaimer": "This document is a draft template provided for convenience and is not legal advice. Cofoundaz is not a law firm. Have a qualified lawyer review it before you sign or rely on it.",
+        "ai_available": false
+      }
+    },
+    "meta": null
+  }
+}

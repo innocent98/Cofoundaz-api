@@ -85,6 +85,10 @@ class Settings(BaseSettings):
     # notifies founders with a link to the hidden page, so it stays off until Adebayo unhides it.
     # A manual refresh through the API still works, but it never notifies.
     FUNDING_GRANT_MATCHING_ENABLED: bool = False
+    # Legal templates whose text no lawyer has read yet (D-LEG-20). On for local and staging only:
+    # it stays false in production until a named lawyer reviews them. Flag only, no ENVIRONMENT
+    # check: a staging stack may be seeded from the production env template.
+    LEGAL_DRAFT_TEMPLATES_VISIBLE: bool = False
     BILLING_TRIAL_DAYS: int = 14
     BILLING_GRACE_DAYS: int = 7
     # Mono bank link (Finance integrations). The secret key and webhook secret belong to the

@@ -44,7 +44,7 @@
 | 15 Investor Readiness | ✅ A-D | #216 #219 #221 #236; hidden until Adebayo says |
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
-| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests merged #270 (0113; supersedes #254/#265); slice 3: L3-B contracts + AI review built 2026-12-16 (0115, PR open), L3-A/C/D in progress or queued |
+| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests merged #270 (0113; supersedes #254/#265); slice 3: L3-A templates merged #279; L3-B contracts + AI review built 2026-12-16 (0115, PR #280 open); L3-C, D to do |
 | Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B merged (#263, 0112); API C merged (#264, 0114); FE 1 merged (#282), FE 2 planned |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251, #268 (reinstated staff); FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
 | Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (merged #256, not executed). Testers re-register, prod starts empty (decided 2026-12-03). Prod env re-encrypted (#267) and `main` synced into develop (#258) are merged; the launch itself waits on Adebayo. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
@@ -2452,7 +2452,7 @@ the number Module 09 carried on its branch before being renumbered to `0041_vali
 so Alembic refused to run and the database was also missing all six Finance tables. Rebuilt from
 zero. The test suite builds its own schema from the models, so nothing was lost.
 
-## 🟡 Module 13 — Legal & Compliance — *slice 1 MERGED: #214 (`3386fc06`, 2026-11-13, migration `0106_legal`), disclaimer fix #248; slice 2 (Advisor Requests) BUILT by Victoria and finished by us on `fix/legal-advisor-requests-finish` (migration `0113_legal_advisor_requests`, chained after `0114`; review Lows applied 2026-12-14; supersedes #254/#265); slice 3 not started*
+## 🟡 Module 13 — Legal & Compliance — *slice 1 MERGED: #214 (`3386fc06`, 2026-11-13, migration `0106_legal`), disclaimer fix #248; slice 2 (Advisor Requests) BUILT by Victoria and finished by us on `fix/legal-advisor-requests-finish` (migration `0113_legal_advisor_requests`, chained after `0114`; review Lows applied 2026-12-14; supersedes #254/#265); slice 3 in progress (L3-A merged #279, L3-B PR #280)*
 
 _Three data-backed surfaces under `/api/v1/legal`: **entity formation** (a per-jurisdiction
 checklist whose steps live in code — only progress is stored), the **IP tracker** (trademarks,
@@ -2578,9 +2578,17 @@ team member + **legal advisor** read, founder + team member write. Spec
       to one advisor do not collapse into a single notification · Low-2, Low-4, Low-5, Low-6 and
       Low-8 left as pre-existing and shared with Documents — see SOP Follow-ups
 
-**Slice 3 — 13.2 / 13.3, design FE #303 (D-LEG-19..33 accepted 2026-12-16):**
-- [x] **API L3-B: contracts + AI contract review** (2026-12-16, branch `feature/legal-s3-contracts`, migration
-      `0115_legal_contracts`, PR open, not merged). SOP `docs/sop/2026-12-16-legal-contracts-review-api.md`, FE guide
+- [ ] _Not this slice (kept for the record):_ 13.2 / 13.3 / 13.6 Their FE pages exist against the mock hook; the gap list itemises
+      them as rows 27–47
+
+### Slice 3: Contract Templates and AI Contract Review (design accepted 2026-12-16, D-LEG-19..33)
+
+- [x] **L3-A: template catalogue** (2026-12-16, branch `feature/legal-s3-templates`, merged #279 `60d784b2`): ten
+      Markdown templates in `content/legal_templates/`, six new drafts behind
+      `LEGAL_DRAFT_TEMPLATES_VISIBLE`, `GET /legal/templates` and `/{key}`, `legal.jurisdiction` auto-fill.
+      SOP `docs/sop/2026-12-16-legal-templates-api.md`, FE guide `docs/fe-integration-guide-legal-templates.md`.
+- [x] **L3-B: contracts and the AI contract review job** (2026-12-16, branch `feature/legal-s3-contracts`, migration
+      `0115_legal_contracts`, PR #280 open, not merged). SOP `docs/sop/2026-12-16-legal-contracts-review-api.md`, FE guide
       `docs/fe-integration-guide-legal-contracts.md`
   - [x] `contracts`, `contract_reviews`, `advisor_requests.contract_id` (in 0115, so L3-C needs none); round trip + `alembic check` clean
   - [x] PDF + DOCX (tables in order) + rich document text extraction; 422 no text / too long (48k, never truncated) / unsupported / unreadable; 409 not clean
@@ -2588,14 +2596,10 @@ team member + **legal advisor** read, founder + team member write. Spec
   - [x] `ai.legal.contract_review` job, wrapped (no commit in the SAVEPOINT), tested through `runner.run_once`; strict schema; excerpt guard; budget pre-flight 429; `reconcile()`
   - [x] `legal.contract.flagged` to F + TM (D-LEG-28); legal advisor scoped to linked live requests (D-LEG-25)
   - [x] 44 new tests; live journey (40 captures, canned model) + one real-model run (1.8k to 2.6k tokens per short contract)
-- [ ] API L3-A: template catalogue (parallel session, `feature/legal-s3-templates`)
-- [ ] API L3-D: slice-1 fold-ins (entity card, compliance owner + links)
-- [ ] API L3-C: generate + send-to-advisor + accept/sign hand-offs (needs A and B)
-- [ ] FE L3-1 to L3-4, then the every-control re-walk
-- [ ] _Backlog:_ the rest of slice 3 is itemised just above.
-- [ ] _Not this slice (kept for the record):_ 13.2 / 13.3 / 13.6 Their FE pages exist against the mock hook; the gap list itemises
-      them as rows 27–47
-
+- [ ] L3-D: entity card, compliance owner and linked docs
+- [ ] L3-C: generate and hand-offs
+- [ ] Name a lawyer to review the template text (D-LEG-20), and set
+      `LEGAL_DRAFT_TEMPLATES_VISIBLE=true` in the staging env file
 
 ## ✅ Deployment & Infrastructure — *on `chore/production-deployment-hardening` (PR #18, open)*
 

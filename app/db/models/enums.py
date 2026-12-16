@@ -255,6 +255,11 @@ class DocumentKind(enum.StrEnum):
     founder_agreement = "founder_agreement"
     safe = "safe"
     custom = "custom"
+    # Legal slice 3 templates. The column is a 20 character non-native enum: no migration.
+    employment_offer = "employment_offer"
+    convertible_note = "convertible_note"
+    ip_assignment = "ip_assignment"
+    services_agreement = "services_agreement"
 
 
 class DocumentStatus(enum.StrEnum):
