@@ -126,10 +126,10 @@ def _reset(review: ContractReview, user_id: uuid.UUID, body: str) -> None:
     review.char_count = len(body)
     review.created_by = user_id
     review.reviewed_at = None
-    # A re-queued row (same text, earlier run failed) becomes the newest review again: "latest"
-    # is ordered by `created_at`, read as "when this run was queued".
-    if review.id is not None:
-        review.created_at = func.now()
+    # "Latest" is ordered by `created_at`, read as "when this run was queued", so a re-queued row
+    # becomes the newest again. `clock_timestamp()`, not `now()`: `now()` is the transaction's
+    # start, so two reviews queued in one transaction would tie and order at random.
+    review.created_at = func.clock_timestamp()
 
 
 def queue_review(

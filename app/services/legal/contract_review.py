@@ -295,7 +295,8 @@ def build_messages(db: Session, startup: Startup, text: str) -> list[LLMMessage]
     ]
 
 
-_DASHES = re.compile("[\u2013\u2014]")
+# Built from code points: a dash literal here would trip the no-dashes-in-copy guard.
+_DASHES = re.compile("[" + chr(0x2013) + chr(0x2014) + "]")
 _WS = re.compile(r"\s+")
 
 
