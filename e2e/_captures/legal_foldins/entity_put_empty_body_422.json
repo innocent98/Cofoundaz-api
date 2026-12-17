@@ -1,0 +1,20 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Please check the highlighted fields.",
+    "field_errors": [
+      {
+        "field": "jurisdiction",
+        "message": "Field required"
+      },
+      {
+        "field": "entity_type",
+        "message": "Field required"
+      },
+      {
+        "field": "name",
+        "message": "Field required"
+      }
+    ]
+  }
+}

@@ -28,14 +28,17 @@ from app.schemas.legal import (
     AdvisorRequestCommentCreate,
     AdvisorRequestCreate,
     ComplianceCreate,
+    ComplianceLinkCreate,
     ComplianceUpdate,
     FormationStepPatch,
     IpAssetCreate,
     IpAssetUpdate,
+    LegalEntityPut,
 )
 from app.services.documents.sniff import declared_type, sniff_content_type
 from app.services.legal import advisor_requests as advisor_svc
 from app.services.legal import compliance as compliance_svc
+from app.services.legal import entity as entity_svc
 from app.services.legal import formation as formation_svc
 from app.services.legal import ip as ip_svc
 from app.services.legal import templates as templates_svc
@@ -217,7 +220,45 @@ def delete_ip_asset(
     return success_response({"deleted": True})
 
 
+# --- legal entity (D-LEG-31) ---------------------------------------------------------------------
+
+
+@router.get("/entity", response_model=dict[str, Any])
+def get_legal_entity(
+    membership: Membership = Depends(_legal_reader),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    """The entity card, or `entity: null` when none has been saved. `options` carries the
+    dropdown values so the FE hard-codes neither list."""
+    row = entity_svc.get_entity(db, membership.startup_id)
+    return success_response({"entity": entity_svc.serialize(row), "options": entity_svc.options()})
+
+
+@router.put("/entity", response_model=dict[str, Any])
+def put_legal_entity(
+    payload: LegalEntityPut,
+    membership: Membership = Depends(_legal_writer),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    row = entity_svc.put_entity(db, startup_id=membership.startup_id, user_id=user.id, data=payload)
+    db.commit()
+    return success_response({"entity": entity_svc.serialize(row), "options": entity_svc.options()})
+
+
 # --- compliance items --------------------------------------------------------------------------
+
+
+def _shows_documents(membership: Membership) -> bool:
+    """A legal advisor reads the calendar, not the founder's Documents (D-LEG-32)."""
+    return membership.role != MembershipRole.legal_advisor
+
+
+def _one(db: Session, row: Any, membership: Membership) -> dict[str, Any]:
+    return compliance_svc.serialize_items(
+        db, [row], today=_today(), show_documents=_shows_documents(membership)
+    )[0]
 
 
 @router.post("/compliance-items", response_model=dict[str, Any])
@@ -231,7 +272,7 @@ def create_compliance_item(
         db, startup_id=membership.startup_id, created_by=user.id, data=payload
     )
     db.commit()
-    return success_response(compliance_svc.serialize_item(row, today=_today()))
+    return success_response(_one(db, row, membership))
 
 
 @router.get("/compliance-items", response_model=dict[str, Any])
@@ -239,6 +280,7 @@ def list_compliance_items(
     date_from: date | None = None,
     date_to: date | None = None,
     status: ComplianceStatus | None = None,
+    owner_id: uuid.UUID | None = None,
     membership: Membership = Depends(_legal_reader),  # noqa: B008
     user: User = Depends(get_verified_user),  # noqa: B008
     db: Session = Depends(get_db),  # noqa: B008
@@ -254,11 +296,12 @@ def list_compliance_items(
         date_from=date_from,
         date_to=date_to,
         status=status,
+        owner_id=owner_id,
     )
-    today = _today()
-    return success_response(
-        {"compliance_items": [compliance_svc.serialize_item(r, today=today) for r in rows]}
+    items = compliance_svc.serialize_items(
+        db, rows, today=_today(), show_documents=_shows_documents(membership)
     )
+    return success_response({"compliance_items": items})
 
 
 @router.get("/compliance-items/{item_id}", response_model=dict[str, Any])
@@ -269,7 +312,7 @@ def get_compliance_item(
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
     row = compliance_svc.get_item(db, startup_id=membership.startup_id, item_id=item_id)
-    return success_response(compliance_svc.serialize_item(row, today=_today()))
+    return success_response(_one(db, row, membership))
 
 
 @router.patch("/compliance-items/{item_id}", response_model=dict[str, Any])
@@ -281,10 +324,10 @@ def update_compliance_item(
     db: Session = Depends(get_db),  # noqa: B008
 ) -> dict[str, Any]:
     row = compliance_svc.update_item(
-        db, startup_id=membership.startup_id, item_id=item_id, data=payload
+        db, startup_id=membership.startup_id, item_id=item_id, data=payload, actor_id=user.id
     )
     db.commit()
-    return success_response(compliance_svc.serialize_item(row, today=_today()))
+    return success_response(_one(db, row, membership))
 
 
 @router.delete("/compliance-items/{item_id}", response_model=dict[str, Any])
@@ -297,6 +340,44 @@ def delete_compliance_item(
     compliance_svc.delete_item(db, startup_id=membership.startup_id, item_id=item_id)
     db.commit()
     return success_response({"deleted": True})
+
+
+@router.post("/compliance-items/{item_id}/links", response_model=dict[str, Any])
+def add_compliance_link(
+    item_id: uuid.UUID,
+    payload: ComplianceLinkCreate,
+    membership: Membership = Depends(_legal_writer),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    """Attach a document or file of this workspace. Returns the whole item, so the FE redraws
+    the row from one response. Linking the same thing again changes nothing."""
+    compliance_svc.add_link(
+        db,
+        startup_id=membership.startup_id,
+        item_id=item_id,
+        created_by=user.id,
+        data=payload,
+    )
+    db.commit()
+    row = compliance_svc.get_item(db, startup_id=membership.startup_id, item_id=item_id)
+    return success_response(_one(db, row, membership))
+
+
+@router.delete("/compliance-items/{item_id}/links/{link_id}", response_model=dict[str, Any])
+def remove_compliance_link(
+    item_id: uuid.UUID,
+    link_id: uuid.UUID,
+    membership: Membership = Depends(_legal_writer),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    compliance_svc.remove_link(
+        db, startup_id=membership.startup_id, item_id=item_id, link_id=link_id
+    )
+    db.commit()
+    row = compliance_svc.get_item(db, startup_id=membership.startup_id, item_id=item_id)
+    return success_response(_one(db, row, membership))
 
 
 @router.post("/compliance-items/{item_id}/proof", response_model=dict[str, Any])
@@ -321,7 +402,7 @@ async def upload_compliance_proof(
         content=content,
     )
     db.commit()
-    return success_response(compliance_svc.serialize_item(row, today=_today()))
+    return success_response(_one(db, row, membership))
 
 
 @router.get("/compliance-items/{item_id}/proof")

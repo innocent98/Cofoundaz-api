@@ -100,6 +100,9 @@ AUDIENCE: dict[str, frozenset[MembershipRole]] = {
     # Slice 3 (design §5.3, D-LEG-28): founders and team members. NOT the legal advisor, who
     # reads a contract only through a request naming them and hears about it through slice 2.
     "legal.contract.flagged": CORE_ROLES,
+    # Slice 3 L3-D (D-LEG-32): the one member a filing was just assigned to. Only founders and
+    # team members can own a filing, so the audience is CORE_ROLES.
+    "legal.compliance.assigned": CORE_ROLES,
 }
 
 # The audience of this type depends on its payload: payload["audience"] == "finance" opens it to

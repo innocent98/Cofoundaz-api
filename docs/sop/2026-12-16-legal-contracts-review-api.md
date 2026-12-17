@@ -101,7 +101,6 @@ untouched). Run the downgrade before reverting the code.
   time. If it shows up in logs (`cut off at`), consider a larger limit for long contracts or a two-pass review.
 - `contracts.advisor_request_id` is written by L3-C's send-to-advisor (the newest request); advisor scoping reads
   `advisor_requests.contract_id`, which is the source of truth.
-- The jurisdiction in the prompt is the last one used in Formation; L3-D's `legal_entities.jurisdiction` should replace
-  it.
+- The jurisdiction in the prompt is the saved legal entity's (L3-D), else the last one used in Formation.
 - Captures live in `e2e/_captures/legal_contracts/` (underscore, as the spec and every other capture folder), not
   `legal-contracts/`.

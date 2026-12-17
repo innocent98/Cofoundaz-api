@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "That jurisdiction isn't supported.",
+    "field_errors": [
+      {
+        "field": "jurisdiction",
+        "message": "That jurisdiction isn't supported."
+      }
+    ]
+  }
+}

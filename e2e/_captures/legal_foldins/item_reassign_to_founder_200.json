@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": "475e7789-28eb-4aff-8fe7-568d4e9ca210",
+    "title": "CAC annual return",
+    "authority": "CAC",
+    "due_on": "2027-01-06",
+    "status": "open",
+    "derived_status": "upcoming",
+    "done_at": null,
+    "proof_url": null,
+    "recurrence": "none",
+    "previous_item_id": null,
+    "created_by": "726de4be-ab7f-469f-9cfc-374a98a04178",
+    "owner_id": "726de4be-ab7f-469f-9cfc-374a98a04178",
+    "owner": {
+      "id": "726de4be-ab7f-469f-9cfc-374a98a04178",
+      "name": "Ada Obi",
+      "active": true
+    },
+    "links": [],
+    "created_at": "2026-12-17T11:37:04.103266+00:00",
+    "updated_at": "2026-12-17T11:37:07.060682+00:00"
+  },
+  "meta": null
+}

@@ -270,6 +270,9 @@ def handle_legal_compliance_due(db: Session, job: Job) -> None:
             "title": item.title,
             "due_on": item.due_on.isoformat(),
             "days_out": days_out,
+            # The filing's owner (D-LEG-32), so the FE can mark "yours". They are already in the
+            # audience (every founder, team member and advisor), so this adds no recipient.
+            "owner_id": str(item.owner_id) if item.owner_id else None,
         },
     )
 

@@ -220,6 +220,19 @@ def _document_grant_created(db: Session, payload: dict) -> list[uuid.UUID]:
     ]
 
 
+def _legal_compliance_assigned(db: Session, payload: dict) -> list[uuid.UUID]:
+    """Only the new owner of the filing, and only while they are still an active founder or team
+    member here (the audience's own roles), so a member who left in between is told nothing."""
+    owner = payload.get("owner_id")
+    if not owner:
+        return []
+    return [
+        u
+        for u in _with_roles(db, payload["startup_id"], AUDIENCE["legal.compliance.assigned"])
+        if str(u) == str(owner)
+    ]
+
+
 def _legal_advisor_request_created(db: Session, payload: dict) -> list[uuid.UUID]:
     """Only the named advisor (row 47), and only while they still hold an ACTIVE
     `legal_advisor` membership here: a removed or re-roled advisor is told nothing.
@@ -767,6 +780,12 @@ SPECS: dict[str, NotifSpec] = {
         _audience("legal.compliance.overdue", minus_actor=False),
         lambda p: f"Compliance filing overdue: {p.get('title', 'a filing')}",
         lambda _p: "",
+    ),
+    # L3-D (D-LEG-32): to the member a filing was assigned to, never to the assigner.
+    "legal.compliance.assigned": NotifSpec(
+        _legal_compliance_assigned,
+        lambda p: f"You now own the filing: {p.get('title', 'a filing')}",
+        lambda p: f"Due {p['due_on']}" if p.get("due_on") else "",
     ),
     "legal.ip.renewal_due_soon": NotifSpec(
         _audience("legal.ip.renewal_due_soon", minus_actor=False),

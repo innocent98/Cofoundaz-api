@@ -1,0 +1,52 @@
+{
+  "data": {
+    "entity": null,
+    "options": {
+      "jurisdictions": [
+        {
+          "code": "NG",
+          "name": "Nigeria"
+        },
+        {
+          "code": "US-DE",
+          "name": "Delaware, USA"
+        }
+      ],
+      "entity_types": [
+        {
+          "code": "private_limited",
+          "label": "Private limited company"
+        },
+        {
+          "code": "public_limited",
+          "label": "Public limited company"
+        },
+        {
+          "code": "business_name",
+          "label": "Registered business name"
+        },
+        {
+          "code": "llp",
+          "label": "Limited liability partnership"
+        },
+        {
+          "code": "incorporated_trustees",
+          "label": "Incorporated trustees"
+        },
+        {
+          "code": "c_corp",
+          "label": "C corporation"
+        },
+        {
+          "code": "llc",
+          "label": "Limited liability company"
+        },
+        {
+          "code": "other",
+          "label": "Other"
+        }
+      ]
+    }
+  },
+  "meta": null
+}

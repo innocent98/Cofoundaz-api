@@ -1,0 +1,61 @@
+{
+  "data": {
+    "entity": {
+      "jurisdiction": "US-DE",
+      "jurisdiction_name": "Delaware, USA",
+      "entity_type": "c_corp",
+      "entity_type_label": "C corporation",
+      "name": "Placeholder Inc",
+      "reg_no": null,
+      "formed_on": null,
+      "updated_at": "2026-12-17T11:36:59.025359+00:00"
+    },
+    "options": {
+      "jurisdictions": [
+        {
+          "code": "NG",
+          "name": "Nigeria"
+        },
+        {
+          "code": "US-DE",
+          "name": "Delaware, USA"
+        }
+      ],
+      "entity_types": [
+        {
+          "code": "private_limited",
+          "label": "Private limited company"
+        },
+        {
+          "code": "public_limited",
+          "label": "Public limited company"
+        },
+        {
+          "code": "business_name",
+          "label": "Registered business name"
+        },
+        {
+          "code": "llp",
+          "label": "Limited liability partnership"
+        },
+        {
+          "code": "incorporated_trustees",
+          "label": "Incorporated trustees"
+        },
+        {
+          "code": "c_corp",
+          "label": "C corporation"
+        },
+        {
+          "code": "llc",
+          "label": "Limited liability company"
+        },
+        {
+          "code": "other",
+          "label": "Other"
+        }
+      ]
+    }
+  },
+  "meta": null
+}

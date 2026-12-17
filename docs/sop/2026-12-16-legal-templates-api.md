@@ -26,7 +26,7 @@ Design: FE repo `docs/superpowers/specs/2026-12-16-legal-slice3-design.md`, D-LE
   text changed. Deliberate differences: `nda` is named "One-way NDA", and `governing_law` now
   auto-fills.
 - **Auto-fill.** New spec `legal.jurisdiction`: the jurisdiction of the latest ticked Formation
-  step. `legal.entity_name` and `legal.reg_no` arrive with the entity table in L3-D.
+  step. `legal.entity_name` and `legal.reg_no` arrived with the entity table in L3-D (`docs/sop/2026-12-17-legal-foldins-api.md`).
 - **Four new `DocumentKind` values**; the column is a 20 character non-native enum.
 
 ## What's involved

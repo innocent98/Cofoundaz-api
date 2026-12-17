@@ -14,7 +14,7 @@ from app.core.errors import AiBudgetExhausted, AppError
 from app.db.models.document import Document
 from app.db.models.enums import JobStatus
 from app.db.models.job import Job
-from app.db.models.legal import LegalFormationProgress
+from app.db.models.legal import LegalEntity, LegalFormationProgress
 from app.db.models.startup import Startup
 from app.platform.jobs import job_dispatcher
 from app.platform.llm_budget import over_budget
@@ -45,14 +45,22 @@ class Context:
     user_name: str | None
     today: str
     jurisdiction: str | None = None
+    jurisdiction_source: str = "formation"
+    entity_name: str | None = None
+    reg_no: str | None = None
 
 
 # How a formation jurisdiction reads after "governed by the laws of".
 _GOVERNING_LAW = {"NG": "Nigeria", "US-DE": "the State of Delaware, USA"}
 
 
-def _governing_law(db: Session, startup_id: uuid.UUID) -> str | None:
-    """The jurisdiction the founder last ticked a formation step in, if any."""
+def _governing_law(
+    db: Session, startup_id: uuid.UUID, entity_code: str | None = None
+) -> str | None:
+    """The saved legal entity's jurisdiction (D-LEG-31) when there is one, else the jurisdiction
+    the founder last ticked a formation step in."""
+    if entity_code in _GOVERNING_LAW:
+        return _GOVERNING_LAW[entity_code]
     code = (
         db.query(LegalFormationProgress.jurisdiction)
         .filter(LegalFormationProgress.startup_id == startup_id)
@@ -65,6 +73,7 @@ def _governing_law(db: Session, startup_id: uuid.UUID) -> str | None:
 
 def load_context(db: Session, startup: Startup, user_id: uuid.UUID | None) -> Context:
     built = build_plan_context(db, startup)
+    entity = db.query(LegalEntity).filter_by(startup_id=startup.id).one_or_none()
     profile = {k: built["profile"].get(k) for k in _PROFILE_KEYS if k in built["profile"]}
     profile["description"] = startup.description
     profile["country"] = startup.country
@@ -75,7 +84,12 @@ def load_context(db: Session, startup: Startup, user_id: uuid.UUID | None) -> Co
         records=built["records"],
         user_name=display_name(db, user_id),
         today=dt.datetime.now(dt.UTC).date().isoformat(),
-        jurisdiction=_governing_law(db, startup.id),
+        jurisdiction=_governing_law(db, startup.id, entity.jurisdiction if entity else None),
+        jurisdiction_source=(
+            "legal_entity" if entity and entity.jurisdiction in _GOVERNING_LAW else "formation"
+        ),
+        entity_name=entity.name if entity else None,
+        reg_no=entity.reg_no if entity else None,
     )
 
 
@@ -114,7 +128,11 @@ def resolve_spec(spec: str, ctx: Context) -> tuple[str, str] | None:
     if spec == "today":
         return ctx.today, "system"
     if spec == "legal.jurisdiction":
-        return (ctx.jurisdiction, "formation") if ctx.jurisdiction else None
+        return (ctx.jurisdiction, ctx.jurisdiction_source) if ctx.jurisdiction else None
+    if spec == "legal.entity_name":
+        return (ctx.entity_name, "legal_entity") if ctx.entity_name else None
+    if spec == "legal.reg_no":
+        return (ctx.reg_no, "legal_entity") if ctx.reg_no else None
     if spec == "user.full_name":
         return (ctx.user_name, "account") if ctx.user_name else None
     if kind == "profile":

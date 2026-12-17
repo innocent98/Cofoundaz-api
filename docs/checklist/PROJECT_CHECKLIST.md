@@ -44,12 +44,12 @@
 | 15 Investor Readiness | ✅ A-D | #216 #219 #221 #236; hidden until Adebayo says |
 | 16 Marketplace | ✅ A-D, E-F **Deferred** | #220 #224 #234 #239; paused, hidden; charging off in production |
 | 22 Analytics | ✅ A-C, D-G **Deferred** | #238 #246 #249; FE #268, shown #271, re-walk 420/420 |
-| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests merged #270 (0113; supersedes #254/#265); slice 3: L3-A templates merged #279; L3-B contracts + AI review merged #280 (0115); L3-C generate + hand-offs PR open (no migration); L3-D to do |
+| 13 Legal & Compliance | 🟡 | slice 1 #214 (0106) + #248; slice 2 Advisor Requests merged #270 (0113; supersedes #254/#265); slice 3: L3-A templates merged #279; L3-B contracts + AI review merged #280 (0115); L3-C generate + hand-offs merged #281; L3-D fold-ins PR open (0116) |
 | Idea Clarity (not a PRD module; user feedback 2026-12-02) | 🟡 | design FE #280, D-IDEA-1..8 accepted 2026-12-03; API A merged (#261, 0111); API B merged (#263, 0112); API C merged (#264, 0114); FE 1 merged (#282), FE 2 planned |
 | 25 Admin · 26 Super Admin | 🟡 | API done: #205-#209, #211, #212, #251, #268 (reinstated staff); FE with Samuel, his 4 PRs reverted in FE #267 pending fixes |
 | Production API launch | 🟡 prepared | 2026-12-02: audit + runbook `docs/deployment/PROD_API_RELEASE_REPORT.md`, `PROD_API_LAUNCH.md` (merged #256, not executed). Testers re-register, prod starts empty (decided 2026-12-03). Prod env re-encrypted (#267) and `main` synced into develop (#258) are merged; the launch itself waits on Adebayo. Prod actually last deployed 2026-09-03 (`0010`), not #89 |
 
-**Migration head (2026-12-15):** `0113_legal_advisor_requests` (`0115_legal_contracts` once L3-B merges). Numbering is no longer sequential (e.g. `0105` chains on `0101`): re-chain against `alembic heads`, never the highest number.
+**Migration head (2026-12-17):** `0116_legal_foldins` on `0115_legal_contracts` (L3-D, PR open; `0115` is the head on develop). Numbering is no longer sequential (e.g. `0105` chains on `0101`): re-chain against `alembic heads`, never the highest number.
 
 ---
 
@@ -2597,7 +2597,12 @@ team member + **legal advisor** read, founder + team member write. Spec
   - [x] `legal.contract.flagged` to F + TM (D-LEG-28); legal advisor scoped to linked live requests (D-LEG-25)
   - [x] 44 new tests; live journey (40 captures, canned model) + one real-model run (1.8k to 2.6k tokens per short contract)
   - [x] Opus review fixes on #280: 12k completion limit, a reply cut off at it fails once (`output_truncated`, no paid retries); pre-flight needs room for a worst-case review (create, re-run and in the job); success debit on its own session; `legal.contract.flagged` in-app only (never emailed); extraction stops past the cap, DOCX body over 10 MB refused; 8 new tests, live journey re-run (captures unchanged)
-- [ ] L3-D: entity card, compliance owner and linked docs
+- [x] **L3-D: slice-1 fold-ins** (2026-12-17, branch `feature/legal-s3-foldins`, migration `0116_legal_foldins`, PR open, not merged). SOP `docs/sop/2026-12-17-legal-foldins-api.md`, FE guide `docs/fe-integration-guide-legal-entity-compliance-owners.md` (39 live captures)
+  - [x] `legal_entities` + `GET/PUT /legal/entity` (F + TM write, LA reads, others 403); `options` lists in the response; feeds `legal.jurisdiction`, `legal.entity_name`, `legal.reg_no` auto-fill and the contract review prompt (gap row 8, D-LEG-31)
+  - [x] `compliance_items.owner_id` (live F or TM, else 422), `?owner_id=` filter, series keeps its owner; `compliance_item_links` (document or file, one CHECK, idempotent add, `POST/DELETE /compliance-items/{id}/links`); advisor sees links without names (gap row 22, D-LEG-32)
+  - [x] `legal.compliance.assigned` to the new owner; reminders carry `owner_id` (the owner already received them)
+  - [x] 36 tests + live journey (39 captures); round trip + `alembic check` clean
+  - [ ] Rows 9, 15, 21 deferred (D-LEG-33)
 - [x] **L3-C: generate and the two hand-offs** (2026-12-16, branch `feature/legal-s3-handoffs`, no migration, PR to
       `develop` open, not merged). SOP `docs/sop/2026-12-16-legal-generate-handoffs-api.md`, FE guide
       `docs/fe-integration-guide-legal-generate-handoffs.md` (41 live captures, canned model)

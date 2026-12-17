@@ -26,7 +26,7 @@ from app.core.errors import AppError
 from app.core.logger import log
 from app.db.models.enums import JobStatus
 from app.db.models.job import Job
-from app.db.models.legal import Contract, ContractReview, LegalFormationProgress
+from app.db.models.legal import Contract, ContractReview, LegalEntity, LegalFormationProgress
 from app.db.models.startup import Startup
 from app.platform.events import event_bus
 from app.platform.llm import LLMMessage, strict_object
@@ -300,8 +300,13 @@ def sha256(data: bytes | str) -> str:
 
 
 def _jurisdiction(db: Session, startup_id: uuid.UUID) -> str:
-    """The jurisdiction the founder last worked on in Formation, or "an unknown jurisdiction".
-    (L3-D's `legal_entities.jurisdiction` takes over once it exists.)"""
+    """The saved legal entity's jurisdiction (D-LEG-31), else the one the founder last worked on
+    in Formation, else "an unknown jurisdiction"."""
+    entity = (
+        db.query(LegalEntity.jurisdiction).filter(LegalEntity.startup_id == startup_id).scalar()
+    )
+    if entity in JURISDICTIONS:
+        return JURISDICTIONS[entity]
     code = (
         db.query(LegalFormationProgress.jurisdiction)
         .filter(LegalFormationProgress.startup_id == startup_id)
