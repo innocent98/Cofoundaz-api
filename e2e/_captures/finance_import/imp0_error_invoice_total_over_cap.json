@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invoice total exceeds the maximum allowed amount.",
+    "field_errors": [
+      {
+        "field": "line_items",
+        "message": "Invoice total exceeds the maximum allowed amount."
+      }
+    ]
+  }
+}

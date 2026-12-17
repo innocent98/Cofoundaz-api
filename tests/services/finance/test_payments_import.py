@@ -3,6 +3,7 @@ from collections.abc import Iterator
 import pytest
 from sqlalchemy.orm import Session
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.db.models.enums import InvoiceStatus, TransactionDirection, TransactionSource
 from app.db.models.finance import Transaction
 from app.services.finance.payments import importer
@@ -95,15 +96,15 @@ def test_non_ngn_skipped_and_counted(session):
     assert session.query(Transaction).filter_by(connection_id=conn.id).count() == 0
 
 
-def test_int32_overflow_and_nonpositive_skipped_without_error(session):
+def test_over_ledger_cap_and_nonpositive_skipped_without_error(session):
     _u, s = make_workspace(session)
     conn = make_connection(session, s)
     res = importer.import_items(
         session,
         connection=conn,
         items=[
-            charge("big", 2_147_483_648),
-            charge("edge", 2_147_483_647),
+            charge("big", LEDGER_MAX_MINOR + 1),
+            charge("edge", LEDGER_MAX_MINOR),
             charge("zero", 0),
             charge("neg", -5),
         ],

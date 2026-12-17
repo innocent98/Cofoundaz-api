@@ -3,6 +3,7 @@ import uuid
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.db.models.enums import TransactionDirection
 from app.schemas.finance_rules import ngn_only, tidy_category
 
@@ -13,7 +14,7 @@ class TransactionCreate(BaseModel):
     date: dt.date
     description: str = Field(min_length=1, max_length=300)
     category: str | None = Field(default=None, max_length=120)
-    amount_minor: int = Field(gt=0, le=2_147_483_647)
+    amount_minor: int = Field(gt=0, le=LEDGER_MAX_MINOR)
     currency: str = Field(default="NGN", min_length=1, max_length=3)
     direction: TransactionDirection
 
@@ -32,7 +33,7 @@ class TransactionUpdate(BaseModel):
     date: dt.date | None = None
     description: str | None = Field(default=None, min_length=1, max_length=300)
     category: str | None = Field(default=None, max_length=120)
-    amount_minor: int | None = Field(default=None, gt=0, le=2_147_483_647)
+    amount_minor: int | None = Field(default=None, gt=0, le=LEDGER_MAX_MINOR)
     currency: str | None = Field(default=None, min_length=1, max_length=3)
     direction: TransactionDirection | None = None
 

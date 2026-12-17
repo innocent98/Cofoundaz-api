@@ -5,6 +5,7 @@ import datetime as dt
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 from pydantic_core import PydanticCustomError
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.db.models.enums import (
     FundingCurrency,
     FundingRoundStatus,
@@ -101,5 +102,5 @@ class RecordFunding(_Strict):
     """Confirm the money arrived. `amount_minor` is in NGN (the Finance ledger is NGN only); it is
     optional only when the round itself is in NGN."""
 
-    amount_minor: int | None = Field(default=None, gt=0, le=2_147_483_647)
+    amount_minor: int | None = Field(default=None, gt=0, le=LEDGER_MAX_MINOR)
     received_on: dt.date | None = None

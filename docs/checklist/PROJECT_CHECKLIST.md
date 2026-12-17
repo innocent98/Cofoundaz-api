@@ -3530,6 +3530,32 @@ Design + decisions in the FE repo: `docs/superpowers/specs/2026-12-02-idea-clari
   - [x] lead calls accepted (lead 30, 2026-12-07); Opus review: no High, M1-M3 + L4-L6 fixed; L7 re-chain + L8 deferred
 - [ ] FE 1 / FE 2 and the every-control re-walk (tracked in the FE repo `buildout-status.md`)
 
+## 🟡 Finance spreadsheet import (design accepted 2026-12-17, D-FIN-IMP-1..12; spec FE repo `docs/superpowers/specs/2026-12-17-finance-spreadsheet-import-design.md`, FE #310)
+
+Founders upload a `.xlsx` / `.csv` statement, map columns, preview, confirm into the ledger as `spreadsheet` rows; undo
+within 30 days. FE guide `docs/fe-integration-guide-finance-import.md`. One PR per slice, chained.
+
+- [x] **API IMP-0: ledger money columns to BIGINT** (D-FIN-IMP-10) — branch `feature/finance-import-0`, migration
+  `0117_ledger_amount_bigint`; SOP `docs/sop/2026-12-17-ledger-amount-bigint.md` (2026-12-17, PR open, not merged)
+  - [x] `transactions.amount_minor`, `expenses.amount_minor`, `invoices.subtotal/tax/total_minor` to BIGINT
+  - [x] one cap `LEDGER_MAX_MINOR` (₦100bn) in schemas, invoice totals, provider importer, funding record
+  - [x] downgrade refuses while a row exceeds INTEGER; up/down/up + `alembic check` on a scratch DB
+  - [x] live journey + FE guide section 1; FE `toMinor` checked (safe-integer guard, no change)
+- [ ] **API IMP-A: parsers** (no endpoints, no migration) — lead Opus review before IMP-B
+  - [ ] bounded stdlib XLSX reader (zip entry/size/ratio caps, streamed byte count, no DTD, rels inside `xl/`, cached formula values, 1900/1904 serials)
+  - [ ] CSV reader (UTF-8/BOM then cp1252, NUL refused, delimiter sniff, field size limit)
+  - [ ] dates (dmy/mdy column vote, month names, ISO, serials, sanity window), amounts (Decimal, CR/DR, brackets, naira only, cap)
+  - [ ] skip rules (empty, repeated header, summary, continuation lines), header detection, mapping suggestion
+  - [ ] hostile and bank-shaped fixtures built in tests
+- [ ] **API IMP-B: batches, preview, confirm** (migration `finance_imports`)
+  - [ ] batches + profiles tables, `spreadsheet` source, `import_batch_id`, `uq_transactions_startup_sheet_ref`
+  - [ ] upload (sniff, scan, private storage, 5 MB, 5,000 rows), mapping, preview, rows, confirm, list, get, discard
+  - [ ] dedupe 5.1 exact / 5.2 possible duplicate / 5.3 other sources (count-aware); categorisation + payout tagging
+  - [ ] preview token, advisory lock + `FOR UPDATE`, audit, runway refresh, rate limit; roles F, TM, accountant
+- [ ] **API IMP-C: undo, housekeeping, profiles**
+  - [ ] undo within 30 days; draft expiry 24 h; file purge after the undo window; profiles list/delete
+- [ ] **FE IMP-1** (after IMP-B merged) and **FE IMP-2** (after IMP-C)
+
 ## ⬜ Upcoming (from PRD — mapped as we reach each)
 
 - [x] **Module 03 — AI Co-Founder** — *✅ MODULE 03 COMPLETE (owner decision, 2026-09-21)*: Slice 1

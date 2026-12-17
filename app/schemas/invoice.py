@@ -3,9 +3,8 @@ import uuid
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.db.models.enums import InvoiceTerms
-
-INT32 = 2_147_483_647
 
 
 def _ngn_only(v: str | None) -> str | None:
@@ -19,7 +18,7 @@ def _ngn_only(v: str | None) -> str | None:
 class LineItem(BaseModel):
     description: str = Field(min_length=1, max_length=300)
     quantity: int = Field(ge=1, le=100000)
-    unit_price_minor: int = Field(ge=0, le=INT32)
+    unit_price_minor: int = Field(ge=0, le=LEDGER_MAX_MINOR)
 
 
 class PaymentDetails(BaseModel):
