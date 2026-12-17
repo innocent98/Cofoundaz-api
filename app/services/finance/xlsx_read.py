@@ -39,7 +39,13 @@ import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Literal
-from xml.etree.ElementTree import Element, ParseError, iterparse  # nosec B405 - DTDs refused first
+
+# stdlib XML on purpose (design section 7: no new package; defusedxml is not installed). Safe
+# because `_read_part` refuses any part containing `<!DOCTYPE` or `<!ENTITY` (or not UTF-8)
+# BEFORE it reaches the parser, so no entity can be declared, and expat never resolves external
+# entities. tests/services/finance/test_sheet_readers.py proves the refusal for every part read.
+# nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
+from xml.etree.ElementTree import Element, ParseError, iterparse  # nosec B405
 
 from app.services.finance.sheet_import.cells import (
     CELL_ERROR,

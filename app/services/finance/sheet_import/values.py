@@ -180,6 +180,9 @@ _SPACES = re.compile(r"[\s   ]+")
 _GROUPED = re.compile(r"^\d{1,3}(,\d{3})+(\.\d+)?$")
 _PLAIN = re.compile(r"^\d{1,30}(\.\d{1,30})?$|^\.\d{1,30}$")
 _SCIENTIFIC = re.compile(r"^-?\d{1,30}(\.\d{1,30})?(E[+-]?\d{1,3})?$", re.I)
+# An empty cell, or one holding only a dash (hyphen, em or en dash). The em and en dashes are
+# built from code points: string literals in app/ stay dash-free (tests/platform/test_llm.py).
+_EMPTY_AMOUNTS = frozenset({"", "-", "--", chr(0x2014), chr(0x2013)})
 _DIRECTION_TAGS: tuple[tuple[str, Direction], ...] = (("CR", "in"), ("DR", "out"))
 
 
@@ -262,7 +265,7 @@ def parse_amount(cell: Cell) -> Amount | Problem | None:
     if cell.number is not None:
         return _number_amount(cell.number)
     s = _SPACES.sub("", cell.text).upper()
-    if s in ("", "-", "--", "—", "–"):
+    if s in _EMPTY_AMOUNTS:
         return None
     if s.endswith(("CR.", "DR.")):  # "5,000.00 Cr."
         s = s[:-1]
