@@ -26,6 +26,7 @@ from tests.factories import create_membership, create_startup, create_user
 CORE = {MembershipRole.founder, MembershipRole.team_member}
 # Recipients are a payload-driven subset of the audience (stalled: owner, else founders).
 NARROWER_THAN_AUDIENCE = {
+    "legal.compliance.assigned",  # only the member the filing was assigned to
     "analytics.report.generated",  # only the member who started the run
     "analytics.report.shared",  # only the members the report was shared with
     "analytics.export.created",  # only the member who asked for the export
