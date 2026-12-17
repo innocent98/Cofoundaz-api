@@ -25,13 +25,16 @@ reviewed before any endpoint can reach it.
 | Formulas | never evaluated; cached `<v>` used; none → empty + flag `formula_no_value` | Design 7 |
 | Memory | each finished `<row>` cleared and detached; at most 5,030 rows kept, the rest only counted | 5 MB / 5,000-row caps stay flat |
 | CSV | UTF-8 (BOM) then cp1252; NUL refused; delimiter sniffed among `, ; tab |`; 10,000-char field cap checked per field | `csv.field_size_limit` is process-global, so not changed |
-| Amounts | `Decimal`; text with >2 decimals refused; XLSX numbers rounded half-up to the kobo; cap = IMP-0's `LEDGER_MAX_MINOR` (₦100bn) | Design 4.3; IMP-0 removed the ₦21.47m cap |
+| Amounts | `Decimal`; text with >2 decimals refused; XLSX numbers rounded half-up to the kobo; cap = `LEDGER_MAX_MINOR`, lowered here from ₦100bn to ₦10bn so a 5,000-row import's totals stay under 2^53 | Design 4.3; IMP-0 removed the ₦21.47m cap |
 | Dates | column vote: any first part >12 → day-first, any second part >12 → month-first, both → numeric dates of the column are errors ("mix day/month and month/day"); undecided → day-first, `decided: false` for the FE switch | Design 4.2; month-name and ISO dates still read in a mixed column |
 | Header detection | best of the first 30 rows scoring ≥2 header words, where the first of the next 3 rows with a value in the suggested date column parses as a date | The spec says "the next row"; a blank or wrapped line under the header broke that in testing |
 | Header words | folded (case, punctuation, spaces) and currency tags dropped (`Debit (NGN)` → debit) | Design 4.1 |
 | Row statuses | `ok`, `skipped` (repeated header, summary, zero), `error` (date, amount, currency, too large, type, both sides, no description, no date, no amount); continuation lines fold into the previous ok row | Design 4.4; dedupe statuses come in IMP-B |
 | No amount | an error, not a skip | A wrong amount column must be visible, not silently dropped |
 | Huge numbers | magnitude checked before any arithmetic; digits capped at 30 + 30, exponents at 3 digits; non-finite refused; decimal places counted on the text | A security review found `int(Decimal("1E999999999"))` would build a billion-digit integer, and `quantize` raised (a 500) past 28 digits |
+| Flat memory | `_walk` detaches every finished element (a `<c>` or `<si>` keeps its children until it ends); at most 2,000,000 elements per part; the width check runs before an empty cell is skipped | Opus review M1: a 250 KB upload within the 100:1 ratio could expand to millions of retained elements (0.5-1 GB). Measured: a 3.3 MB part of 300k cells now peaks at 0.8 MB (114 MB kept whole) |
+| Sheets | at most 50; each distinct sheet part read once | Opus review M2: 600k `<sheet>` entries at one part meant 600k parses |
+| Long numbers | never truncated; the amount parser refuses what it cannot read in full | Opus review L1: `5.000…0E+10` cut at 40 characters read as 5 |
 | Delimiter sniff | `csv.Sniffer` sees at most 20 lines / 4 KB | Its regexes are super-linear on long input (security review) |
 
 ## What's involved
@@ -47,7 +50,7 @@ reviewed before any endpoint can reach it.
 | Tests | `tests/services/finance/test_sheet_values.py`, `test_sheet_readers.py`, `test_sheet_rows.py` |
 
 ## Verification
-- 213 tests pass locally; coverage of the new modules 95-100% (`xlsx_read.py` 99%).
+- 221 parser tests pass locally; coverage of the new modules 95-100% (`xlsx_read.py` 99%).
 - Fixtures (design 14): GTBank-style XLSX (title rows, split debit/credit, repeated header, wrapped narration, summary
   and total rows), Access-style signed CSV with `dd-MMM-yy`, Zenith-style CSV with a DR/CR column and month-first
   dates, Excel-serial XLSX, 1904 XLSX, formulas with and without cached values.

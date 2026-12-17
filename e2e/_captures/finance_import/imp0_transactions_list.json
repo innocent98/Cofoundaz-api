@@ -2,7 +2,7 @@
   "data": {
     "transactions": [
       {
-        "id": "b984f814-2875-4522-99fe-511badc29671",
+        "id": "fa41c934-9772-4884-a89b-bc6cda843f00",
         "date": "2026-12-17",
         "description": "Invoice INV-2026-001: Acme Ltd",
         "category": "Revenue",
@@ -10,11 +10,11 @@
         "currency": "NGN",
         "direction": "in",
         "source": "invoice",
-        "created_at": "2026-12-17T13:38:51.960135Z",
-        "updated_at": "2026-12-17T13:38:51.960135Z"
+        "created_at": "2026-12-17T15:05:06.320443Z",
+        "updated_at": "2026-12-17T15:05:06.320443Z"
       },
       {
-        "id": "8a79b8aa-495d-4a27-a8bc-d0d6a5586b5c",
+        "id": "39602ae6-4fef-41bc-8d36-d3062ce45794",
         "date": "2026-12-17",
         "description": "Expense: Office fit-out",
         "category": "Office",
@@ -22,11 +22,11 @@
         "currency": "NGN",
         "direction": "out",
         "source": "expense",
-        "created_at": "2026-12-17T13:38:51.885820Z",
-        "updated_at": "2026-12-17T13:38:51.885820Z"
+        "created_at": "2026-12-17T15:05:06.190406Z",
+        "updated_at": "2026-12-17T15:05:06.190406Z"
       },
       {
-        "id": "0ba158c6-c438-43e9-b9f9-4871795ba8af",
+        "id": "cd2444e6-9d1e-46e7-87c2-d8a7b6626f31",
         "date": "2026-12-17",
         "description": "Seed round",
         "category": "Funding",
@@ -34,8 +34,8 @@
         "currency": "NGN",
         "direction": "in",
         "source": "manual",
-        "created_at": "2026-12-17T13:38:51.861013Z",
-        "updated_at": "2026-12-17T13:38:51.861013Z"
+        "created_at": "2026-12-17T15:05:06.143266Z",
+        "updated_at": "2026-12-17T15:05:06.143266Z"
       }
     ]
   },

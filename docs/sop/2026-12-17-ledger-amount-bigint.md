@@ -1,7 +1,8 @@
 # Finance import IMP-0: ledger money columns to BIGINT (API)
 
 ## What shipped
-One ledger row can now hold up to **₦100,000,000,000.00** (was ₦21,474,836.47). Branch
+One ledger row can now hold up to **₦10,000,000,000.00** (was ₦21,474,836.47; shipped as ₦100bn in #283, lowered
+to ₦10bn in IMP-A #284 after the lead's review). Branch
 `feature/finance-import-0`, migration `0117_ledger_amount_bigint` (on `0116_legal_foldins`). PR to `develop`, not merged.
 First slice of the Finance spreadsheet import (design FE repo
 `docs/superpowers/specs/2026-12-17-finance-spreadsheet-import-design.md`, D-FIN-IMP-10, accepted 2026-12-17).
@@ -15,9 +16,9 @@ blocked manual entries, expenses, invoices, Mono and provider rows, and recordin
 | Decision | Choice | Why |
 |---|---|---|
 | Columns widened | `transactions.amount_minor`, `expenses.amount_minor`, `invoices.subtotal_minor`, `tax_minor`, `total_minor` | Every column whose value becomes a ledger row (an expense and a paid invoice post to the ledger). Nothing else was named by the spec |
-| New cap | `app.core.money.LEDGER_MAX_MINOR = 10_000_000_000_000` (₦100bn), one constant used by every schema and service | Far above any startup row, and far below `Number.MAX_SAFE_INTEGER` (2^53-1, about ₦90 trillion), so an amount and the sum of ~900 maximal rows stay exact as JS numbers |
+| New cap | `app.core.money.LEDGER_MAX_MINOR = 1_000_000_000_000` (₦10bn), one constant used by every schema and service | Far above any startup row; a 5,000-row import all at the cap sums to 5e15 kobo, under `Number.MAX_SAFE_INTEGER` (2^53-1, about 9.007e15), so the import's totals stay exact as JS numbers. (₦100bn, as first shipped, let one import's total pass 2^53) |
 | Error shape | unchanged: `422 VALIDATION_ERROR`, field `amount_minor` (or `line_items` for invoice totals) | The FE already handles it |
-| Funding "record in Finance" | `fits_ledger` and the 422 message use the new cap and its label | Message reads "Finance records up to ₦100,000,000,000.00 per entry…" |
+| Funding "record in Finance" | `fits_ledger` and the 422 message use the new cap and its label | Message reads "Finance records up to ₦10,000,000,000.00 per entry…" |
 | Downgrade | narrows back to INTEGER, but first refuses with "Cannot narrow `<table>.<column>`…" if any row is above INTEGER | Otherwise it fails half-way with "integer out of range"; a downgrade that succeeds loses nothing |
 | SQL sums | no change needed | `SUM(bigint)` returns `numeric` (a `Decimal`); every call site already wraps it in `int(...)` (`cashflow.py`, `budgets.py`, `expenses.py`, `model_inputs.py`, `payouts.py`, `analytics/resolvers.py`) |
 
@@ -53,5 +54,5 @@ change is needed; the FE shows the API's 422.
   remove those rows first.
 
 ## Follow-ups
-- FE: show the 422 as "Too large for one entry (max ₦100bn)" rather than Pydantic's "less than or equal to" text.
+- FE: show the 422 as "Too large for one entry (max ₦10bn)" rather than Pydantic's "less than or equal to" text.
 - Runway assumptions (`hiring_spend_minor`, `one_off_costs_minor`) are still INTEGER; widen if founders hit it.

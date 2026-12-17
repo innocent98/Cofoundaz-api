@@ -459,3 +459,85 @@ def test_delimiter_sniff_sees_a_small_bounded_sample():
         read_csv(csv_bytes(lines))
     assert _code(exc) == "IMPORT_UNREADABLE"
     assert read_csv(csv_bytes(lines[:2])).rows[1].texts() == ["01/11/2026", "x", "5"]
+
+
+# ---- review fixes: memory amplification, sheet count, truncated numbers ----------------------
+
+
+def test_millions_of_empty_cells_are_refused_at_column_51_not_walked():
+    # Empty <c/> cells used to be skipped before the width check. Now column 51 refuses at once.
+    # (Called on the part's bytes: inside a zip this repetitive part also trips the ratio check;
+    # the review's case is a part just under 100:1.)
+    body = '<row r="1">' + "<c/>" * 200_000 + "</row>"
+    with pytest.raises(AppError) as exc:
+        xlsx_read._sheet_rows(_sheet(body), [], set())
+    assert "columns" in exc.value.message
+
+
+def test_element_count_is_capped_in_every_part(monkeypatch):
+    monkeypatch.setattr(xlsx_read, "MAX_XML_ELEMENTS", 50)
+    junk = "<x/>" * 60
+    for part, xml in [
+        ("xl/workbook.xml", f"<workbook {_NS}>{junk}</workbook>"),
+        ("xl/styles.xml", f"<styleSheet {_NS}>{junk}</styleSheet>"),
+        ("xl/sharedStrings.xml", f"<sst {_NS}>{junk}</sst>"),
+        ("xl/worksheets/sheet1.xml", f"<worksheet {_NS}>{junk}<sheetData/></worksheet>"),
+    ]:
+        error = _unreadable(replace_part(one_sheet([["a"]]), part, xml.encode()))
+        assert "far more entries" in error.message
+
+
+def test_memory_stays_flat_on_a_part_of_many_repeated_cells():
+    """A 25 MB-class part of tiny elements used to be held whole (0.5-1 GB per request). Every
+    finished element is now detached, so the peak is a small multiple of the part's bytes."""
+    import tracemalloc
+
+    body = '<row r="1">' + '<c r="A1"/>' * 300_000 + "</row>"  # about 3.3 MB of XML
+    part = _sheet(body)
+    tracemalloc.start()
+    try:
+        xlsx_read._sheet_rows(part, [], set())
+        _current, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < len(part), peak  # about 0.8 MB here; a kept tree of 300k elements is about 114 MB
+
+
+def test_more_than_50_sheets_are_refused():
+    content = build_xlsx(
+        Book([SheetSpec(f"S{i}", [["a"]]) for i in range(xlsx_read.MAX_SHEETS + 1)])
+    )
+    error = _unreadable(content)
+    assert "more than 50 sheets" in error.message
+
+
+def test_many_sheet_entries_pointing_at_one_part_read_it_once(monkeypatch):
+    content = one_sheet([])  # an empty sheet: every candidate would be tried
+    sheets = "".join(f'<sheet name="S{i}" sheetId="{i + 1}" r:id="rId1"/>' for i in range(40))
+    workbook = (
+        f'<workbook {_NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/'
+        f'relationships"><sheets>{sheets}</sheets></workbook>'
+    )
+    content = replace_part(content, "xl/workbook.xml", workbook.encode())
+    opened: list[str] = []
+    real_open = zipfile.ZipFile.open
+
+    def spy(self, name, *a, **kw):
+        opened.append(name.filename if isinstance(name, zipfile.ZipInfo) else name)
+        return real_open(self, name, *a, **kw)
+
+    monkeypatch.setattr(zipfile.ZipFile, "open", spy)
+    grid = read_xlsx(content)
+    assert len(grid.sheets) == 40 and grid.rows == []
+    assert opened.count("xl/worksheets/sheet1.xml") == 1
+
+
+def test_long_numbers_are_kept_whole_not_truncated():
+    number = "5." + "0" * 40 + "E+10"
+    content = replace_part(
+        one_sheet([["a"]]),
+        "xl/worksheets/sheet1.xml",
+        _sheet(f'<row r="1"><c r="A1"><v>{number}</v></c></row>'),
+    )
+    cell = read_xlsx(content).rows[0].cells[0]
+    assert cell.number == number and cell.text == number

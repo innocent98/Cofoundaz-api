@@ -183,3 +183,14 @@ def test_huge_text_amount_is_refused_cheaply():
     assert parse_amount(Cell(text="1" + "0" * 29)) == TOO_LARGE  # past Decimal's 28 digits
     assert parse_amount(Cell(text="1" + "0" * 29 + ".50")) == TOO_LARGE
     assert parse_amount(Cell(text="5.000")) == Amount(500, False, None)
+
+
+def test_a_long_number_is_refused_not_read_as_a_shorter_one():
+    number = "5." + "0" * 40 + "E+10"
+    assert parse_amount(Cell(text=number, number=number)) == AMOUNT_NOT_UNDERSTOOD
+
+
+def test_an_import_at_the_cap_stays_exact_in_javascript():
+    from app.services.finance.sheet_import.cells import MAX_DATA_ROWS
+
+    assert MAX_DATA_ROWS * LEDGER_MAX_MINOR <= 2**53 - 1

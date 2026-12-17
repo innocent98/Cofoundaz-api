@@ -38,7 +38,6 @@ import re
 import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Literal
 
 # stdlib XML on purpose (design section 7: no new package; defusedxml is not installed). Safe
 # because `_read_part` refuses any part containing `<!DOCTYPE` or `<!ENTITY` (or not UTF-8)
@@ -70,6 +69,10 @@ MAX_RATIO = 100
 RATIO_FLOOR = 64 * 1024
 MAX_SHARED_STRINGS = 200_000
 MAX_SHARED_CHARS = 20_000_000
+# Every part is walked with flat memory (`_walk`); this bounds the CPU. A full statement (5,030
+# rows x 50 columns, each cell a <c> and a <v>) is about 510,000 elements.
+MAX_XML_ELEMENTS = 2_000_000
+MAX_SHEETS = 50
 _CHUNK = 64 * 1024
 
 _REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -138,11 +141,34 @@ def _read_part(zf: zipfile.ZipFile, info: zipfile.ZipInfo, budget: _Budget) -> b
     return data
 
 
-def _iter(
-    data: bytes, events: tuple[Literal["start", "end"], ...] = ("end",)
-) -> Iterator[tuple[str, Element]]:
+def _walk(data: bytes, keep: frozenset[str] = frozenset()) -> Iterator[tuple[str, Element]]:
+    """`("start", el)` and `("end", el)` for every element, with memory kept flat.
+
+    Right after the caller has handled an element's end event, the element is detached from its
+    parent, so a finished element is never kept: a part of millions of tiny elements costs CPU
+    (bounded by MAX_XML_ELEMENTS) but not memory. Elements inside a `keep` element are left in
+    place until that element ends, so the caller can read a `<c>` or `<si>` with its children.
+    Callers therefore read an element only on its own end event.
+    """
+    stack: list[Element] = []
+    inside_keep = count = 0
     try:
-        yield from iterparse(io.BytesIO(data), events=events)  # nosec B314 - DTDs refused above
+        for ev, el in iterparse(io.BytesIO(data), events=("start", "end")):  # nosec B314
+            is_keep = _local(el.tag) in keep
+            if ev == "start":
+                count += 1
+                if count > MAX_XML_ELEMENTS:
+                    raise unreadable("one of its parts has far more entries than a statement.")
+                stack.append(el)
+                inside_keep += is_keep
+                yield ev, el
+                continue
+            stack.pop()
+            yield ev, el
+            inside_keep -= is_keep
+            if not inside_keep and stack:
+                stack[-1].remove(el)
+                el.clear()
     except ParseError as exc:
         raise unreadable("the file is damaged.") from exc
 
@@ -175,13 +201,12 @@ class _Workbook:
     styles_path: str
 
 
-def _workbook(zf: zipfile.ZipFile, names: dict[str, zipfile.ZipInfo], budget: _Budget) -> _Workbook:
-    if WORKBOOK not in names or WORKBOOK_RELS not in names:
-        raise unreadable("it is not an Excel workbook.")
+def _relationships(data: bytes) -> tuple[dict[str, str], str, str]:
+    """(worksheet rel id -> part, shared strings part, styles part) from the workbook rels."""
     rels: dict[str, str] = {}
     shared_path, styles_path = _DEFAULT_SHARED, _DEFAULT_STYLES
-    for _ev, el in _iter(_read_part(zf, names[WORKBOOK_RELS], budget)):
-        if _local(el.tag) != "Relationship":
+    for ev, el in _walk(data):
+        if ev != "end" or _local(el.tag) != "Relationship":
             continue
         rel_type = el.get("Type", "")
         target, mode = el.get("Target", ""), el.get("TargetMode")
@@ -191,11 +216,15 @@ def _workbook(zf: zipfile.ZipFile, names: dict[str, zipfile.ZipInfo], budget: _B
             shared_path = _resolve(target, mode)
         elif rel_type.endswith("/styles"):
             styles_path = _resolve(target, mode)
+    return rels, shared_path, styles_path
 
+
+def _sheet_list(data: bytes, rels: dict[str, str]) -> tuple[list[tuple[SheetInfo, str]], bool]:
+    """([(sheet, part)], date1904) from workbook.xml. At most MAX_SHEETS sheets."""
     sheets: list[tuple[SheetInfo, str]] = []
     date1904 = False
-    for _ev, el in _iter(_read_part(zf, names[WORKBOOK], budget)):
-        tag = _local(el.tag)
+    for ev, el in _walk(data):
+        tag = _local(el.tag) if ev == "end" else ""
         if tag == "workbookPr":
             date1904 = el.get("date1904", "").lower() in ("1", "true")
         elif tag == "sheet":
@@ -203,9 +232,19 @@ def _workbook(zf: zipfile.ZipFile, names: dict[str, zipfile.ZipInfo], budget: _B
             path = rels.get(rid)
             if path is None:
                 continue  # a chartsheet or dialog sheet: not cells
+            if len(sheets) >= MAX_SHEETS:
+                raise unreadable(f"it has more than {MAX_SHEETS} sheets.")
             name = (el.get("name") or "")[:100]
             hidden = el.get("state", "visible") != "visible"
             sheets.append((SheetInfo(name=name, index=len(sheets), hidden=hidden), path))
+    return sheets, date1904
+
+
+def _workbook(zf: zipfile.ZipFile, names: dict[str, zipfile.ZipInfo], budget: _Budget) -> _Workbook:
+    if WORKBOOK not in names or WORKBOOK_RELS not in names:
+        raise unreadable("it is not an Excel workbook.")
+    rels, shared_path, styles_path = _relationships(_read_part(zf, names[WORKBOOK_RELS], budget))
+    sheets, date1904 = _sheet_list(_read_part(zf, names[WORKBOOK], budget), rels)
     if not sheets:
         raise unreadable("it has no sheets.")
     return _Workbook(sheets, date1904, shared_path, styles_path)
@@ -218,8 +257,8 @@ def _shared_strings(
         return []
     strings: list[str] = []
     chars = 0
-    for _ev, el in _iter(_read_part(zf, info, budget)):
-        if _local(el.tag) != "si":
+    for ev, el in _walk(_read_part(zf, info, budget), keep=frozenset({"si"})):
+        if ev != "end" or _local(el.tag) != "si":
             continue
         # Every <t> of the item, except phonetic guides (<rPh>), in document order.
         parts: list[str] = []
@@ -232,7 +271,6 @@ def _shared_strings(
         text = "".join(parts)[:MAX_CELL_CHARS]
         chars += len(text)
         strings.append(text)
-        el.clear()
         if len(strings) > MAX_SHARED_STRINGS or chars > MAX_SHARED_CHARS:
             raise unreadable("it holds far more text than a statement.")
     return strings
@@ -252,7 +290,7 @@ def _date_styles(zf: zipfile.ZipFile, info: zipfile.ZipInfo | None, budget: _Bud
     custom: dict[int, str] = {}
     xfs: list[int] = []
     in_cell_xfs = False
-    for ev, el in _iter(_read_part(zf, info, budget), events=("start", "end")):
+    for ev, el in _walk(_read_part(zf, info, budget)):
         tag = _local(el.tag)
         if tag == "cellXfs":
             in_cell_xfs = ev == "start"
@@ -321,7 +359,9 @@ def _shared(value: str, shared: list[str]) -> Cell:
 
 
 def _number(el: Element, value: str, date_styles: set[int]) -> Cell:
-    number = value.strip()[:40]
+    # Never truncated: a cut-down number would read as a different amount (`5.000…0E+10` as 5).
+    # The amount and date parsers refuse what they cannot read in full.
+    number = value.strip()[:MAX_CELL_CHARS]
     try:
         style = int(el.get("s", "0"))
     except ValueError:
@@ -340,7 +380,7 @@ def _cell(el: Element, shared: list[str], date_styles: set[int]) -> Cell:
     simple = {
         "str": lambda: Cell(text=value[:MAX_CELL_CHARS]),
         "b": lambda: Cell(text="TRUE" if value.strip() == "1" else "FALSE"),
-        "d": lambda: Cell(text=value[:40], iso_date=value[:40]),
+        "d": lambda: Cell(text=value[:MAX_CELL_CHARS], iso_date=value[:MAX_CELL_CHARS]),
         "e": lambda: Cell(flag=CELL_ERROR),
     }
     if kind == "s":
@@ -348,23 +388,6 @@ def _cell(el: Element, shared: list[str], date_styles: set[int]) -> Cell:
     if kind in simple:
         return simple[kind]()
     return _number(el, value, date_styles)  # "n" or anything unknown
-
-
-def _row_cells(el: Element, shared: list[str], date_styles: set[int]) -> dict[int, Cell]:
-    cells: dict[int, Cell] = {}
-    position = 0
-    for c in el:
-        if _local(c.tag) != "c":
-            continue
-        column, _r = _column(c.get("r"), position)
-        position = column + 1
-        cell = _cell(c, shared, date_styles)
-        if cell.empty and cell.flag is None:
-            continue
-        if column >= MAX_COLUMNS:
-            check_width(column + 1)
-        cells[column] = cell
-    return cells
 
 
 def _row_number(el: Element, fallback: int) -> int:
@@ -377,34 +400,59 @@ def _row_number(el: Element, fallback: int) -> int:
     return number
 
 
+@dataclass
+class _SheetReader:
+    shared: list[str]
+    date_styles: set[int]
+    rows: list[Row] = field(default_factory=list)
+    width: int = 0
+    count: int = 0
+    next_row: int = 1
+    number: int = 0
+    position: int = 0
+    cells: dict[int, Cell] = field(default_factory=dict)
+
+    def start_row(self, el: Element) -> None:
+        self.number = _row_number(el, self.next_row)
+        self.next_row = self.number + 1
+        self.position = 0
+        self.cells = {}
+
+    def cell(self, el: Element) -> None:
+        column, _r = _column(el.get("r"), self.position)
+        self.position = column + 1
+        # Width first, before an empty cell is skipped: a row of millions of empty cells is
+        # refused at column 51 instead of being walked to its end.
+        if column >= MAX_COLUMNS:
+            check_width(column + 1)
+        cell = _cell(el, self.shared, self.date_styles)
+        if not (cell.empty and cell.flag is None):
+            self.cells[column] = cell
+
+    def end_row(self) -> None:
+        if not self.cells:
+            return
+        self.count += 1
+        if self.count > MAX_GRID_ROWS:
+            return  # keep counting, keep nothing
+        last = max(self.cells)
+        self.width = max(self.width, last + 1)
+        self.rows.append(
+            Row(self.number, tuple(self.cells.get(i, Cell()) for i in range(last + 1)))
+        )
+
+
 def _sheet_rows(data: bytes, shared: list[str], date_styles: set[int]) -> tuple[list[Row], int]:
-    rows: list[Row] = []
-    width = count = 0
-    next_row = 1
-    parent: Element | None = None
-    for ev, el in _iter(data, events=("start", "end")):
+    reader = _SheetReader(shared, date_styles)
+    for ev, el in _walk(data, keep=frozenset({"c"})):
         tag = _local(el.tag)
-        if ev == "start" and tag == "sheetData":
-            parent = el
-        if ev == "start" or tag != "row":
-            continue
-        number = _row_number(el, next_row)
-        next_row = number + 1
-        cells = _row_cells(el, shared, date_styles)
-        el.clear()
-        if parent is not None:
-            parent.remove(el)  # keep memory flat: a finished row is never needed again
-        if not cells:
-            continue
-        count += 1
-        if count > MAX_GRID_ROWS:
-            continue  # keep counting, keep nothing
-        last = max(cells)
-        width = max(width, last + 1)
-        rows.append(Row(number, tuple(cells.get(i, Cell()) for i in range(last + 1))))
-    if count > MAX_GRID_ROWS:
-        raise too_many_rows(count)
-    return rows, width
+        if tag == "row":
+            reader.start_row(el) if ev == "start" else reader.end_row()
+        elif tag == "c" and ev == "end":
+            reader.cell(el)
+    if reader.count > MAX_GRID_ROWS:
+        raise too_many_rows(reader.count)
+    return reader.rows, reader.width
 
 
 def read_xlsx(content: bytes, sheet: str | None = None) -> Grid:
@@ -430,10 +478,13 @@ def read_xlsx(content: bytes, sheet: str | None = None) -> Grid:
             candidates = [(i, p) for i, p in book.sheets if not i.hidden] or book.sheets
 
         first: tuple[SheetInfo, list[Row], int] | None = None
+        read: dict[str, tuple[list[Row], int]] = {}  # each distinct part is read once
         for info, path in candidates:
             if path not in names:
                 raise unreadable("a sheet is missing from the workbook.")
-            rows, width = _sheet_rows(_read_part(zf, names[path], budget), shared, date_styles)
+            if path not in read:
+                read[path] = _sheet_rows(_read_part(zf, names[path], budget), shared, date_styles)
+            rows, width = read[path]
             if first is None:
                 first = (info, rows, width)
             if rows:
