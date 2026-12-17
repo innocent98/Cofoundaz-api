@@ -3,6 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     Date,
     DateTime,
@@ -37,10 +38,10 @@ class Invoice(UUIDMixin, TimestampMixin, Base):
     client_name: Mapped[str] = mapped_column(String(200), nullable=False)
     client_email: Mapped[str] = mapped_column(String(320), nullable=False)
     line_items: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
-    subtotal_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    subtotal_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     tax_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=0)
-    tax_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    total_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    tax_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    total_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="NGN")
     # values_callable so the DB stores the enum *value* (e.g. "net_30"), matching the migration.
     terms: Mapped[InvoiceTerms] = mapped_column(

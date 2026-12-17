@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.db.models.enums import MembershipRole, TransactionDirection, TransactionSource
 from app.db.models.expense import Expense
 from app.db.models.finance import Transaction
@@ -147,7 +148,7 @@ def test_requires_auth(client):
 @pytest.mark.parametrize(
     "over",
     [
-        {"amount_minor": 3_000_000_000},
+        {"amount_minor": LEDGER_MAX_MINOR + 1},
         {"amount_minor": -1},
         {"vendor": ""},
         {"category": ""},
@@ -321,7 +322,7 @@ def test_patch_out_of_range_amount_422(client, db):
     _u, _s, h = _member(db)
     created = _post(client, h)
     resp = client.patch(
-        f"{BASE}/expenses/{created['id']}", json={"amount_minor": 3_000_000_000}, headers=h
+        f"{BASE}/expenses/{created['id']}", json={"amount_minor": LEDGER_MAX_MINOR + 1}, headers=h
     )
     assert resp.status_code == 422, resp.text
 

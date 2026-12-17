@@ -1,0 +1,49 @@
+{
+  "data": {
+    "cash_on_hand": 6300000000,
+    "monthly_burn": 0,
+    "monthly_revenue": 1433333333,
+    "runway_months": null,
+    "runway_low": false,
+    "currency": "NGN",
+    "by_month": [
+      {
+        "month": "2026-07",
+        "inflow": 0,
+        "outflow": 0,
+        "net": 0
+      },
+      {
+        "month": "2026-08",
+        "inflow": 0,
+        "outflow": 0,
+        "net": 0
+      },
+      {
+        "month": "2026-09",
+        "inflow": 0,
+        "outflow": 0,
+        "net": 0
+      },
+      {
+        "month": "2026-10",
+        "inflow": 0,
+        "outflow": 0,
+        "net": 0
+      },
+      {
+        "month": "2026-11",
+        "inflow": 0,
+        "outflow": 0,
+        "net": 0
+      },
+      {
+        "month": "2026-12",
+        "inflow": 9300000000,
+        "outflow": 3000000000,
+        "net": 6300000000
+      }
+    ]
+  },
+  "meta": null
+}

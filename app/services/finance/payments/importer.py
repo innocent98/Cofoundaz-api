@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.db.models.enums import InvoiceStatus, TransactionDirection, TransactionSource
 from app.db.models.finance import Transaction
 from app.db.models.finance_connection import FinanceConnection
@@ -17,7 +18,6 @@ from app.services.finance.categories import PAYSTACK_PAYOUT_CATEGORY
 from app.services.finance.payments import payouts
 from app.services.finance.payments.base import ProviderTransaction
 
-INT32_MAX = 2_147_483_647
 CURRENCY = "NGN"
 
 _KIND_SHAPE: dict[str, tuple[TransactionDirection, str | None]] = {
@@ -104,7 +104,7 @@ def import_items(
         if item.currency != CURRENCY:
             result.skipped_currency += 1
             continue
-        if item.amount_minor <= 0 or item.amount_minor > INT32_MAX:
+        if item.amount_minor <= 0 or item.amount_minor > LEDGER_MAX_MINOR:
             result.skipped_oversize += 1
             continue
 

@@ -3,9 +3,8 @@ import uuid
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.schemas.finance_rules import ngn_only, tidy_category
-
-INT32 = 2_147_483_647
 
 
 # `dt.` alias: see app/schemas/finance.py (Py3.14 deferred-annotation shadowing).
@@ -13,7 +12,7 @@ class ExpenseCreate(BaseModel):
     vendor: str = Field(min_length=1, max_length=200)
     category: str = Field(min_length=1, max_length=120)
     expense_date: dt.date
-    amount_minor: int = Field(gt=0, le=INT32)
+    amount_minor: int = Field(gt=0, le=LEDGER_MAX_MINOR)
     currency: str = Field(default="NGN", min_length=1, max_length=3)
     recurring: bool = False
     notes: str | None = None
@@ -36,7 +35,7 @@ class ExpenseUpdate(BaseModel):
     vendor: str | None = Field(default=None, min_length=1, max_length=200)
     category: str | None = Field(default=None, min_length=1, max_length=120)
     expense_date: dt.date | None = None
-    amount_minor: int | None = Field(default=None, gt=0, le=INT32)
+    amount_minor: int | None = Field(default=None, gt=0, le=LEDGER_MAX_MINOR)
     currency: str | None = Field(default=None, min_length=1, max_length=3)
     recurring: bool | None = None
     notes: str | None = None

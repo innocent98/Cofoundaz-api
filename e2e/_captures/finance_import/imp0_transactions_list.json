@@ -1,0 +1,46 @@
+{
+  "data": {
+    "transactions": [
+      {
+        "id": "b984f814-2875-4522-99fe-511badc29671",
+        "date": "2026-12-17",
+        "description": "Invoice INV-2026-001: Acme Ltd",
+        "category": "Revenue",
+        "amount_minor": 4300000000,
+        "currency": "NGN",
+        "direction": "in",
+        "source": "invoice",
+        "created_at": "2026-12-17T13:38:51.960135Z",
+        "updated_at": "2026-12-17T13:38:51.960135Z"
+      },
+      {
+        "id": "8a79b8aa-495d-4a27-a8bc-d0d6a5586b5c",
+        "date": "2026-12-17",
+        "description": "Expense: Office fit-out",
+        "category": "Office",
+        "amount_minor": 3000000000,
+        "currency": "NGN",
+        "direction": "out",
+        "source": "expense",
+        "created_at": "2026-12-17T13:38:51.885820Z",
+        "updated_at": "2026-12-17T13:38:51.885820Z"
+      },
+      {
+        "id": "0ba158c6-c438-43e9-b9f9-4871795ba8af",
+        "date": "2026-12-17",
+        "description": "Seed round",
+        "category": "Funding",
+        "amount_minor": 5000000000,
+        "currency": "NGN",
+        "direction": "in",
+        "source": "manual",
+        "created_at": "2026-12-17T13:38:51.861013Z",
+        "updated_at": "2026-12-17T13:38:51.861013Z"
+      }
+    ]
+  },
+  "meta": {
+    "next_cursor": null,
+    "total_estimate": 3
+  }
+}

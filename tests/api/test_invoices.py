@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.db.models.assessment import AssessmentResult
 from app.db.models.enums import AssessmentStatus, InvoiceStatus, InvoiceTerms, MembershipRole
 from app.db.models.finance import Transaction
@@ -139,7 +140,7 @@ def _item(**overrides):
     "overrides",
     [
         {"line_items": [_item(unit_price_minor=-1)]},
-        {"line_items": [_item(unit_price_minor=2_147_483_648)]},
+        {"line_items": [_item(unit_price_minor=LEDGER_MAX_MINOR + 1)]},
         {"line_items": [_item(quantity=0)]},
         {"line_items": []},
         {"line_items": [_item() for _ in range(51)]},
@@ -150,7 +151,7 @@ def _item(**overrides):
     ],
     ids=[
         "negative-price",
-        "over-int32-price",
+        "over-cap-price",
         "zero-quantity",
         "empty-items",
         "too-many-items",
@@ -167,15 +168,16 @@ def test_validation_422(client, db, overrides):
 
 
 def test_overflowing_total_is_domain_422(client, db):
-    # Each line is individually valid (<= int32) but the subtotal overflows the INTEGER column.
+    # Each line is individually valid (<= the ledger cap) but the subtotal is over it.
     _u, _s, h = _member(db)
-    items = [_item(unit_price_minor=2_000_000_000), _item(unit_price_minor=2_000_000_000)]
+    half = LEDGER_MAX_MINOR // 2 + 1
+    items = [_item(unit_price_minor=half), _item(unit_price_minor=half)]
     resp = client.post(f"{BASE}/invoices", json=_payload(line_items=items), headers=h)
     assert resp.status_code == 422, resp.text
     assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
 
     # Subtotal fits, but subtotal + tax overflows.
-    near = [_item(unit_price_minor=2_100_000_000)]
+    near = [_item(unit_price_minor=LEDGER_MAX_MINOR - 1)]
     resp2 = client.post(
         f"{BASE}/invoices", json=_payload(line_items=near, tax_percent=10), headers=h
     )

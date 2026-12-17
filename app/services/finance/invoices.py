@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, NotFound
 from app.core.logger import log
+from app.core.money import LEDGER_MAX_MINOR
 from app.core.pagination import DEFAULT_LIMIT, decode_keyset, encode_keyset
 from app.db.models.enums import (
     InvoiceStatus,
@@ -29,7 +30,6 @@ from app.schemas.invoice import (
 )
 from app.services.finance.errors import _validation
 
-_INT32 = 2_147_483_647
 _NUMBER_RETRIES = 5
 _PROVIDER_LABELS = {"paystack": "Paystack", "flutterwave": "Flutterwave"}
 _TERM_DAYS = {
@@ -41,7 +41,7 @@ _TERM_DAYS = {
 
 def _compute_totals(line_items: list[dict[str, Any]], tax_percent: float) -> tuple[int, int, int]:
     subtotal = sum(int(li["quantity"]) * int(li["unit_price_minor"]) for li in line_items)
-    if subtotal > _INT32:
+    if subtotal > LEDGER_MAX_MINOR:
         raise _validation("line_items", "Invoice subtotal exceeds the maximum allowed amount.")
     # Decimal + ROUND_HALF_UP (not float round(), which is banker's rounding): a half-kobo of tax
     # rounds up, as expected for money.
@@ -51,7 +51,7 @@ def _compute_totals(line_items: list[dict[str, Any]], tax_percent: float) -> tup
         )
     )
     total = subtotal + tax
-    if total > _INT32:
+    if total > LEDGER_MAX_MINOR:
         raise _validation("line_items", "Invoice total exceeds the maximum allowed amount.")
     return subtotal, tax, total
 

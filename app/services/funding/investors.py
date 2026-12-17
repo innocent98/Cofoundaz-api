@@ -9,6 +9,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, NotFound
+from app.core.money import LEDGER_MAX_LABEL, LEDGER_MAX_MINOR
 from app.db.models.enums import InvestorEventKind, InvestorStage, TransactionDirection
 from app.db.models.funding import FundingRound, Investor, InvestorEvent
 from app.platform.events import event_bus
@@ -28,7 +29,6 @@ from app.services.funding.errors import _validation
 
 STAGE_ORDER: tuple[str, ...] = tuple(s.value for s in InvestorStage)
 _CLOSED_OUT = {InvestorStage.committed.value, InvestorStage.passed.value}
-LEDGER_MAX_MINOR = 2_147_483_647  # Finance stores amount_minor as a 32-bit integer
 COMMITTED_CHANGED = "funding.round.committed_changed"
 
 
@@ -496,7 +496,7 @@ def record_funding(
     if amount > LEDGER_MAX_MINOR:
         raise _validation(
             "amount_minor",
-            "Finance records up to ₦21,474,836.47 per entry. Enter a smaller amount, "
+            f"Finance records up to {LEDGER_MAX_LABEL} per entry. Enter a smaller amount, "
             "or add the rest in Finance.",
         )
     who = f"{row.name} ({row.firm})" if row.firm else row.name

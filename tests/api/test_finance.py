@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 import pytest
 
+from app.core.money import LEDGER_MAX_MINOR
 from app.core.security import create_access_token
 from app.db.models.enums import MembershipRole, StartupStage
 from tests.factories import create_membership, create_startup, create_user
@@ -241,20 +242,38 @@ def test_cash_flow_runway_null_when_net_positive(client, db):
     assert d["by_month"][-1]["inflow"] == 5_000_000 and d["by_month"][-1]["net"] == 4_900_000
 
 
-def test_amount_over_int32_422(client, db):
-    # A value above Postgres int32 max must 422 at validation, not 500 at flush.
+def test_amount_above_old_int32_cap_is_stored(client, db):
+    # D-FIN-IMP-10: amount_minor is BIGINT, so a NGN 50m raise (above the old INTEGER max) lands.
     _u, _s, h = _member(db)
     resp = client.post(
         f"{BASE}/transactions",
         json={
             "date": "2026-03-10",
             "description": "big raise",
-            "amount_minor": 3_000_000_000,
+            "amount_minor": 5_000_000_000,
             "direction": "in",
         },
         headers=h,
     )
-    assert resp.status_code == 422, resp.text
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["data"]["amount_minor"] == 5_000_000_000
+
+
+def test_amount_over_ledger_cap_422(client, db):
+    # Above LEDGER_MAX_MINOR is a 422 at validation, never a 500 at flush.
+    _u, _s, h = _member(db)
+    for amount in (LEDGER_MAX_MINOR + 1, 2**63):
+        resp = client.post(
+            f"{BASE}/transactions",
+            json={
+                "date": "2026-03-10",
+                "description": "too big",
+                "amount_minor": amount,
+                "direction": "in",
+            },
+            headers=h,
+        )
+        assert resp.status_code == 422, resp.text
 
 
 def test_future_dated_excluded_from_cash_flow(client, db):

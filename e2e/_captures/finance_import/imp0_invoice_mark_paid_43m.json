@@ -1,0 +1,42 @@
+{
+  "data": {
+    "id": "472356e5-e7f0-415b-a006-e19973f7f2fc",
+    "number": "INV-2026-001",
+    "client_name": "Acme Ltd",
+    "client_email": "billing@acme-client.example",
+    "line_items": [
+      {
+        "description": "Platform build",
+        "quantity": 1,
+        "unit_price_minor": 4000000000,
+        "amount_minor": 4000000000
+      }
+    ],
+    "subtotal_minor": 4000000000,
+    "tax_percent": 7.5,
+    "tax_minor": 300000000,
+    "total_minor": 4300000000,
+    "currency": "NGN",
+    "terms": "net_30",
+    "status": "paid",
+    "issued_on": "2026-12-17",
+    "due_on": "2027-01-16",
+    "paid_at": "2026-12-17T13:38:51.967673Z",
+    "auto_remind": false,
+    "transaction_id": "b984f814-2875-4522-99fe-511badc29671",
+    "account_id": null,
+    "account_name": null,
+    "notes": null,
+    "payment_details": null,
+    "last_sent_at": "2026-12-17T13:38:51.947131Z",
+    "pay_url": null,
+    "pay_provider": null,
+    "paid_via": null,
+    "last_reminded_at": null,
+    "reminder_count": 0,
+    "overdue_notified_at": null,
+    "created_at": "2026-12-17T13:38:51.925391Z",
+    "updated_at": "2026-12-17T13:38:51.960135Z"
+  },
+  "meta": null
+}

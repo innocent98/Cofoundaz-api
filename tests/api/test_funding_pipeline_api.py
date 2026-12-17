@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from app.core.config import settings
+from app.core.money import LEDGER_MAX_LABEL, LEDGER_MAX_MINOR
 from app.core.security import create_access_token
 from app.db.models.enums import FUNDING_ROLES, MembershipRole
 from app.db.models.finance import Transaction
@@ -609,11 +610,11 @@ def test_record_funding_for_a_usd_round_needs_the_naira_amount(client, db, team,
 
 
 def test_record_funding_above_the_ledger_cap_is_refused_clearly(client, db, team, founder):
-    inv = _add(client, founder, committed_minor=9_000_000_000_00)
+    inv = _add(client, founder, committed_minor=LEDGER_MAX_MINOR + 1)
     offer = _move(client, founder, inv, "committed").json()["data"]["record_in_finance"]
     assert offer["fits_ledger"] is False
     r = client.post(f"{BASE}/investors/{inv['id']}/record-funding", json={}, headers=founder)
-    assert r.status_code == 422 and "21,474,836.47" in r.json()["error"]["message"]
+    assert r.status_code == 422 and LEDGER_MAX_LABEL in r.json()["error"]["message"]
     assert db.query(Transaction).filter_by(startup_id=team[0].id).count() == 0
 
 
