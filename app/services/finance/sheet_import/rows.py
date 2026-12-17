@@ -182,7 +182,8 @@ def _amount(row: Row, m: Mapping) -> tuple[int, Direction] | Problem:
         if not has_in and not has_out:
             return SKIP_ZERO if money_in is not None or money_out is not None else NO_AMOUNT
         side = money_in if has_in else money_out
-        assert isinstance(side, Amount)  # noqa: S101 - has_in/has_out checked the type
+        if not isinstance(side, Amount):  # unreachable: has_in/has_out checked the type
+            return NO_AMOUNT
         return side.minor, side.direction or ("in" if has_in else "out")
 
     amount = read(m.amount_column)

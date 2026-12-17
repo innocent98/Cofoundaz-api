@@ -500,7 +500,8 @@ def read_xlsx(content: bytes, sheet: str | None = None) -> Grid:
             if rows:
                 first = (info, rows, width)
                 break
-        assert first is not None  # noqa: S101 - candidates is never empty
+        if first is None:  # unreachable: the workbook has at least one sheet
+            raise unreadable("it has no worksheets.")
         info, rows, width = first
         return Grid(
             kind="xlsx",
