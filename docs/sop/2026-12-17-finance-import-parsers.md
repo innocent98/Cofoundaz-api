@@ -31,6 +31,8 @@ reviewed before any endpoint can reach it.
 | Header words | folded (case, punctuation, spaces) and currency tags dropped (`Debit (NGN)` → debit) | Design 4.1 |
 | Row statuses | `ok`, `skipped` (repeated header, summary, zero), `error` (date, amount, currency, too large, type, both sides, no description, no date, no amount); continuation lines fold into the previous ok row | Design 4.4; dedupe statuses come in IMP-B |
 | No amount | an error, not a skip | A wrong amount column must be visible, not silently dropped |
+| Huge numbers | magnitude checked before any arithmetic; digits capped at 30 + 30, exponents at 3 digits; non-finite refused; decimal places counted on the text | A security review found `int(Decimal("1E999999999"))` would build a billion-digit integer, and `quantize` raised (a 500) past 28 digits |
+| Delimiter sniff | `csv.Sniffer` sees at most 20 lines / 4 KB | Its regexes are super-linear on long input (security review) |
 
 ## What's involved
 | Area | Path |
@@ -45,7 +47,7 @@ reviewed before any endpoint can reach it.
 | Tests | `tests/services/finance/test_sheet_values.py`, `test_sheet_readers.py`, `test_sheet_rows.py` |
 
 ## Verification
-- 204 tests pass locally; coverage of the new modules 95-100% (`xlsx_read.py` 99%).
+- 213 tests pass locally; coverage of the new modules 95-100% (`xlsx_read.py` 99%).
 - Fixtures (design 14): GTBank-style XLSX (title rows, split debit/credit, repeated header, wrapped narration, summary
   and total rows), Access-style signed CSV with `dd-MMM-yy`, Zenith-style CSV with a DR/CR column and month-first
   dates, Excel-serial XLSX, 1904 XLSX, formulas with and without cached values.

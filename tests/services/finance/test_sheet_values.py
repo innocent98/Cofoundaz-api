@@ -169,3 +169,17 @@ def test_the_ledger_cap():
 )  # fmt: skip
 def test_type_column(text, expected):
     assert parse_type(text) == expected
+
+
+@pytest.mark.parametrize(
+    "number", ["1E999999999", "9" * 31, "1E1000", "-1E999999999", "Infinity", "NaN", "sNaN"]
+)
+def test_huge_or_non_finite_numbers_are_refused_without_building_them(number):
+    assert parse_amount(Cell(text=number, number=number)) in (TOO_LARGE, AMOUNT_NOT_UNDERSTOOD)
+
+
+def test_huge_text_amount_is_refused_cheaply():
+    assert parse_amount(Cell(text="9" * 5000)) == AMOUNT_NOT_UNDERSTOOD
+    assert parse_amount(Cell(text="1" + "0" * 29)) == TOO_LARGE  # past Decimal's 28 digits
+    assert parse_amount(Cell(text="1" + "0" * 29 + ".50")) == TOO_LARGE
+    assert parse_amount(Cell(text="5.000")) == Amount(500, False, None)

@@ -3547,7 +3547,7 @@ within 30 days. FE guide `docs/fe-integration-guide-finance-import.md`. One PR p
   - [x] CSV reader (UTF-8/BOM then cp1252, NUL refused, delimiter sniff, field size limit)
   - [x] dates (dmy/mdy column vote, month names, ISO, serials, sanity window), amounts (Decimal, CR/DR, brackets, naira only, cap)
   - [x] skip rules (empty, repeated header, summary, continuation lines), header detection, mapping suggestion, fingerprint
-  - [x] hostile and bank-shaped fixtures built in tests (204 tests)
+  - [x] hostile and bank-shaped fixtures built in tests (213 tests)
   - [ ] lead Opus review
 - [ ] **API IMP-B: batches, preview, confirm** (migration `finance_imports`)
   - [ ] batches + profiles tables, `spreadsheet` source, `import_batch_id`, `uq_transactions_startup_sheet_ref`

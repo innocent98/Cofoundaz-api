@@ -449,3 +449,13 @@ def test_encrypted_zip_entry_is_refused():
         content[i + 8] |= 0x1
         i += 4
     _unreadable(bytes(content))
+
+
+def test_delimiter_sniff_sees_a_small_bounded_sample():
+    # One 9,000-character line of quotes and delimiters: the sniffer must not chew on all of it.
+    hostile = '"' + ('a",;"' * 1800)
+    lines = ["Date;Narration;Amount", "01/11/2026;x;5", hostile]
+    with pytest.raises(AppError) as exc:  # refused for its width, promptly
+        read_csv(csv_bytes(lines))
+    assert _code(exc) == "IMPORT_UNREADABLE"
+    assert read_csv(csv_bytes(lines[:2])).rows[1].texts() == ["01/11/2026", "x", "5"]

@@ -178,13 +178,21 @@ class Amount:
 _FOREIGN = re.compile(r"\$|€|£|¥|USD|EUR|GBP|US\$|CAD|GHS|KES|ZAR|CEDI|DOLLAR|POUND|EURO")
 _SPACES = re.compile(r"[\s   ]+")
 _GROUPED = re.compile(r"^\d{1,3}(,\d{3})+(\.\d+)?$")
-_PLAIN = re.compile(r"^\d+(\.\d+)?$|^\.\d+$")
-_SCIENTIFIC = re.compile(r"^-?\d+(\.\d+)?(E[+-]?\d+)?$", re.I)
-_KOBO = Decimal("0.01")
+_PLAIN = re.compile(r"^\d{1,30}(\.\d{1,30})?$|^\.\d{1,30}$")
+_SCIENTIFIC = re.compile(r"^-?\d{1,30}(\.\d{1,30})?(E[+-]?\d{1,3})?$", re.I)
 _DIRECTION_TAGS: tuple[tuple[str, Direction], ...] = (("CR", "in"), ("DR", "out"))
 
 
+_MAX_MAJOR = Decimal(LEDGER_MAX_MINOR) / 100
+
+
 def _to_minor(value: Decimal) -> int | Problem:
+    # Bounded BEFORE any arithmetic: int() of a huge Decimal (`1E999999999`) would build a
+    # billion-digit integer. Above the cap is refused without ever converting.
+    if not value.is_finite():
+        return AMOUNT_NOT_UNDERSTOOD
+    if value > _MAX_MAJOR + 1:
+        return TOO_LARGE
     minor = int((value * 100).to_integral_value(rounding=ROUND_HALF_UP))
     if minor > LEDGER_MAX_MINOR:
         return TOO_LARGE
@@ -197,7 +205,7 @@ def _number_amount(number: str) -> Amount | Problem:
         return AMOUNT_NOT_UNDERSTOOD
     try:
         value = Decimal(number)
-    except InvalidOperation:
+    except (InvalidOperation, ArithmeticError):
         return AMOUNT_NOT_UNDERSTOOD
     minor = _to_minor(abs(value))
     return minor if isinstance(minor, Problem) else Amount(minor, value < 0, None)
@@ -237,9 +245,12 @@ def _plain_decimal(s: str) -> Decimal | None:
         s = s.replace(",", "")
     if not _PLAIN.match(s):
         return None
-    value = Decimal(s)
-    # More than two decimal places in typed text is refused, never rounded.
-    return value if value == value.quantize(_KOBO, rounding=ROUND_HALF_UP) else None
+    # More than two decimal places in typed text is refused, never rounded ("5.000" is fine).
+    # Checked on the text: Decimal.quantize raises past the context's 28 digits.
+    _whole, _dot, fraction = s.partition(".")
+    if len(fraction.rstrip("0")) > 2:
+        return None
+    return Decimal(s)
 
 
 def parse_amount(cell: Cell) -> Amount | Problem | None:

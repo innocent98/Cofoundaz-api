@@ -23,7 +23,10 @@ from app.services.finance.sheet_import.cells import (
 )
 
 DELIMITERS = ",;\t|"
-_SNIFF_BYTES = 64 * 1024
+# The sniff sample is small and line-bounded: csv.Sniffer's regexes are super-linear on long
+# inputs, so it never sees more than _SNIFF_LINES lines or _SNIFF_CHARS characters.
+_SNIFF_LINES = 20
+_SNIFF_CHARS = 4 * 1024
 
 
 def _decode(content: bytes) -> str:
@@ -40,13 +43,12 @@ def _decode(content: bytes) -> str:
 
 
 def _delimiter(text: str) -> str:
-    sample = text[:_SNIFF_BYTES]
+    sample = "\n".join(text[: _SNIFF_CHARS * 4].splitlines()[:_SNIFF_LINES])[:_SNIFF_CHARS]
     try:
         return csv.Sniffer().sniff(sample, delimiters=DELIMITERS).delimiter
     except csv.Error:
-        # No consistent delimiter: count them on the first lines and take the most frequent.
-        head = "\n".join(sample.splitlines()[:20])
-        counts = {d: head.count(d) for d in DELIMITERS}
+        # No consistent delimiter: count them on the sample and take the most frequent.
+        counts = {d: sample.count(d) for d in DELIMITERS}
         best = max(counts, key=lambda d: counts[d])
         return best if counts[best] else ","
 
