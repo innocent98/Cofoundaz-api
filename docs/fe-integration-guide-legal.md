@@ -1,5 +1,7 @@
 # FE Integration Guide — Legal & Compliance (Module 13, Slice 1)
 
+> **Update 2026-12-17 (L3-D):** every compliance item now also carries `owner_id`, `owner` and `links`, and `GET /legal/compliance-items` takes `owner_id`. The entity card (`/legal/entity`) is new. See `docs/fe-integration-guide-legal-entity-compliance-owners.md`. Bodies below predate those fields.
+
 > **Provenance.** Every response body in this guide is pasted verbatim from a live capture
 > (`e2e/test_legal.py` → `e2e/_captures/legal/`, run 2026-11-13 (proof download captured on the re-run the same day) against a real uvicorn server on an
 > isolated `cofoundaz_e2e` database migrated from zero to `0106_legal`). IDs, dates and timestamps

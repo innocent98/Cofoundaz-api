@@ -120,6 +120,8 @@ DIRECT = {
     # Legal (row 47): the one named advisor, re-checked against a live legal_advisor membership;
     # see tests/api/test_legal_notifications.py
     "legal.advisor_request.created",
+    # Legal L3-D (D-LEG-32): the one member a filing was assigned to; see tests/api/test_legal_foldins.py
+    "legal.compliance.assigned",
 }
 
 

@@ -1,0 +1,61 @@
+{
+  "data": {
+    "entity": {
+      "jurisdiction": "NG",
+      "jurisdiction_name": "Nigeria",
+      "entity_type": "private_limited",
+      "entity_type_label": "Private limited company",
+      "name": "Placeholder Startup Ltd",
+      "reg_no": "RC 0000000",
+      "formed_on": "2025-03-14",
+      "updated_at": "2026-12-17T11:36:58.659763+00:00"
+    },
+    "options": {
+      "jurisdictions": [
+        {
+          "code": "NG",
+          "name": "Nigeria"
+        },
+        {
+          "code": "US-DE",
+          "name": "Delaware, USA"
+        }
+      ],
+      "entity_types": [
+        {
+          "code": "private_limited",
+          "label": "Private limited company"
+        },
+        {
+          "code": "public_limited",
+          "label": "Public limited company"
+        },
+        {
+          "code": "business_name",
+          "label": "Registered business name"
+        },
+        {
+          "code": "llp",
+          "label": "Limited liability partnership"
+        },
+        {
+          "code": "incorporated_trustees",
+          "label": "Incorporated trustees"
+        },
+        {
+          "code": "c_corp",
+          "label": "C corporation"
+        },
+        {
+          "code": "llc",
+          "label": "Limited liability company"
+        },
+        {
+          "code": "other",
+          "label": "Other"
+        }
+      ]
+    }
+  },
+  "meta": null
+}

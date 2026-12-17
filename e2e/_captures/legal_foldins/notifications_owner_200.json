@@ -1,0 +1,59 @@
+{
+  "data": {
+    "notifications": [
+      {
+        "id": "06fcb423-6596-4a1d-b435-4d6896d06afb",
+        "type": "legal.compliance.assigned",
+        "title": "You now own the filing: CAC annual return",
+        "body": "Due 2027-01-06",
+        "data": {
+          "href": "/legal",
+          "title": "CAC annual return",
+          "due_on": "2027-01-06",
+          "item_id": "1f3d84dd-f1fc-4e6e-ae86-00e733e877af",
+          "owner_id": "0b796a3d-3a3c-4311-9f9c-b01a5712d6c5",
+          "startup_id": "27caa066-a010-40b8-8ba8-dc15d8018f26"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "legal",
+        "created_at": "2026-12-17T11:37:04.856698+00:00"
+      },
+      {
+        "id": "de55d5b3-a615-4bbd-9176-8d860a3210b7",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "mentor",
+          "user_id": "0a20820a-90c4-439d-af84-d0cefe0e7a31",
+          "startup_id": "27caa066-a010-40b8-8ba8-dc15d8018f26"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-17T11:36:54.454856+00:00"
+      },
+      {
+        "id": "6ade0fcf-4ade-4d0d-9bcf-8d9d937caaa0",
+        "type": "workspace.member.joined",
+        "title": "A new member joined your workspace",
+        "body": "",
+        "data": {
+          "role": "legal_advisor",
+          "user_id": "454ee7ad-4d68-4c17-9d64-16375b0c720c",
+          "startup_id": "27caa066-a010-40b8-8ba8-dc15d8018f26"
+        },
+        "read": false,
+        "archived": false,
+        "priority": "normal",
+        "module": "team",
+        "created_at": "2026-12-17T11:36:53.287766+00:00"
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": null
+}

@@ -1,0 +1,35 @@
+{
+  "data": {
+    "id": "1f3d84dd-f1fc-4e6e-ae86-00e733e877af",
+    "title": "CAC annual return",
+    "authority": "CAC",
+    "due_on": "2027-01-06",
+    "status": "open",
+    "derived_status": "upcoming",
+    "done_at": null,
+    "proof_url": null,
+    "recurrence": "none",
+    "previous_item_id": null,
+    "created_by": "726de4be-ab7f-469f-9cfc-374a98a04178",
+    "owner_id": "0b796a3d-3a3c-4311-9f9c-b01a5712d6c5",
+    "owner": {
+      "id": "0b796a3d-3a3c-4311-9f9c-b01a5712d6c5",
+      "name": "A team member",
+      "active": true
+    },
+    "links": [
+      {
+        "id": "9c953365-5f7b-44ab-838d-300542bb4cac",
+        "kind": "document",
+        "document_id": "32b79119-1877-40ce-9003-f5fcda66996e",
+        "file_id": null,
+        "name": "Board resolution",
+        "trashed": false,
+        "created_at": "2026-12-17T11:37:09.697562+00:00"
+      }
+    ],
+    "created_at": "2026-12-17T11:37:04.856698+00:00",
+    "updated_at": "2026-12-17T11:37:04.856698+00:00"
+  },
+  "meta": null
+}

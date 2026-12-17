@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "That entity type isn't one we offer.",
+    "field_errors": [
+      {
+        "field": "entity_type",
+        "message": "That entity type isn't one we offer."
+      }
+    ]
+  }
+}

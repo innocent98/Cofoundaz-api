@@ -13,6 +13,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
@@ -166,8 +167,88 @@ class ComplianceItem(UUIDMixin, TimestampMixin, Base):
         nullable=True,
         index=True,
     )
+    # The member who answers for this filing (D-LEG-32). Distinct from `created_by`, which is an
+    # audit stamp. SET NULL so a deleted account leaves an unowned item, not a dangling one. The
+    # "live founder or team member" rule is checked on every write, not by the FK, because
+    # membership changes without the user row changing.
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     __table_args__ = (Index("ix_compliance_items_startup_id_due_on", "startup_id", "due_on"),)
+
+
+class ComplianceItemLink(UUIDMixin, TimestampMixin, Base):
+    """A Documents record attached to a compliance item (D-LEG-32): a rich document OR an uploaded
+    file, never both and never neither (the same CHECK as `advisor_requests` and `contracts`).
+
+    CASCADE on all three FKs: a link to a hard-deleted document means nothing, and the item's own
+    delete takes its links with it. A trashed document stays linked and reads as trashed, so
+    restoring it restores the link.
+    """
+
+    __tablename__ = "compliance_item_links"
+
+    item_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("compliance_items.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    document_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"), nullable=True
+    )
+    file_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("document_files.id", ondelete="CASCADE"), nullable=True
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+
+    __table_args__ = (
+        CheckConstraint("(document_id IS NOT NULL) <> (file_id IS NOT NULL)", name="target"),
+        # One link per item per document or file, so a double click is a no-op, not a duplicate.
+        Index(
+            "uq_compliance_item_links_item_document",
+            "item_id",
+            "document_id",
+            unique=True,
+            postgresql_where=text("document_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_compliance_item_links_item_file",
+            "item_id",
+            "file_id",
+            unique=True,
+            postgresql_where=text("file_id IS NOT NULL"),
+        ),
+    )
+
+
+class LegalEntity(UUIDMixin, TimestampMixin, Base):
+    """The company's legal entity, one row per workspace (D-LEG-31): what the Legal page's
+    summary card shows, and what template auto-fill reads (`legal.entity_name`, `legal.reg_no`,
+    `legal.jurisdiction`). Written by hand through `PUT /legal/entity`; nothing infers it."""
+
+    __tablename__ = "legal_entities"
+
+    startup_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("startups.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+    )
+    jurisdiction: Mapped[str] = mapped_column(String(10), nullable=False)
+    entity_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    reg_no: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    formed_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
 
 
 class AdvisorRequest(UUIDMixin, TimestampMixin, Base):

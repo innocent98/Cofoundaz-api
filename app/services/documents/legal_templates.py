@@ -48,7 +48,16 @@ _GROUP_KEYS = frozenset(key for key, _label, _note in GROUPS) | {NO_GROUP}
 _JURISDICTIONS = frozenset({"NG", "US-DE", "GENERAL"})
 _REVIEW = frozenset({"draft", "reviewed"})
 _FIELD_TYPES = frozenset({"text", "longtext", "date"})
-_SOURCES = frozenset({"today", "user.full_name", "profile.name", "legal.jurisdiction"})
+_SOURCES = frozenset(
+    {
+        "today",
+        "user.full_name",
+        "profile.name",
+        "legal.jurisdiction",
+        "legal.entity_name",
+        "legal.reg_no",
+    }
+)
 _META_KEYS = frozenset(
     {
         "key",

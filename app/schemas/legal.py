@@ -65,6 +65,8 @@ class ComplianceCreate(BaseModel):
     authority: Authority | None = None
     due_on: dt.date
     recurrence: Recurrence = Recurrence.none
+    # A live founder or team member of this workspace (D-LEG-32); checked in the service.
+    owner_id: uuid.UUID | None = None
     # `anchor_day` is deliberately absent: it is derived from due_on on create and reset on any
     # PATCH that moves due_on, never set by the caller (spec D24). `status`, `done_at` and the
     # proof fields are absent too - they are reached through their own transitions.
@@ -76,6 +78,8 @@ class ComplianceUpdate(BaseModel):
     due_on: dt.date | None = None
     recurrence: Recurrence | None = None
     status: ComplianceStatus | None = None
+    # Nullable: an explicit null CLEARS the owner, omitting the field leaves it alone.
+    owner_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
     def _no_explicit_null_on_required(self) -> "ComplianceUpdate":
@@ -86,6 +90,34 @@ class ComplianceUpdate(BaseModel):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} may not be null")
         return self
+
+
+class ComplianceLinkCreate(BaseModel):
+    """Exactly one of `document_id` (a rich document) or `file_id` (an uploaded file)."""
+
+    document_id: uuid.UUID | None = None
+    file_id: uuid.UUID | None = None
+
+    @model_validator(mode="after")
+    def _exactly_one(self) -> "ComplianceLinkCreate":
+        if (self.document_id is None) == (self.file_id is None):
+            raise ValueError("send exactly one of document_id or file_id")
+        return self
+
+
+EntityName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+RegNo = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+
+
+class LegalEntityPut(BaseModel):
+    """`PUT /legal/entity`: the whole card. Omitted optional fields are cleared, so the body is
+    always the full state the founder sees (that is what PUT means here)."""
+
+    jurisdiction: str
+    entity_type: str
+    name: EntityName
+    reg_no: RegNo | None = None
+    formed_on: dt.date | None = None
 
 
 # A note to the advisor is prose, not a title, so it gets its own bound. Trimmed like the rest,

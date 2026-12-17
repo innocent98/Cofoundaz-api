@@ -102,6 +102,5 @@ remove proof files already in storage; those keys are orphaned and must be clear
 - Scheduler, from the PR review: a batch cap plus a `ScheduledRun` anti-join on `_due_compliance`; deleting the stored
   proof **after** the DB commit rather than before.
 - D-LEG-1..8 are lead defaults dated 2026-11-13 (Adebayo may overrule); the gap list in the FE repo records them.
-- PRD gaps carried into later slices: `legal_entities` + entity summary card, IP renewal → linked compliance item, `owner`
-  and linked docs on a compliance item, and proof as a Documents record (`proof_doc_id`) rather than a key on the row.
+- PRD gaps carried into later slices: IP renewal → linked compliance item, and proof as a Documents record (`proof_doc_id`) rather than a key on the row. (`legal_entities` + entity card and compliance `owner` + linked docs shipped in L3-D: `docs/sop/2026-12-17-legal-foldins-api.md`.)
 - The FE calls none of this yet: `hooks/useLegalApi.ts` is still a mock. See the gap list for the 47 rows.
