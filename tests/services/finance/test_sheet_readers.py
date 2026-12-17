@@ -541,3 +541,19 @@ def test_long_numbers_are_kept_whole_not_truncated():
     )
     cell = read_xlsx(content).rows[0].cells[0]
     assert cell.number == number and cell.text == number
+
+
+def test_a_kept_cell_or_string_cannot_hold_many_children():
+    # <c> and <si> are held whole until they end, so their subtree is capped.
+    cell = (
+        '<row r="1"><c r="A1"><v>1</v>'
+        + "<x/>" * (xlsx_read.MAX_KEPT_DESCENDANTS + 1)
+        + "</c></row>"
+    )
+    with pytest.raises(AppError) as exc:
+        xlsx_read._sheet_rows(_sheet(cell), [], set())
+    assert "far larger" in exc.value.message
+    runs = "".join(f"<r><t>w{i} </t></r>" for i in range(1000))  # 2,000 descendants: fine
+    sst = f"<sst {_NS}><si>{runs}</si></sst>".encode()
+    grid = read_xlsx(replace_part(one_sheet([["a"]]), "xl/sharedStrings.xml", sst))
+    assert grid.rows[0].texts()[0].startswith("w0 w1 ")

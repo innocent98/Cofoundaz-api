@@ -73,6 +73,9 @@ MAX_SHARED_CHARS = 20_000_000
 # rows x 50 columns, each cell a <c> and a <v>) is about 510,000 elements.
 MAX_XML_ELEMENTS = 2_000_000
 MAX_SHEETS = 50
+# A kept element (`<c>`, `<si>`) is held whole until it ends. A cell has two or three children; a
+# rich-text string a few per run. Past this, one element is an attempt to hold memory.
+MAX_KEPT_DESCENDANTS = 4_096
 _CHUNK = 64 * 1024
 
 _REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -147,11 +150,12 @@ def _walk(data: bytes, keep: frozenset[str] = frozenset()) -> Iterator[tuple[str
     Right after the caller has handled an element's end event, the element is detached from its
     parent, so a finished element is never kept: a part of millions of tiny elements costs CPU
     (bounded by MAX_XML_ELEMENTS) but not memory. Elements inside a `keep` element are left in
-    place until that element ends, so the caller can read a `<c>` or `<si>` with its children.
+    place until that element ends, so the caller can read a `<c>` or `<si>` with its children;
+    a kept element may hold at most MAX_KEPT_DESCENDANTS of them.
     Callers therefore read an element only on its own end event.
     """
     stack: list[Element] = []
-    inside_keep = count = 0
+    inside_keep = count = kept = 0
     try:
         for ev, el in iterparse(io.BytesIO(data), events=("start", "end")):  # nosec B314
             is_keep = _local(el.tag) in keep
@@ -159,6 +163,10 @@ def _walk(data: bytes, keep: frozenset[str] = frozenset()) -> Iterator[tuple[str
                 count += 1
                 if count > MAX_XML_ELEMENTS:
                     raise unreadable("one of its parts has far more entries than a statement.")
+                if inside_keep:
+                    kept += 1
+                    if kept > MAX_KEPT_DESCENDANTS:
+                        raise unreadable("one of its cells is far larger than a statement's.")
                 stack.append(el)
                 inside_keep += is_keep
                 yield ev, el
@@ -166,6 +174,8 @@ def _walk(data: bytes, keep: frozenset[str] = frozenset()) -> Iterator[tuple[str
             stack.pop()
             yield ev, el
             inside_keep -= is_keep
+            if not inside_keep:
+                kept = 0
             if not inside_keep and stack:
                 stack[-1].remove(el)
                 el.clear()
