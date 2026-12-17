@@ -475,8 +475,21 @@ def add_link(
         file_id=data.file_id,
         created_by=created_by,
     )
-    db.add(link)
-    db.flush()
+    try:
+        # SAVEPOINT: a concurrent identical link hits the partial unique index. That is the
+        # "linking again changes nothing" case, not an error, and the caller's transaction survives.
+        with db.begin_nested():
+            db.add(link)
+            db.flush()
+    except IntegrityError:
+        won = (
+            db.query(ComplianceItemLink)
+            .filter(ComplianceItemLink.item_id == item.id, match)
+            .first()
+        )
+        if won is None:
+            raise
+        return won
     db.refresh(link)
     return link
 

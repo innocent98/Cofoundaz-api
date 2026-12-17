@@ -5,10 +5,11 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from sqlalchemy.orm import Query
 
 from app.db.models.document import Document
 from app.db.models.enums import MembershipRole, MembershipStatus
-from app.db.models.legal import ComplianceItem, ComplianceItemLink
+from app.db.models.legal import ComplianceItem, ComplianceItemLink, LegalEntity
 from app.db.models.membership import Membership
 from app.db.models.notification import Notification
 from app.services.notifications import registry
@@ -457,3 +458,45 @@ def test_the_contract_review_prompt_uses_the_entity_jurisdiction(client, db):
     client.put(ENTITY, json=_entity(jurisdiction="US-DE", entity_type="c_corp"), headers=h)
     db.expire_all()
     assert contract_review._jurisdiction(db, s.id) == "Delaware, USA"
+
+
+def test_a_concurrent_first_entity_save_is_a_replace_not_a_500(client, db, monkeypatch):
+    from app.services.legal import entity as entity_svc
+
+    _u, _s, h = _member(db)
+    client.put(ENTITY, json=_entity(name="Winner Ltd"), headers=h)
+    # The loser looked, saw nothing, and only then did the winner's row appear.
+    real = entity_svc.get_entity
+    calls = {"n": 0}
+
+    def blind_once(db_, startup_id):
+        calls["n"] += 1
+        return None if calls["n"] == 1 else real(db_, startup_id)
+
+    monkeypatch.setattr(entity_svc, "get_entity", blind_once)
+    r = client.put(ENTITY, json=_entity(name="Loser Ltd"), headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json()["data"]["entity"]["name"] == "Loser Ltd"
+    assert db.query(LegalEntity).count() == 1
+
+
+def test_a_concurrent_identical_link_returns_the_existing_one(client, db, monkeypatch):
+    _u, s, h = _member(db)
+    item = client.post(ITEMS, json=_comp_body(), headers=h).json()["data"]
+    doc = _doc(db, s)
+    client.post(f"{ITEMS}/{item['id']}/links", json={"document_id": str(doc.id)}, headers=h)
+    # Make the pre-insert existence check miss, as it would when the twin commits in between.
+    real_first = Query.first
+    seen = {"n": 0}
+
+    def miss_the_existence_check(self):
+        if "compliance_item_links" in str(self) and seen["n"] == 0:
+            seen["n"] += 1
+            return None
+        return real_first(self)
+
+    monkeypatch.setattr(Query, "first", miss_the_existence_check)
+    r = client.post(f"{ITEMS}/{item['id']}/links", json={"document_id": str(doc.id)}, headers=h)
+    assert r.status_code == 200, r.text
+    assert len(r.json()["data"]["links"]) == 1
+    assert db.query(ComplianceItemLink).count() == 1

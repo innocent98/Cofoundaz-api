@@ -5,6 +5,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.models.legal import LegalEntity
@@ -62,16 +63,31 @@ def put_entity(
     # A company cannot have been formed tomorrow. UTC, the same clock the compliance badges use.
     if data.formed_on is not None and data.formed_on > datetime.now(UTC).date():
         raise _validation("formed_on", "The formation date can't be in the future.")
+    values = {
+        "jurisdiction": data.jurisdiction,
+        "entity_type": data.entity_type,
+        "name": data.name,
+        "reg_no": data.reg_no,
+        "formed_on": data.formed_on,
+        "updated_by": user_id,
+    }
     row = get_entity(db, startup_id)
     if row is None:
-        row = LegalEntity(startup_id=startup_id)
-        db.add(row)
-    row.jurisdiction = data.jurisdiction
-    row.entity_type = data.entity_type
-    row.name = data.name
-    row.reg_no = data.reg_no
-    row.formed_on = data.formed_on
-    row.updated_by = user_id
+        try:
+            # SAVEPOINT: two first saves can race to the unique `startup_id`. The loser falls
+            # through and replaces the winner's row, which is what a second PUT means anyway.
+            with db.begin_nested():
+                row = LegalEntity(startup_id=startup_id, **values)
+                db.add(row)
+                db.flush()
+            db.refresh(row)
+            return row
+        except IntegrityError:
+            row = get_entity(db, startup_id)
+            if row is None:
+                raise
+    for key, value in values.items():
+        setattr(row, key, value)
     db.flush()
     db.refresh(row)
     return row
