@@ -3541,12 +3541,14 @@ within 30 days. FE guide `docs/fe-integration-guide-finance-import.md`. One PR p
   - [x] one cap `LEDGER_MAX_MINOR` (₦100bn) in schemas, invoice totals, provider importer, funding record
   - [x] downgrade refuses while a row exceeds INTEGER; up/down/up + `alembic check` on a scratch DB
   - [x] live journey + FE guide section 1; FE `toMinor` checked (safe-integer guard, no change)
-- [ ] **API IMP-A: parsers** (no endpoints, no migration) — lead Opus review before IMP-B
-  - [ ] bounded stdlib XLSX reader (zip entry/size/ratio caps, streamed byte count, no DTD, rels inside `xl/`, cached formula values, 1900/1904 serials)
-  - [ ] CSV reader (UTF-8/BOM then cp1252, NUL refused, delimiter sniff, field size limit)
-  - [ ] dates (dmy/mdy column vote, month names, ISO, serials, sanity window), amounts (Decimal, CR/DR, brackets, naira only, cap)
-  - [ ] skip rules (empty, repeated header, summary, continuation lines), header detection, mapping suggestion
-  - [ ] hostile and bank-shaped fixtures built in tests
+- [ ] **API IMP-A: parsers** (no endpoints, no migration) — branch `feature/finance-import-a` stacked on IMP-0;
+  SOP `docs/sop/2026-12-17-finance-import-parsers.md` (2026-12-17, PR open; **waits for the lead's Opus review** before IMP-B)
+  - [x] bounded stdlib XLSX reader (zip entry/size/ratio caps, streamed byte count, no DTD, rels inside `xl/`, cached formula values, 1900/1904 serials)
+  - [x] CSV reader (UTF-8/BOM then cp1252, NUL refused, delimiter sniff, field size limit)
+  - [x] dates (dmy/mdy column vote, month names, ISO, serials, sanity window), amounts (Decimal, CR/DR, brackets, naira only, cap)
+  - [x] skip rules (empty, repeated header, summary, continuation lines), header detection, mapping suggestion, fingerprint
+  - [x] hostile and bank-shaped fixtures built in tests (204 tests)
+  - [ ] lead Opus review
 - [ ] **API IMP-B: batches, preview, confirm** (migration `finance_imports`)
   - [ ] batches + profiles tables, `spreadsheet` source, `import_batch_id`, `uq_transactions_startup_sheet_ref`
   - [ ] upload (sniff, scan, private storage, 5 MB, 5,000 rows), mapping, preview, rows, confirm, list, get, discard

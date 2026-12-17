@@ -116,6 +116,13 @@ Funding (`POST /funding/investors/{id}/record-funding`): `record_in_finance.fits
 ₦100bn, and the 422 message reads "Finance records up to ₦100,000,000,000.00 per entry. Enter a smaller amount, or add
 the rest in Finance." (unit-tested in `tests/api/test_funding_pipeline_api.py`, not captured live).
 
+## 2. IMP-A: parsers (no endpoints yet)
+
+IMP-A adds no route, so there is nothing to call and nothing was captured. The parser decides the row reasons, error
+codes and date-order flag the preview will return in IMP-B; this guide documents them, from live captures, when IMP-B
+ships. Until then, treat the design's section 11 shapes as intent only. (Source of the parser's strings:
+`app/services/finance/sheet_import/values.py` and `rows.py`; **not live-verified**, they are not reachable over HTTP yet.)
+
 ## Verification table
 
 | Behaviour | Verified live | Source |
@@ -126,3 +133,4 @@ the rest in Finance." (unit-tested in `tests/api/test_funding_pipeline_api.py`, 
 | Over-cap 422 on transactions, expenses, invoices | yes | `imp0_error_*_over_cap.json` |
 | Funding record-funding message and `fits_ledger` | no, unit test only | `tests/api/test_funding_pipeline_api.py` |
 | Mono / provider rows above the old cap | no, unit test only (stub items) | `tests/services/finance/test_payments_import.py` |
+| IMP-A parser behaviour | no, no endpoint yet (unit tests only) | `tests/services/finance/test_sheet_*.py` |
