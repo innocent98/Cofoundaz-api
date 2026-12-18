@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Nothing to update.",
+    "field_errors": []
+  }
+}

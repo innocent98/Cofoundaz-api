@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "TOOL_NOT_FOUND",
+    "message": "No such tool.",
+    "field_errors": []
+  }
+}

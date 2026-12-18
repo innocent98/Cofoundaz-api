@@ -877,3 +877,33 @@ class LedgerKind(enum.StrEnum):
     payout_reversal = "payout_reversal"
     chargeback = "chargeback"
     adjustment = "adjustment"
+
+
+class ToolCategory(enum.StrEnum):
+    """The Tools directory's fixed categories (design 2026-12-18 §3), so the filter stays tidy."""
+
+    accounting_finance = "accounting_finance"
+    payments = "payments"
+    banking = "banking"
+    code_development = "code_development"
+    design = "design"
+    marketing = "marketing"
+    sales_crm = "sales_crm"
+    customer_support = "customer_support"
+    meetings_notes = "meetings_notes"
+    productivity = "productivity"
+    legal_compliance = "legal_compliance"
+    hr_payroll = "hr_payroll"
+    hosting_cloud = "hosting_cloud"
+    ai = "ai"
+
+
+class ToolPrice(enum.StrEnum):
+    free = "free"
+    free_plan = "free_plan"
+    paid = "paid"
+
+
+class ToolClickKind(enum.StrEnum):
+    visit = "visit"
+    connect = "connect"

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "TOOL_ORDER_MISMATCH",
+    "message": "Send every tool's id exactly once, hidden tools included. Refresh and try again.",
+    "field_errors": []
+  }
+}

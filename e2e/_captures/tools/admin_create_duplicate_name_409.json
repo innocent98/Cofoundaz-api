@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "TOOL_NAME_TAKEN",
+    "message": "A tool with that name is already listed.",
+    "field_errors": []
+  }
+}

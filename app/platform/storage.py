@@ -40,14 +40,25 @@ class LocalStorage:
     def __init__(self, base_dir: str | None = None) -> None:
         self.base_dir = base_dir or settings.LOCAL_STORAGE_DIR
 
+    def _contained(self, key: str) -> Path:
+        """The file for `key`, resolved; a key that escapes the storage root (`../`, an absolute
+        path, a symlink out) is refused rather than written or deleted."""
+        base = Path(self.base_dir).resolve()
+        path = (base / key).resolve()
+        if not path.is_relative_to(base) or path == base:
+            raise ValueError("Storage key escapes the storage root.")
+        return path
+
     def save(self, key: str, content: bytes, content_type: str) -> str:
-        path = Path(self.base_dir) / key
+        path = self._contained(key)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
-        return str(path)
+        # The same form as before the containment check (base_dir joined with the key), so URLs
+        # already stored for local files keep their shape.
+        return str(Path(self.base_dir) / key)
 
     def delete(self, key: str) -> None:
-        Path(self.base_dir).joinpath(key).unlink(missing_ok=True)
+        self._contained(key).unlink(missing_ok=True)
 
     # Local files are never mounted or served statically, so every local file is already private.
     def save_private(self, key: str, content: bytes, content_type: str) -> None:
