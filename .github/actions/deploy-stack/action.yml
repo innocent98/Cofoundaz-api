@@ -218,7 +218,21 @@ runs:
           echo "==> [${STACK_ENV}] [2/6] Authenticating to GHCR and pulling by digest"
           printf '%s' "${GHCR_TOKEN}" \
             | docker login ghcr.io -u "${GHCR_USER}" --password-stdin
-          docker pull "${IMAGE_REF}"
+          # Retried: the VPS's link to ghcr.io drops now and then ("connection
+          # reset by peer" mid-layer), which failed two deploys on 2026-12-18.
+          # A pull by digest is idempotent and resumes from the layers it already
+          # has, so a retry is safe. `cmd && break` keeps `set -e` from exiting on
+          # a failed attempt; the last failure still fails the deploy.
+          PULL_TRIES=4
+          for attempt in $(seq 1 "${PULL_TRIES}"); do
+            docker pull "${IMAGE_REF}" && break
+            if [ "${attempt}" -eq "${PULL_TRIES}" ]; then
+              echo "::error::[${STACK_ENV}] docker pull failed ${PULL_TRIES} times; the running stack was not touched"
+              exit 1
+            fi
+            echo "    pull attempt ${attempt} failed; retrying in $((attempt * 10))s"
+            sleep $((attempt * 10))
+          done
 
           echo "==> [${STACK_ENV}] [3/6] Pinning API_IMAGE in .env"
           # The freshly-scp'd .env comes from the committed ciphertext and has no
