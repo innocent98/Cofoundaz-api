@@ -3574,6 +3574,23 @@ within 30 days. FE guide `docs/fe-integration-guide-finance-import.md`. One PR p
 - [x] **FE IMP-1 + IMP-2** — merged FE #318 (`1e2afd1d`, 2026-12-18); walk 49/50 (FE `docs/checklist/finance-import-fe-walk.md`)
   - [ ] FE: use `PUT /sheet` on the Columns step; ledger "Spreadsheet" filter and "Imported" chip
 
+## 🟡 Tools directory (design accepted 2026-12-18, D-TOOL-1..7; spec FE repo `docs/superpowers/specs/2026-12-18-tools-directory-design.md`, FE #320)
+
+A free, staff-curated directory of startup tools: every signed-in user reads it; Featured tools by our team ("by
+Beyric", never "built by Cofoundaz"); Connect for Paystack / Flutterwave; staff manage it in Admin › Tools. FE guide
+`docs/fe-integration-guide-tools.md`.
+
+- [ ] **API A: list, clicks, Admin CRUD, reorder, logo, seeds** (migration `0119_tools`) — branch `feature/tools-api`,
+  PR open (not merged); SOP `docs/sop/2026-12-18-tools-directory-api.md`
+  - [x] `tools` + `tool_clicks`, five seed rows; up/down/up + `alembic check` on a scratch DB
+  - [x] `GET /tools?category=&q=` (any role, no workspace header; featured, order, name; cap 200)
+  - [x] `POST /tools/{id}/click` 204, 60/min per user
+  - [x] Admin (`moderation`): list with 7/30/all click counts, create, patch, hide/show, `PUT /order`, logo (PNG/JPEG/WebP, ≤1 MB, no SVG); reason + audit on every write
+  - [x] validation: https + public host, Connect allow-list, unique slug, name unique ignoring case, maker never names Cofoundaz
+  - [x] unit/API tests (63) + migration tests (2); live journey + 30 captures; FE guide
+  - [ ] CI green on the PR; lead check; merged
+- [ ] **FE A** (FE repo): `/tools`, sidebar RESOURCES item, remove the Marketplace mock, Admin › Tools, walk (6 roles, 1440 and 375)
+
 ## ⬜ Upcoming (from PRD — mapped as we reach each)
 
 - [x] **Module 03 — AI Co-Founder** — *✅ MODULE 03 COMPLETE (owner decision, 2026-09-21)*: Slice 1
@@ -3669,6 +3686,12 @@ follow the established async-upgrade pattern (templated fallback written synchro
       interview-script generation (`POST /validation/scripts/generate`). Both are enqueue-a-job
       seams; v1 enqueues / ships plain CRUD. **In progress with the junior** (handoff + issue
       #62). Brief: `docs/handoff/module-09-validation-hub.md`.
+
+### Tools directory API A follow-ups
+
+- [ ] Adebayo to confirm the seeded price labels for Luran AI and Beyric Note Taker (seeded `paid`)
+- [ ] `DELETE /admin/tools/{id}/logo` (logos can only be replaced today); old logo file is not deleted on replace
+- [ ] Link checking for stale tool URLs (design §7)
 
 ### Module 10 (Marketing Hub) Slice 1 follow-ups
 
