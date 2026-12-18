@@ -97,6 +97,7 @@ sha checked), lock order, `skip_locked` sweep, `ON CONFLICT` predicate.
 - Opus L9: 5.3 matching is greedy in sheet order, not globally optimal (founder can tick rows back in).
 - Opus L10: `charges_cover` is one query per Paystack-named credit; load the day sums once.
 - **nginx body size (proposed, not applied).** `deploy/nginx/conf.d/10-hardening.conf:17` sets a global
+  **Done 2026-12-18:** the `6m` block below is now in both vhosts (follow-up PR to API #286; see `docs/sop/2026-12-18-nginx-upload-limits.md`). It is live once Adebayo applies the nginx files on the server.
   `client_max_body_size 1m`; only `/api/v1/onboarding/logo` raises it (3m). So today the edge returns its JSON 413
   `PAYLOAD_TOO_LARGE` for any statement between 1 and 5 MB, and the app's 5 MB rule never runs. The cap does bound the
   multipart spooling the Opus review asked about. Proposal, in both `sites-available/api.cofoundaz.com.conf` and
