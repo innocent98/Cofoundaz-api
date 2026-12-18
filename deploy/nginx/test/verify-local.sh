@@ -292,6 +292,7 @@ UPLOAD_ROUTES=(
     "/api/v1/workspace/logo 3"
     "/api/v1/sales/leads/import/preview 3"
     "/api/v1/marketing/media 6"
+    "/api/v1/finance/imports 6"
     "/api/v1/legal/compliance-items/00000000-0000-0000-0000-000000000001/proof 11"
     "/api/v1/finance/expenses/00000000-0000-0000-0000-000000000001/receipt 11"
     "/api/v1/legal/advisor-requests/00000000-0000-0000-0000-000000000001/reviewed-draft 16"

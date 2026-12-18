@@ -2925,7 +2925,7 @@ the real application. **No VPS, no DNS, no certificate, no real handshake.** See
       on both hosts. See `docs/sop/2026-12-18-nginx-upload-limits.md`
   - [ ] Adebayo applies on the VPS (`sudo nginx -t`, `sudo systemctl reload nginx`) and the 2 MB curl re-check
         returns 401, not 413
-  - [ ] Add `/api/v1/finance/imports` (`6m`) once API #285 (IMP-B) merges
+  - [x] Add `/api/v1/finance/imports` (`6m`) after API #285 (IMP-B) merged (2026-12-18)
 - [x] Edge rate limiting as a coarse backstop ~15× above the app's per-user budget, in separate
       zones per environment; staging's auth zone deliberately looser so the CD gate cannot 429
       itself

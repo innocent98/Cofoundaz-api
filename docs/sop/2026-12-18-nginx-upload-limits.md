@@ -40,7 +40,7 @@ session (API #285, IMP-B, 5 MB spreadsheets) found it first.
 | `/api/v1/documents/files` | 15 MB, `_MAX_FILE_BYTES` `app/api/v1/endpoints/documents.py:150` (D-DOC-3) | `16m` |
 | `/api/v1/provider/files` | 5/10/15 MB by `purpose`, `app/services/marketplace/files.py:72` | `16m` |
 | `/api/v1/marketplace/files` | 5/10/15 MB by `purpose`, `app/services/marketplace/files.py:72` | `16m` |
-| `/api/v1/finance/imports` | 5 MB (IMP-B, API #285) | **not added**: #285 was still open. Follow-up below |
+| `/api/v1/finance/imports` | 5 MB, `MAX_FILE_BYTES` `app/services/finance/sheet_import/cells.py:11` | `6m` (added 2026-12-18 after #285 merged) |
 
 Found by `grep -rn "UploadFile\|File(" app/api/v1/endpoints/` (11 hits, 11 routes above plus the logo). The two raw
 `request.stream()` routes are the billing and payment webhooks, which cap themselves at 256 KB and stay under the
@@ -133,8 +133,6 @@ Expected `401`. Before the change it printed `413`. A 17 MB body to the same rou
 `verify-local.sh`, then this SOP's table.
 
 ## Follow-ups
-- **`/api/v1/finance/imports` (5 MB, `6m`)**: add it in both vhosts and the harness table once API #285 (IMP-B)
-  merges. #285 documents the need.
 - Any new `UploadFile` route needs its own block. Nothing in CI checks this; a CI check comparing `UploadFile`
   routes to the vhost blocks would catch drift.
 - Lead 32 saw nginx's **HTML** 413 on staging, but the repo's `snippets/json-errors.conf` turns 413 into the app's
