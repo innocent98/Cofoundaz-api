@@ -176,6 +176,9 @@ def test_tools_journey(
     assert _names(r)[:5] == SEEDED
     luran = r.json()["data"]["tools"][0]
     assert luran["featured"] is True and luran["maker"] is None
+    # 0122: seeded tools point at the FE's static logos; Paystack has none yet.
+    logos = {t["slug"]: t["logo_url"] for t in r.json()["data"]["tools"]}
+    assert logos["luran-ai"] == "/tools/logos/luran-ai.png" and logos["paystack"] is None
     assert "cofoundaz" not in r.text.lower()  # D-TOOL-4: nothing claims Cofoundaz built a tool
     capture("tools", "list_founder", r)
     for role, auth in members.items():

@@ -23,6 +23,8 @@ Paystack and Flutterwave also get a **Connect** button that opens `/finance/inte
 
 **Renamed 2026-12-18 (migration `0120_tools_note_taker_name`):** the seeded "Beyric Note Taker" is now **"Note Taker"**. Its slug stays `beyric-note-taker`.
 
+**Seeded logos 2026-12-18 (migration `0122_tools_seed_logos`):** Luran AI, Note Taker, GitHub and Flutterwave have `logo_url` set to `/tools/logos/<slug>.png`, a path on the FE's own origin (files in the FE repo's `public/tools/logos/`). Paystack's is still `null` (initials). A logo staff upload later replaces the path with an absolute URL.
+
 **Maker line removed 2026-12-18 (migration `0121_tools_drop_maker_line`):** Luran AI and Note Taker no longer carry "by Beyric"; `maker` is `null` on both, like every other seeded tool. Both stay `featured: true`. The list captures were refreshed after this change.
 
 ## 2. Founder side
@@ -42,7 +44,7 @@ then name**. At most 200 tools; there is no pagination. Hidden tools never appea
   "data": {
     "tools": [
       {
-        "id": "731e7bd1-6c46-4b10-8fc8-afd94435a0b5",
+        "id": "1b749dfc-7514-4f3b-be33-4ffa7bee907a",
         "slug": "luran-ai",
         "name": "Luran AI",
         "one_liner": "AI customer support agent that answers your customers on WhatsApp and web chat.",
@@ -51,14 +53,14 @@ then name**. At most 200 tools; there is no pagination. Hidden tools never appea
         "category_label": "Customer support",
         "price": "paid",
         "url": "https://www.luranai.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/luran-ai.png",
         "featured": true,
         "maker": null,
         "connect_route": null,
         "earns_commission": false
       },
       {
-        "id": "f227f623-297b-46cc-8da0-3b4cd8f4c792",
+        "id": "e5ca5f31-dd1a-4d0b-a741-c8ded72ce86a",
         "slug": "beyric-note-taker",
         "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
@@ -67,7 +69,7 @@ then name**. At most 200 tools; there is no pagination. Hidden tools never appea
         "category_label": "Meetings & notes",
         "price": "paid",
         "url": "https://notes.beyrictech.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/beyric-note-taker.png",
         "featured": true,
         "maker": null,
         "connect_route": null,
@@ -151,7 +153,7 @@ Signed out, 401 (`list_signed_out_401.json`):
 | `maker` | when not null, show it verbatim as the maker line. No seeded tool has one since `0121`; staff may still set one. Never write "Built by Cofoundaz" anywhere (D-TOOL-4) |
 | `connect_route` | when not null, show **Connect**, which navigates in-app to that route. Today it can only be `/finance/integrations` |
 | `earns_commission` | `true` → "Cofoundaz may earn a commission" on the card (D-TOOL-6) |
-| `logo_url` | `null` → a placeholder (initials). See the logo note in section 3 |
+| `logo_url` | `null` → a placeholder (initials). It is either an absolute URL (an Admin upload, Cloudinary on stage/prod) or, for seeded tools since `0122`, a same-origin path such as `/tools/logos/github.png` served from the FE's `public/` folder: use it as the `<img src>` as is. See the logo note in section 3 |
 | `description` | optional, may be `null` |
 
 ### `POST /api/v1/tools/{id}/click` `{"kind": "visit" | "connect"}`

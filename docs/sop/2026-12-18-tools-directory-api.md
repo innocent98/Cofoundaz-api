@@ -110,3 +110,16 @@ Adebayo asked to rename "Beyric Note Taker" to **"Note Taker"**. Migration `0120
 Adebayo asked to remove "by Beyric" from Luran AI and Note Taker, "just like every other tool". Migration `0121_tools_drop_maker_line` (`alembic/versions/0121_tools_drop_maker_line.py`) sets `maker` to null on those two seeded rows, only while they still say "by Beyric", so a maker line staff typed later is kept. The downgrade puts "by Beyric" back where the line is still empty. Both tools stay Featured (pinned first). The `maker` field, its "no Cofoundaz" validation and the Admin form field are unchanged. The FE already hides the line when `maker` is null, so no FE change was needed.
 
 Tests: `tests/test_tools_drop_maker_line_migration.py` (round trip, staff maker kept); `tests/test_tools_migration.py` and the e2e journey now expect `maker` null on both; the list captures were refreshed. The 0120 test now checks the history rather than "is the head", so later migrations don't break it.
+
+## Seeded logos (2026-12-18)
+
+Adebayo asked for the tools' real logos. FE PR 323 ships four PNGs in `public/tools/logos/<slug>.png`, downloaded with his OK from each tool's own site. Migration `0122_tools_seed_logos` (`alembic/versions/0122_tools_seed_logos.py`) sets `logo_url` to `/tools/logos/<slug>.png` for Luran AI, Note Taker, GitHub and Flutterwave, only where `logo_url` is still null, so an uploaded logo is kept. The downgrade clears only the paths it set.
+
+| Decision | Why |
+|---|---|
+| Same-origin static path, not a storage upload | Works on www, stage, local and fresh databases with no storage service or staff login; the FE renders `logo_url` as the `<img src>` as is |
+| Paystack left out | Its site answers automated requests with 403; it keeps initials until staff upload one in Admin › Tools |
+| Luran AI from its 48 px favicon | The only square image the site serves; soft on high-DPI screens until a bigger file replaces it |
+
+Tests: `tests/test_tools_seed_logos_migration.py` (round trip, uploaded logo kept); the e2e journey checks the Luran path and Paystack's null; list captures refreshed. FE guide notes the two `logo_url` forms.
+

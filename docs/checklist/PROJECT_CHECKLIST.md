@@ -3691,6 +3691,8 @@ follow the established async-upgrade pattern (templated fallback written synchro
 
 - [x] Rename "Beyric Note Taker" to "Note Taker" (Adebayo, 2026-12-18): migration `0120_tools_note_taker_name`
 - [x] Drop the "by Beyric" maker line from Luran AI and Note Taker (Adebayo, 2026-12-18): migration `0121_tools_drop_maker_line`
+- [x] Real logos for Luran AI, Note Taker, GitHub, Flutterwave (Adebayo, 2026-12-18): migration `0122_tools_seed_logos` + FE PR 323 static files
+- [ ] Paystack logo (site blocks automated downloads): upload in Admin › Tools
 - [ ] Adebayo to confirm the seeded price labels for Luran AI and Note Taker (seeded `paid`)
 - [ ] `DELETE /admin/tools/{id}/logo` (logos can only be replaced today); old logo file is not deleted on replace
 - [ ] Link checking for stale tool URLs (design §7)

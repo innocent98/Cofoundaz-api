@@ -2,7 +2,7 @@
   "data": {
     "tools": [
       {
-        "id": "731e7bd1-6c46-4b10-8fc8-afd94435a0b5",
+        "id": "1b749dfc-7514-4f3b-be33-4ffa7bee907a",
         "slug": "luran-ai",
         "name": "Luran AI",
         "one_liner": "AI customer support agent that answers your customers on WhatsApp and web chat.",
@@ -11,14 +11,14 @@
         "category_label": "Customer support",
         "price": "paid",
         "url": "https://www.luranai.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/luran-ai.png",
         "featured": true,
         "maker": null,
         "connect_route": null,
         "earns_commission": false
       },
       {
-        "id": "f227f623-297b-46cc-8da0-3b4cd8f4c792",
+        "id": "e5ca5f31-dd1a-4d0b-a741-c8ded72ce86a",
         "slug": "beyric-note-taker",
         "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
@@ -27,14 +27,14 @@
         "category_label": "Meetings & notes",
         "price": "paid",
         "url": "https://notes.beyrictech.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/beyric-note-taker.png",
         "featured": true,
         "maker": null,
         "connect_route": null,
         "earns_commission": false
       },
       {
-        "id": "359dab11-fb29-41d7-a5a2-4ec13d60a2e9",
+        "id": "70dfc0ac-00c6-4fd7-ad9a-f70c0b9b0a6d",
         "slug": "github",
         "name": "GitHub",
         "one_liner": "Host your code, review changes and run your builds in one place.",
@@ -43,14 +43,14 @@
         "category_label": "Code & development",
         "price": "free_plan",
         "url": "https://github.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/github.png",
         "featured": false,
         "maker": null,
         "connect_route": null,
         "earns_commission": false
       },
       {
-        "id": "a56fe471-76e7-4b3c-bd66-6af3c18c604e",
+        "id": "43e09fed-b70b-4f23-93c0-231dad6ae872",
         "slug": "paystack",
         "name": "Paystack",
         "one_liner": "Accept card, bank transfer and USSD payments, priced per transaction.",
@@ -66,7 +66,7 @@
         "earns_commission": false
       },
       {
-        "id": "20392f3d-dfd6-4837-b71a-8d293d6811a2",
+        "id": "f0ebdda1-b6aa-47c9-9345-e34538bf823b",
         "slug": "flutterwave",
         "name": "Flutterwave",
         "one_liner": "Accept and send payments across Africa, priced per transaction.",
@@ -75,7 +75,7 @@
         "category_label": "Payments",
         "price": "paid",
         "url": "https://flutterwave.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/flutterwave.png",
         "featured": false,
         "maker": null,
         "connect_route": "/finance/integrations",

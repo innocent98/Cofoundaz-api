@@ -2,7 +2,7 @@
   "data": {
     "tools": [
       {
-        "id": "f227f623-297b-46cc-8da0-3b4cd8f4c792",
+        "id": "e5ca5f31-dd1a-4d0b-a741-c8ded72ce86a",
         "slug": "beyric-note-taker",
         "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
@@ -11,7 +11,7 @@
         "category_label": "Meetings & notes",
         "price": "paid",
         "url": "https://notes.beyrictech.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/beyric-note-taker.png",
         "featured": true,
         "maker": null,
         "connect_route": null,
