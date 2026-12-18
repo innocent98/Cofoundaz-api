@@ -25,6 +25,9 @@ Rejected: `dorny/paths-filter` (third-party action; `gh api` does it with the pi
 ## Also fixed in passing
 `Dependency review (PR only)` failed on every PR since the repo went public ("Dependency review is not supported": the Dependency graph is off in repo settings). It now runs only when the variable `ENABLE_CODE_SCANNING=true`. **Adebayo:** turn on Settings > Code security > Dependency graph, then set that variable, and the gate returns.
 
+## Fix 2026-12-18: the gate missed failed shards
+The gate listed `test` (the job that combines coverage) but not `test-shard`. When a shard fails, `test` is **skipped** (its `needs` failed), and the gate treats skipped as fine, so a failing unit test left `CI gate` green. Found on API #285 (shard 1/4 red, gate green, run 50283022301). Fix: `test-shard` added to the gate's `needs` (a matrix job reports `failure` if any leg fails). Rule for later edits: **every job the gate depends on transitively must be in its `needs` directly.**
+
 ## Refreshing `.test_durations`
 Every shard uploads `test-durations-N`. After a big test change, download the four artifacts of a green run, merge, commit:
 
