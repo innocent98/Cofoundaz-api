@@ -1,0 +1,97 @@
+{
+  "data": {
+    "tools": [
+      {
+        "id": "fb537456-c4e0-4d95-a8a8-1de4265caa5b",
+        "slug": "paystack",
+        "name": "Paystack",
+        "one_liner": "Accept card, bank transfer and USSD payments, priced per transaction.",
+        "description": null,
+        "category": "payments",
+        "category_label": "Payments",
+        "price": "paid",
+        "url": "https://paystack.com",
+        "logo_url": null,
+        "featured": false,
+        "maker": null,
+        "connect_route": "/finance/integrations",
+        "earns_commission": false
+      },
+      {
+        "id": "528aa03f-e73c-4c8b-a2f0-a66884e482c6",
+        "slug": "flutterwave",
+        "name": "Flutterwave",
+        "one_liner": "Accept and send payments across Africa, priced per transaction.",
+        "description": null,
+        "category": "payments",
+        "category_label": "Payments",
+        "price": "paid",
+        "url": "https://flutterwave.com",
+        "logo_url": null,
+        "featured": false,
+        "maker": null,
+        "connect_route": "/finance/integrations",
+        "earns_commission": false
+      }
+    ],
+    "categories": [
+      {
+        "key": "accounting_finance",
+        "label": "Accounting & finance"
+      },
+      {
+        "key": "payments",
+        "label": "Payments"
+      },
+      {
+        "key": "banking",
+        "label": "Banking"
+      },
+      {
+        "key": "code_development",
+        "label": "Code & development"
+      },
+      {
+        "key": "design",
+        "label": "Design"
+      },
+      {
+        "key": "marketing",
+        "label": "Marketing"
+      },
+      {
+        "key": "sales_crm",
+        "label": "Sales & CRM"
+      },
+      {
+        "key": "customer_support",
+        "label": "Customer support"
+      },
+      {
+        "key": "meetings_notes",
+        "label": "Meetings & notes"
+      },
+      {
+        "key": "productivity",
+        "label": "Productivity"
+      },
+      {
+        "key": "legal_compliance",
+        "label": "Legal & compliance"
+      },
+      {
+        "key": "hr_payroll",
+        "label": "HR & payroll"
+      },
+      {
+        "key": "hosting_cloud",
+        "label": "Hosting & cloud"
+      },
+      {
+        "key": "ai",
+        "label": "AI"
+      }
+    ]
+  },
+  "meta": null
+}

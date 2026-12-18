@@ -1,0 +1,157 @@
+{
+  "data": {
+    "tools": [
+      {
+        "id": "77e0aeec-54b4-45d0-a319-1e89ec0211b5",
+        "slug": "luran-ai",
+        "name": "Luran AI",
+        "one_liner": "AI customer support agent that answers your customers on WhatsApp and web chat.",
+        "description": null,
+        "category": "customer_support",
+        "category_label": "Customer support",
+        "price": "paid",
+        "url": "https://www.luranai.com",
+        "logo_url": null,
+        "featured": true,
+        "maker": "by Beyric",
+        "connect_route": null,
+        "earns_commission": false,
+        "sort_order": 0,
+        "active": true,
+        "created_at": "2026-12-18T16:26:37.087575+00:00",
+        "updated_at": "2026-12-18T16:26:37.087575+00:00",
+        "clicks": {
+          "last_7_days": 0,
+          "last_30_days": 0,
+          "all_time": 0
+        }
+      },
+      {
+        "id": "638e72e8-f6b9-49f0-bcb0-c771438b5a1f",
+        "slug": "beyric-note-taker",
+        "name": "Beyric Note Taker",
+        "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
+        "description": null,
+        "category": "meetings_notes",
+        "category_label": "Meetings & notes",
+        "price": "paid",
+        "url": "https://notes.beyrictech.com",
+        "logo_url": null,
+        "featured": true,
+        "maker": "by Beyric",
+        "connect_route": null,
+        "earns_commission": false,
+        "sort_order": 1,
+        "active": true,
+        "created_at": "2026-12-18T16:26:37.087575+00:00",
+        "updated_at": "2026-12-18T16:26:37.087575+00:00",
+        "clicks": {
+          "last_7_days": 0,
+          "last_30_days": 0,
+          "all_time": 0
+        }
+      },
+      {
+        "id": "7c836a0b-713a-4a15-9ac7-94098aa85a31",
+        "slug": "linear-de2c01",
+        "name": "Linear de2c01",
+        "one_liner": "Track issues and plan sprints with your team.",
+        "description": "Issue tracking built for small product teams.",
+        "category": "productivity",
+        "category_label": "Productivity",
+        "price": "paid",
+        "url": "https://linear.app",
+        "logo_url": "var/storage/tools/7c836a0b-713a-4a15-9ac7-94098aa85a31/6a745f821a9a411bb8ed2bb5b5d771c6.png",
+        "featured": false,
+        "maker": "by Linear Orbit",
+        "connect_route": null,
+        "earns_commission": true,
+        "sort_order": 2,
+        "active": true,
+        "created_at": "2026-12-18T16:27:02.219294+00:00",
+        "updated_at": "2026-12-18T16:27:02.438813+00:00",
+        "clicks": {
+          "last_7_days": 0,
+          "last_30_days": 0,
+          "all_time": 0
+        }
+      },
+      {
+        "id": "28cb2e73-1221-4ed7-b8df-9bdccdfb2ee9",
+        "slug": "github",
+        "name": "GitHub",
+        "one_liner": "Host your code, review changes and run your builds in one place.",
+        "description": null,
+        "category": "code_development",
+        "category_label": "Code & development",
+        "price": "free_plan",
+        "url": "https://github.com",
+        "logo_url": null,
+        "featured": false,
+        "maker": null,
+        "connect_route": null,
+        "earns_commission": false,
+        "sort_order": 3,
+        "active": true,
+        "created_at": "2026-12-18T16:26:37.087575+00:00",
+        "updated_at": "2026-12-18T16:27:02.438813+00:00",
+        "clicks": {
+          "last_7_days": 1,
+          "last_30_days": 1,
+          "all_time": 1
+        }
+      },
+      {
+        "id": "fb537456-c4e0-4d95-a8a8-1de4265caa5b",
+        "slug": "paystack",
+        "name": "Paystack",
+        "one_liner": "Accept card, bank transfer and USSD payments, priced per transaction.",
+        "description": null,
+        "category": "payments",
+        "category_label": "Payments",
+        "price": "paid",
+        "url": "https://paystack.com",
+        "logo_url": null,
+        "featured": false,
+        "maker": null,
+        "connect_route": "/finance/integrations",
+        "earns_commission": false,
+        "sort_order": 4,
+        "active": true,
+        "created_at": "2026-12-18T16:26:37.087575+00:00",
+        "updated_at": "2026-12-18T16:27:02.438813+00:00",
+        "clicks": {
+          "last_7_days": 2,
+          "last_30_days": 2,
+          "all_time": 2
+        }
+      },
+      {
+        "id": "528aa03f-e73c-4c8b-a2f0-a66884e482c6",
+        "slug": "flutterwave",
+        "name": "Flutterwave",
+        "one_liner": "Accept and send payments across Africa, priced per transaction.",
+        "description": null,
+        "category": "payments",
+        "category_label": "Payments",
+        "price": "paid",
+        "url": "https://flutterwave.com",
+        "logo_url": null,
+        "featured": false,
+        "maker": null,
+        "connect_route": "/finance/integrations",
+        "earns_commission": false,
+        "sort_order": 5,
+        "active": true,
+        "created_at": "2026-12-18T16:26:37.087575+00:00",
+        "updated_at": "2026-12-18T16:27:02.438813+00:00",
+        "clicks": {
+          "last_7_days": 0,
+          "last_30_days": 0,
+          "all_time": 0
+        }
+      }
+    ]
+  },
+  "meta": null
+}

@@ -468,3 +468,10 @@ def test_logo_needs_a_reason_and_a_real_tool(client, db):
     assert r.status_code == 422
     r = client.post(f"{A}/{uuid.uuid4()}/logo", files=files, data={"reason": REASON}, headers=h)
     assert r.status_code == 404
+
+
+def test_field_messages_read_as_written(client, db):
+    r = client.post(A, json=new_tool(url="http://linear.app"), headers=moderator(db))
+    assert r.json()["error"]["field_errors"] == [
+        {"field": "url", "message": "The link must start with https://."}
+    ]

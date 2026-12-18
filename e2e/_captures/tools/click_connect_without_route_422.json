@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "TOOL_HAS_NO_CONNECT",
+    "message": "This tool has no Connect button.",
+    "field_errors": []
+  }
+}

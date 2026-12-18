@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Logo must be a PNG, JPG or WebP image.",
+    "field_errors": []
+  }
+}

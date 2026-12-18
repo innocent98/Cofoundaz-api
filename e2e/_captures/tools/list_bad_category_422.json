@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Please check the highlighted fields.",
+    "field_errors": [
+      {
+        "field": "query.category",
+        "message": "Input should be 'accounting_finance', 'payments', 'banking', 'code_development', 'design', 'marketing', 'sales_crm', 'customer_support', 'meetings_notes', 'productivity', 'legal_compliance', 'hr_payroll', 'hosting_cloud' or 'ai'"
+      }
+    ]
+  }
+}

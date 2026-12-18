@@ -11,6 +11,7 @@ from typing import Annotated
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic_core import PydanticCustomError
 
 from app.db.models.enums import ToolCategory, ToolClickKind, ToolPrice
 from app.schemas.staff import Reason
@@ -30,34 +31,39 @@ Url = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_
 Slug = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 
 
+def _invalid(message: str) -> PydanticCustomError:
+    """A field error whose message reaches the FE as written (no "Value error, " prefix)."""
+    return PydanticCustomError("tool_field", message)
+
+
 def check_public_https_url(value: str) -> str:
     """`https://` with a public host: no other scheme, no credentials, no IP that isn't globally
     routable, no `localhost` or private-network suffix, and a dotted host name."""
     parts = urlsplit(value)
     if parts.scheme.lower() != "https":
-        raise ValueError("The link must start with https://.")
+        raise _invalid("The link must start with https://.")
     if parts.username is not None or parts.password is not None:
-        raise ValueError("The link can't carry a username or password.")
+        raise _invalid("The link can't carry a username or password.")
     host = (parts.hostname or "").rstrip(".").lower()
     if not host:
-        raise ValueError("The link needs a website address after https://.")
+        raise _invalid("The link needs a website address after https://.")
     try:
         ip = ipaddress.ip_address(host)
     except ValueError:
         ip = None
     if ip is not None:
         if not ip.is_global:
-            raise ValueError("The link must point to a public website.")
+            raise _invalid("The link must point to a public website.")
         return value
     if host == "localhost" or host.endswith(_PRIVATE_SUFFIXES) or "." not in host:
-        raise ValueError("The link must point to a public website.")
+        raise _invalid("The link must point to a public website.")
     return value
 
 
 def _check_connect(value: str | None) -> str | None:
     if value is not None and value not in CONNECT_ROUTES:
         allowed = ", ".join(CONNECT_ROUTES)
-        raise ValueError(f"Connect can only open one of: {allowed}.")
+        raise _invalid(f"Connect can only open one of: {allowed}.")
     return value
 
 
@@ -66,13 +72,13 @@ def _check_maker(value: str | None) -> str | None:
         return None
     # D-TOOL-4: tools are made by people on our team, never "built by Cofoundaz".
     if "cofoundaz" in value.lower():
-        raise ValueError("The maker line can't name Cofoundaz as the maker.")
+        raise _invalid("The maker line can't name Cofoundaz as the maker.")
     return value
 
 
 def _check_slug(value: str | None) -> str | None:
     if value is not None and not _SLUG.match(value):
-        raise ValueError("Use lowercase letters, numbers and single hyphens.")
+        raise _invalid("Use lowercase letters, numbers and single hyphens.")
     return value
 
 

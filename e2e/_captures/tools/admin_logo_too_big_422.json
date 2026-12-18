@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Logo must be 1 MB or smaller.",
+    "field_errors": []
+  }
+}
