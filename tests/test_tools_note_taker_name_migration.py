@@ -32,10 +32,11 @@ def _set_name(name: str) -> None:
         )
 
 
-def test_single_head_is_the_rename():
+def test_single_head_includes_the_revision():
     heads = _alembic("heads")
     assert heads.returncode == 0, heads.stderr
-    assert heads.stdout.count("(head)") == 1 and REVISION in heads.stdout
+    assert heads.stdout.count("(head)") == 1
+    assert REVISION in _alembic("history").stdout
 
 
 def test_rename_round_trip_and_staff_names_are_kept():

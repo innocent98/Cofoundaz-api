@@ -2,7 +2,7 @@
   "data": {
     "tools": [
       {
-        "id": "fb537456-c4e0-4d95-a8a8-1de4265caa5b",
+        "id": "43e09fed-b70b-4f23-93c0-231dad6ae872",
         "slug": "paystack",
         "name": "Paystack",
         "one_liner": "Accept card, bank transfer and USSD payments, priced per transaction.",
@@ -18,7 +18,7 @@
         "earns_commission": false
       },
       {
-        "id": "528aa03f-e73c-4c8b-a2f0-a66884e482c6",
+        "id": "f0ebdda1-b6aa-47c9-9345-e34538bf823b",
         "slug": "flutterwave",
         "name": "Flutterwave",
         "one_liner": "Accept and send payments across Africa, priced per transaction.",
@@ -27,7 +27,7 @@
         "category_label": "Payments",
         "price": "paid",
         "url": "https://flutterwave.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/flutterwave.png",
         "featured": false,
         "maker": null,
         "connect_route": "/finance/integrations",

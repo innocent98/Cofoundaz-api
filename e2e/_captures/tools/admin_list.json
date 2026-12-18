@@ -2,7 +2,7 @@
   "data": {
     "tools": [
       {
-        "id": "ae0fcfd8-bc4a-4370-8160-c0794d520c0a",
+        "id": "1b749dfc-7514-4f3b-be33-4ffa7bee907a",
         "slug": "luran-ai",
         "name": "Luran AI",
         "one_liner": "AI customer support agent that answers your customers on WhatsApp and web chat.",
@@ -11,15 +11,15 @@
         "category_label": "Customer support",
         "price": "paid",
         "url": "https://www.luranai.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/luran-ai.png",
         "featured": true,
-        "maker": "by Beyric",
+        "maker": null,
         "connect_route": null,
         "earns_commission": false,
         "sort_order": 0,
         "active": true,
-        "created_at": "2026-12-18T19:07:43.423465+00:00",
-        "updated_at": "2026-12-18T19:07:43.423465+00:00",
+        "created_at": "2026-12-18T21:02:30.434104+00:00",
+        "updated_at": "2026-12-18T21:02:30.434104+00:00",
         "clicks": {
           "last_7_days": 0,
           "last_30_days": 0,
@@ -27,7 +27,7 @@
         }
       },
       {
-        "id": "5620d36a-4928-481f-8241-e9deeb907594",
+        "id": "e5ca5f31-dd1a-4d0b-a741-c8ded72ce86a",
         "slug": "beyric-note-taker",
         "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
@@ -36,15 +36,15 @@
         "category_label": "Meetings & notes",
         "price": "paid",
         "url": "https://notes.beyrictech.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/beyric-note-taker.png",
         "featured": true,
-        "maker": "by Beyric",
+        "maker": null,
         "connect_route": null,
         "earns_commission": false,
         "sort_order": 1,
         "active": true,
-        "created_at": "2026-12-18T19:07:43.423465+00:00",
-        "updated_at": "2026-12-18T19:07:43.423465+00:00",
+        "created_at": "2026-12-18T21:02:30.434104+00:00",
+        "updated_at": "2026-12-18T21:02:30.434104+00:00",
         "clicks": {
           "last_7_days": 0,
           "last_30_days": 0,
@@ -52,7 +52,7 @@
         }
       },
       {
-        "id": "c4f07e60-e784-41c6-91a2-802795d5d925",
+        "id": "70dfc0ac-00c6-4fd7-ad9a-f70c0b9b0a6d",
         "slug": "github",
         "name": "GitHub",
         "one_liner": "Host your code, review changes and run your builds in one place.",
@@ -61,15 +61,15 @@
         "category_label": "Code & development",
         "price": "free_plan",
         "url": "https://github.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/github.png",
         "featured": false,
         "maker": null,
         "connect_route": null,
         "earns_commission": false,
         "sort_order": 2,
         "active": true,
-        "created_at": "2026-12-18T19:07:43.423465+00:00",
-        "updated_at": "2026-12-18T19:07:43.423465+00:00",
+        "created_at": "2026-12-18T21:02:30.434104+00:00",
+        "updated_at": "2026-12-18T21:02:30.434104+00:00",
         "clicks": {
           "last_7_days": 1,
           "last_30_days": 1,
@@ -77,7 +77,7 @@
         }
       },
       {
-        "id": "5c0e5c31-a53d-437a-8f18-b61689094979",
+        "id": "43e09fed-b70b-4f23-93c0-231dad6ae872",
         "slug": "paystack",
         "name": "Paystack",
         "one_liner": "Accept card, bank transfer and USSD payments, priced per transaction.",
@@ -93,8 +93,8 @@
         "earns_commission": false,
         "sort_order": 3,
         "active": true,
-        "created_at": "2026-12-18T19:07:43.423465+00:00",
-        "updated_at": "2026-12-18T19:07:43.423465+00:00",
+        "created_at": "2026-12-18T21:02:30.434104+00:00",
+        "updated_at": "2026-12-18T21:02:30.434104+00:00",
         "clicks": {
           "last_7_days": 2,
           "last_30_days": 2,
@@ -102,7 +102,7 @@
         }
       },
       {
-        "id": "19a82eb8-4ed9-4c94-b1b8-d090c0c94e8c",
+        "id": "f0ebdda1-b6aa-47c9-9345-e34538bf823b",
         "slug": "flutterwave",
         "name": "Flutterwave",
         "one_liner": "Accept and send payments across Africa, priced per transaction.",
@@ -111,15 +111,15 @@
         "category_label": "Payments",
         "price": "paid",
         "url": "https://flutterwave.com",
-        "logo_url": null,
+        "logo_url": "/tools/logos/flutterwave.png",
         "featured": false,
         "maker": null,
         "connect_route": "/finance/integrations",
         "earns_commission": false,
         "sort_order": 4,
         "active": true,
-        "created_at": "2026-12-18T19:07:43.423465+00:00",
-        "updated_at": "2026-12-18T19:07:43.423465+00:00",
+        "created_at": "2026-12-18T21:02:30.434104+00:00",
+        "updated_at": "2026-12-18T21:02:30.434104+00:00",
         "clicks": {
           "last_7_days": 0,
           "last_30_days": 0,
