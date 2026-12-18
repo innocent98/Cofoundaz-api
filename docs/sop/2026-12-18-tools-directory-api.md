@@ -36,7 +36,8 @@ slice (`/tools`, Admin › Tools, removing the Marketplace mock) comes next, in 
 | Audit | `tools.tool.created`, `.updated` (details: changed fields), `.hidden`, `.shown`, `.logo_updated`, `tools.order.updated` (details: ids); all with the reason, actor, IP and user agent | "Every write asks for a reason" (design §6) |
 | Reason | `Reason` from `app/schemas/staff.py` (10-500 chars); on the multipart logo route it is a form field validated the same way | Same rule as the rest of Admin; no step-up code, because nothing here is destructive |
 | Reorder | `PUT /admin/tools/order` takes every id once (hidden included) or 422 `TOOL_ORDER_MISMATCH`; positions 0..n-1 under `FOR UPDATE` | A partial list is ambiguous; a stale page refetches |
-| Logo | PNG / JPEG / WebP by declared type and magic bytes (WebP also checks `WEBP` at byte 8), ≤1 MB streamed, `get_storage().save("tools/{id}/{hex}.ext")`; no SVG | Copy of `POST /workspace/logo`, stricter; 1 MB stays under nginx's limit |
+| Logo | PNG / JPEG / WebP by declared type and magic bytes (WebP also checks `WEBP` at byte 8), ≤1 MB streamed, `get_storage().save("tools/{id}/{hex}.ext")` with the id taken from the stored row, not the URL; no SVG | Copy of `POST /workspace/logo`, stricter; 1 MB stays under nginx's limit |
+| Local storage containment | `LocalStorage.save` and `delete` resolve `base_dir / key` and raise `ValueError` for anything outside the root (`../`, absolute, symlink out, the root itself). `save` still returns `base_dir/key` unresolved | Defence in depth for every caller; clears CodeQL `py/path-injection` (alerts 339, 340). The return form is unchanged so stored local URLs keep their shape |
 
 Rejected: DNS resolution in the URL check (slow, flaky, and the API never fetches the URL); a native Postgres enum
 (a migration per new category); a separate table for categories (the design fixes the list); step-up codes on these
@@ -50,6 +51,7 @@ writes (not destructive, unlike unlist or remove).
 | Models | `app/db/models/tool.py` (`Tool`, `ToolClick`); `app/db/models/enums.py` (`ToolCategory`, `ToolPrice`, `ToolClickKind`); registered in `app/db/models/__init__.py` |
 | Bodies and checks | `app/schemas/tools.py` (`CONNECT_ROUTES`, `check_public_https_url`) |
 | Service | `app/services/tools.py` |
+| Storage | `app/platform/storage.py` (`LocalStorage._contained`); tests in `tests/platform/test_storage.py` |
 | Routes | `app/api/v1/endpoints/tools.py` (`/tools`), `app/api/v1/endpoints/admin_tools.py` (`/admin/tools`, not in the schema); registered in `app/api/v1/api.py` |
 | Tests | `tests/api/test_tools.py` (63), `tests/test_tools_migration.py` (2) |
 | Live journey | `e2e/test_tools.py::test_tools_journey`, captures `e2e/_captures/tools/*.json` |

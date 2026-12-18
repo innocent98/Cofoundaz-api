@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+import pytest
+
 from app.platform.storage import CloudinaryStorage, LocalStorage, get_storage
 
 
@@ -17,6 +19,28 @@ def test_local_storage_save_then_delete(tmp_path):
     s.delete("docs/x/a.txt")
     assert not (tmp_path / "docs/x/a.txt").exists()
     s.delete("docs/x/a.txt")  # idempotent: no error if already gone
+
+
+@pytest.mark.parametrize("key", ["../escape.png", "logos/../../escape.png", "/etc/passwd", "", "."])
+def test_local_storage_refuses_keys_outside_the_root(tmp_path, key):
+    root = tmp_path / "root"
+    s = LocalStorage(base_dir=str(root))
+    with pytest.raises(ValueError, match="escapes the storage root"):
+        s.save(key, b"bytes", "image/png")
+    with pytest.raises(ValueError, match="escapes the storage root"):
+        s.delete(key)
+    assert not (tmp_path / "escape.png").exists()
+
+
+def test_local_storage_refuses_a_symlink_out_of_the_root(tmp_path):
+    root, outside = tmp_path / "root", tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    (root / "link").symlink_to(outside, target_is_directory=True)
+    s = LocalStorage(base_dir=str(root))
+    with pytest.raises(ValueError):
+        s.save("link/x.png", b"bytes", "image/png")
+    assert not (outside / "x.png").exists()
 
 
 def test_get_storage_selects_backend(monkeypatch):

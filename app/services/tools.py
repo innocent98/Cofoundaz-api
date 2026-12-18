@@ -380,5 +380,5 @@ def set_logo(
     return tool
 
 
-def exists_or_404(db: Session, tool_id: uuid.UUID) -> None:
-    _get(db, tool_id)
+def get_or_404(db: Session, tool_id: uuid.UUID) -> Tool:
+    return _get(db, tool_id)

@@ -109,7 +109,7 @@ async def upload_tool_logo(
         checked = ToolReasonRequest(reason=reason)
     except ValidationError as exc:
         raise AppError("VALIDATION_ERROR", "Give a reason of 10 to 500 characters.", 422) from exc
-    svc.exists_or_404(db, tool_id)
+    tool = svc.get_or_404(db, tool_id)
     if file.content_type not in _LOGO_TYPES:
         raise AppError("VALIDATION_ERROR", "Logo must be a PNG, JPG or WebP image.", 422)
     content = b""
@@ -119,9 +119,10 @@ async def upload_tool_logo(
             raise AppError("VALIDATION_ERROR", "Logo must be 1 MB or smaller.", 422)
     if not _is_image(content, file.content_type):
         raise AppError("VALIDATION_ERROR", "That file isn't a valid image.", 422)
-    key = f"tools/{tool_id}/{uuid.uuid4().hex}.{_LOGO_TYPES[file.content_type]}"
+    # The key is built from the stored row's id, never from the URL's path parameter.
+    key = f"tools/{tool.id}/{uuid.uuid4().hex}.{_LOGO_TYPES[file.content_type]}"
     url = get_storage().save(key, content, file.content_type)
     ip, ua = _client(request)
-    svc.set_logo(db, ctx, tool_id, url, reason=checked.reason, ip=ip, ua=ua)
+    svc.set_logo(db, ctx, tool.id, url, reason=checked.reason, ip=ip, ua=ua)
     db.commit()
-    return success_response(svc.detail(db, tool_id))
+    return success_response(svc.detail(db, tool.id))
