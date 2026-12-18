@@ -16,6 +16,7 @@ from app.api.v1.endpoints import (
     dashboard,
     documents,
     finance,
+    finance_imports,
     finance_integrations,
     flags,
     funding,
@@ -110,6 +111,7 @@ api_router.include_router(
 )
 api_router.include_router(finance.router, prefix="/finance", tags=["finance"])
 api_router.include_router(finance_integrations.router, prefix="/finance", tags=["finance"])
+api_router.include_router(finance_imports.router, prefix="/finance", tags=["finance"])
 api_router.include_router(payment_webhooks.router, prefix="/webhooks", tags=["webhooks"])
 api_router.include_router(ai.router, prefix="/ai", tags=["ai"])
 api_router.include_router(validation.router, prefix="/validation", tags=["validation"])

@@ -60,6 +60,7 @@ from app.db.models.expense import Expense  # noqa: F401
 from app.db.models.feature_flag import FeatureFlag  # noqa: F401
 from app.db.models.finance import Transaction  # noqa: F401
 from app.db.models.finance_connection import FinanceConnection, ProviderEvent  # noqa: F401
+from app.db.models.finance_import import FinanceImportBatch, FinanceImportProfile  # noqa: F401
 from app.db.models.finance_runway import FinanceRunwaySettings  # noqa: F401
 from app.db.models.financial_model import FinancialModel  # noqa: F401
 from app.db.models.funding import FundingRound, Investor, InvestorEvent  # noqa: F401

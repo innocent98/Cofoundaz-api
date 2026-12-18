@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "IMPORT_TOO_MANY_ROWS",
+    "message": "This file has 5,001 rows; the most we can import at once is 5,000. Split it into smaller files (for example one per quarter) and upload each.",
+    "field_errors": [],
+    "rows": 5001,
+    "max_rows": 5000
+  }
+}

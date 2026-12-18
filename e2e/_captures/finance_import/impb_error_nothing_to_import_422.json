@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "IMPORT_NOTHING_TO_IMPORT",
+    "message": "No rows are ticked to import.",
+    "field_errors": []
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "data": {
+    "id": "ec191bc8-c238-4787-8c7d-34bb6eed83ca",
+    "status": "imported",
+    "filename": "access-statement.csv",
+    "file_kind": "csv",
+    "size_bytes": 527,
+    "file_retained": true,
+    "sheets": [],
+    "sheet": null,
+    "header_row": 4,
+    "account_label": "Access current",
+    "profile": {
+      "id": "b9ef62d0-b2b0-4b94-949f-7a5c6e517890",
+      "label": "Access current"
+    },
+    "summary": {
+      "rows": 9,
+      "added": 4,
+      "by_status": {
+        "ok": 4,
+        "error": 2,
+        "skipped": 2,
+        "already_imported": 0,
+        "matches_existing": 1,
+        "possible_duplicate": 0
+      },
+      "date_order": {
+        "mixed": false,
+        "order": "dmy",
+        "decided": true
+      },
+      "empty_rows": 0,
+      "money_in_minor": 34000000,
+      "money_out_minor": 1000000,
+      "paystack_payouts": 0,
+      "duplicates_at_confirm": 0
+    },
+    "date_from": "2026-12-13",
+    "date_to": "2026-12-16",
+    "created_by": {
+      "id": "132141d0-9256-42ba-a773-52e4b9b3ed01",
+      "name": "Ada Founder"
+    },
+    "created_at": "2026-12-18T10:49:52.286072+00:00",
+    "draft_expires_at": null,
+    "imported_at": "2026-12-18T10:49:52.446424+00:00",
+    "undo_until": "2027-01-17T10:49:52.446424+00:00",
+    "undone_at": null,
+    "undone_by": null,
+    "undo": {
+      "allowed": true,
+      "rows": 4,
+      "recategorised_rows": 1
+    }
+  },
+  "meta": null
+}

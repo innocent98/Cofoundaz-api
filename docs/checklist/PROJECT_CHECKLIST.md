@@ -3541,21 +3541,26 @@ within 30 days. FE guide `docs/fe-integration-guide-finance-import.md`. One PR p
   - [x] one cap `LEDGER_MAX_MINOR` (₦100bn in #283; lowered to ₦10bn in IMP-A after review) in schemas, invoice totals, provider importer, funding record
   - [x] downgrade refuses while a row exceeds INTEGER; up/down/up + `alembic check` on a scratch DB
   - [x] live journey + FE guide section 1; FE `toMinor` checked (safe-integer guard, no change)
-- [ ] **API IMP-A: parsers** (no endpoints, no migration) — branch `feature/finance-import-a` stacked on IMP-0;
-  SOP `docs/sop/2026-12-17-finance-import-parsers.md` (2026-12-17, PR open; rebased on develop after #283 merged `0009c873`)
+- [x] **API IMP-A: parsers** (no endpoints, no migration) — merged #284 (`8388d942`, 2026-12-18);
+  SOP `docs/sop/2026-12-17-finance-import-parsers.md`
   - [x] bounded stdlib XLSX reader (zip entry/size/ratio caps, streamed byte count, no DTD, rels inside `xl/`, cached formula values, 1900/1904 serials)
   - [x] CSV reader (UTF-8/BOM then cp1252, NUL refused, delimiter sniff, field size limit)
   - [x] dates (dmy/mdy column vote, month names, ISO, serials, sanity window), amounts (Decimal, CR/DR, brackets, naira only, cap)
   - [x] skip rules (empty, repeated header, summary, continuation lines), header detection, mapping suggestion, fingerprint
   - [x] hostile and bank-shaped fixtures built in tests (221 tests)
   - [x] lead Opus review (no HIGH; M1 flat-memory walk, M2 sheet cap, L1 no truncation, L2 ₦10bn cap fixed; 2026-12-17)
-- [ ] **API IMP-B: batches, preview, confirm** (migration `finance_imports`)
-  - [ ] batches + profiles tables, `spreadsheet` source, `import_batch_id`, `uq_transactions_startup_sheet_ref`
-  - [ ] upload (sniff, scan, private storage, 5 MB, 5,000 rows), mapping, preview, rows, confirm, list, get, discard
-  - [ ] dedupe 5.1 exact / 5.2 possible duplicate / 5.3 other sources (count-aware); categorisation + payout tagging
-  - [ ] preview token, advisory lock + `FOR UPDATE`, audit, runway refresh, rate limit; roles F, TM, accountant
-- [ ] **API IMP-C: undo, housekeeping, profiles**
-  - [ ] undo within 30 days; draft expiry 24 h; file purge after the undo window; profiles list/delete
+- [ ] **API IMP-B: batches, preview, confirm, undo, purge** (migration `0118_finance_imports`) — branch
+  `feature/finance-import-b`, PR open (2026-12-18); SOP `docs/sop/2026-12-18-finance-import-batches.md`. Lead 32 folded
+  IMP-C's undo, housekeeping and profiles into this slice.
+  - [x] batches + profiles tables, `spreadsheet` source, `import_batch_id`, `uq_transactions_startup_sheet_ref`
+  - [x] upload (sniff, scan, private storage, 5 MB, 5,000 rows), mapping, preview, rows, confirm, list, get, discard
+  - [x] dedupe 5.1 exact / 5.2 possible duplicate / 5.3 other sources (count-aware); categorisation + payout tagging
+  - [x] preview token, advisory lock + `FOR UPDATE`, audit, runway refresh, rate limit; roles F, TM, accountant
+  - [x] undo within 30 days; draft expiry 24 h; file purge after the undo window (hourly job); profiles list/delete
+  - [x] parsing runs in the threadpool (all routes are `def`); ledger XLSX export keeps narrations as text
+  - [x] live journey + FE guide section 3 (captures `e2e/_captures/finance_import/impb_*.json`)
+  - [ ] Opus review (auth, IDOR, races, dedupe, purge) and fixes; CI green; merged
+- [x] **API IMP-C** folded into IMP-B (above) on lead 32's scope, 2026-12-18
 - [ ] **FE IMP-1** (after IMP-B merged) and **FE IMP-2** (after IMP-C)
 
 ## ⬜ Upcoming (from PRD — mapped as we reach each)

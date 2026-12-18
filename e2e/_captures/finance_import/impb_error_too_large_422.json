@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "IMPORT_FILE_TOO_LARGE",
+    "message": "The file must be 5 MB or smaller. Split it into smaller files (for example one per quarter) and upload each.",
+    "field_errors": []
+  }
+}

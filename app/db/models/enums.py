@@ -478,6 +478,8 @@ class TransactionSource(enum.StrEnum):
     flutterwave = "flutterwave"
     invoice = "invoice"
     expense = "expense"
+    # An uploaded statement (finance spreadsheet import, D-FIN-IMP-9). 11 chars: fits length=12.
+    spreadsheet = "spreadsheet"
 
 
 class ConnectionStatus(enum.StrEnum):
