@@ -67,72 +67,77 @@ real paths, a stub backend on 18000/18001):
   failed) with the same stub. They come from the local harness environment, not from this change.
 - Not verified: anything on the real VPS. That needs the steps below.
 
+## What is actually live (2026-12-18, read from the server)
+
+**The server does not run the repo's nginx files.** Lead 32 read the VPS (`vmi3513172`, `169.58.188.170`, where
+`api`, `staging-api`, `stage` and `www` all resolve) over SSH on 2026-12-18:
+
+| Repo assumption | What the server has |
+|---|---|
+| `sites-available/api.cofoundaz.com.conf` + `staging-api.cofoundaz.com.conf` | **one** Certbot-managed file, `/etc/nginx/sites-available/cofoundaz` (both API hosts plus `waiting.cofoundaz.com`), enabled by symlink |
+| `conf.d/10-hardening.conf`, `snippets/cofoundaz/*` (JSON errors, rate zones, headers) | `conf.d/` is empty; none of the repo snippets are installed |
+| `/opt/cofoundaz-staging` is a git checkout | it is not (`git fetch` fails), so the earlier "git show FETCH_HEAD" steps could never work |
+| per-route `location` blocks | each API host is a single `location /` proxying to `127.0.0.1:8000` (prod) / `:8001` (staging) |
+| no limit → 1 MB | true: no `client_max_body_size` anywhere, so nginx's default 1 MB applied to every upload |
+
+So the per-route vhosts in this PR's repo files are **not** what was applied. What was applied is the smallest
+change that fixes uploads on the real file: one line, `client_max_body_size 16m;` (the largest app cap, Documents
+15 MB), after each `server_name api.cofoundaz.com;` / `server_name staging-api.cofoundaz.com;`. It lands in the two
+HTTPS blocks and, harmlessly, the two port-80 redirect blocks (4 lines). It is in the Cofoundaz file only, not
+`conf.d/`, because that would raise the limit for the other sites on this VPS too. Each route's own smaller cap is
+still enforced by the app.
+
+**Live result (2026-12-18, after Adebayo's reload):**
+
+| Probe (unauthenticated) | Before | After |
+|---|---|---|
+| 2 MB of zeros → staging `/documents/files` and `/finance/imports` | 413 (nginx) | **400** `{"detail":"There was an error parsing the body"}`: the app (zeros are not valid multipart) |
+| a small valid multipart → staging `/finance/imports` | 401 | 401 `{"error":{"code":"UNAUTHORIZED","message":"Not authenticated.","field_errors":[]}}` |
+| 17 MB → staging `/finance/imports` | 413 | **413**, nginx's **HTML** page (`content-type: text/html`), not the repo's JSON envelope |
+| 2 MB → prod `api.cofoundaz.com/...` | | 404: the prod API image predates these routes (prod API not launched), not nginx |
+
 ## Operate / roll back
-Adebayo runs these on the VPS after this PR merges into `develop`. They only touch nginx; no container restarts.
-Paths follow `docs/deployment/NGINX_TLS.md` (staging checkout `/opt/cofoundaz-staging`).
+
+What Adebayo ran on the VPS (2026-12-18). These touch only the Cofoundaz nginx file; no container restarts.
 
 ```bash
-cd /opt/cofoundaz-staging && git fetch origin develop
+sudo cp /etc/nginx/sites-available/cofoundaz /etc/nginx/sites-available/cofoundaz.bak-20261218
 ```
 
 ```bash
-sudo cp /etc/nginx/sites-available/staging-api.cofoundaz.com.conf /etc/nginx/sites-available/staging-api.cofoundaz.com.conf.bak-20261218
+sudo sed -i 's/^\(\s*\)server_name \(staging-\)\?api\.cofoundaz\.com;$/&\n\1client_max_body_size 16m;/' /etc/nginx/sites-available/cofoundaz
 ```
 
 ```bash
-sudo cp /etc/nginx/sites-available/api.cofoundaz.com.conf /etc/nginx/sites-available/api.cofoundaz.com.conf.bak-20261218
+grep -c "client_max_body_size 16m" /etc/nginx/sites-available/cofoundaz
 ```
+
+(expect `4`), then `sudo nginx -t` and, only if it passes, `sudo systemctl reload nginx` (never `restart`). Keep the
+backup in `sites-available/`: nginx loads every file in `sites-enabled/`, so a `.bak` there would load as a live
+site.
+
+**Roll back:**
 
 ```bash
-sudo cp /etc/nginx/conf.d/10-hardening.conf /etc/nginx/conf.d/10-hardening.conf.bak-20261218
+sudo cp /etc/nginx/sites-available/cofoundaz.bak-20261218 /etc/nginx/sites-available/cofoundaz && sudo nginx -t && sudo systemctl reload nginx
 ```
 
-```bash
-git -C /opt/cofoundaz-staging show FETCH_HEAD:deploy/nginx/sites-available/staging-api.cofoundaz.com.conf | sudo tee /etc/nginx/sites-available/staging-api.cofoundaz.com.conf >/dev/null
-```
-
-```bash
-git -C /opt/cofoundaz-staging show FETCH_HEAD:deploy/nginx/sites-available/api.cofoundaz.com.conf | sudo tee /etc/nginx/sites-available/api.cofoundaz.com.conf >/dev/null
-```
-
-```bash
-git -C /opt/cofoundaz-staging show FETCH_HEAD:deploy/nginx/conf.d/10-hardening.conf | sudo tee /etc/nginx/conf.d/10-hardening.conf >/dev/null
-```
-
-```bash
-sudo nginx -t
-```
-
-```bash
-sudo systemctl reload nginx
-```
-
-Only reload if `nginx -t` says `syntax is ok` and `test is successful`. Use `reload`, never `restart`.
-`git show FETCH_HEAD:...` reads the merged file without changing the checkout. The `10-hardening.conf` copy is a
-comment-only change and can be skipped.
-
-If `/opt/cofoundaz-staging` is not a git checkout (NGINX_TLS.md allows "a checkout of this repo on the VPS, or
-scp'd"), copy the files up from a local `develop` checkout instead, then `sudo cp` each one from `/tmp/` to the paths
-above, and carry on with `sudo nginx -t`:
-
-```bash
-scp deploy/nginx/sites-available/staging-api.cofoundaz.com.conf deploy/nginx/sites-available/api.cofoundaz.com.conf deploy/nginx/conf.d/10-hardening.conf <vps>:/tmp/
-```
-
-**Re-check from anywhere** (a 2 MB unauthenticated POST must now reach the app and get 401, not nginx's 413):
+**Re-check from anywhere:** a 2 MB POST must reach the app (400 or 401), not nginx's 413:
 
 ```bash
 head -c 2000000 /dev/zero > /tmp/2mb.bin && curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Content-Type: multipart/form-data; boundary=x' --data-binary @/tmp/2mb.bin https://staging-api.cofoundaz.com/api/v1/documents/files
 ```
 
-Expected `401`. Before the change it printed `413`. A 17 MB body to the same route should still print `413`.
-
-**Roll back:** copy the `.bak-20261218` files back over the three paths, `sudo nginx -t`, `sudo systemctl reload nginx`.
-
-**Changing an app cap later:** edit that route's block in **both** vhosts and its line in the `UPLOAD_ROUTES` table in
-`verify-local.sh`, then this SOP's table.
+**The repo files** (`deploy/nginx/`, per-route limits, JSON errors, hardening) remain the intended target layout.
+Moving the server onto them is a separate, larger change (snippets, rate zones, headers, cert paths) with its own
+test plan; see Follow-ups.
 
 ## Follow-ups
+- **Server vs repo drift (2026-12-18):** the VPS runs a Certbot-made single file, not `deploy/nginx/`. Either move
+  the server onto the repo layout (planned, tested change) or make the repo describe the real file. Until then the
+  edge 413 is HTML, rate limiting and security headers from the repo are not in force, and `verify-local.sh` tests a
+  config the server does not run.
+- `sites-enabled/` holds `procksolutions.com.ng.conf.bak-contact`, which nginx loads as a live site (not Cofoundaz's).
 - Any new `UploadFile` route needs its own block. Nothing in CI checks this; a CI check comparing `UploadFile`
   routes to the vhost blocks would catch drift.
 - Lead 32 saw nginx's **HTML** 413 on staging, but the repo's `snippets/json-errors.conf` turns 413 into the app's

@@ -2923,8 +2923,12 @@ the real application. **No VPS, no DNS, no certificate, no real handshake.** See
       15 MB included). 10 more `location` blocks in both vhosts, each just above its app cap (`3m`/`6m`/`11m`/`16m`),
       global `1m` kept; avatar keeps the auth zone. `verify-local.sh`: `nginx -t` clean, 41 new per-route checks pass
       on both hosts. See `docs/sop/2026-12-18-nginx-upload-limits.md`
-  - [ ] Adebayo applies on the VPS (`sudo nginx -t`, `sudo systemctl reload nginx`) and the 2 MB curl re-check
-        returns 401, not 413
+  - [x] Applied on the VPS 2026-12-18, **but not as these files**: the server runs one Certbot file
+        (`/etc/nginx/sites-available/cofoundaz`), so Adebayo added `client_max_body_size 16m;` to the two API
+        blocks there. Live: 2 MB reaches the app (400/401), 17 MB gets nginx's HTML 413. See the SOP's
+        "What is actually live"
+  - [ ] Move the server onto the repo's `deploy/nginx/` layout (JSON 413, rate zones, headers), or make the repo
+        match the real file
   - [x] Add `/api/v1/finance/imports` (`6m`) after API #285 (IMP-B) merged (2026-12-18)
 - [x] Edge rate limiting as a coarse backstop ~15× above the app's per-user budget, in separate
       zones per environment; staging's auth zone deliberately looser so the CD gate cannot 429
@@ -3568,7 +3572,7 @@ within 30 days. FE guide `docs/fe-integration-guide-finance-import.md`. One PR p
   - [x] parsing runs in the threadpool (all routes are `def`); ledger XLSX export keeps narrations as text
   - [x] live journey + FE guide section 3 (captures `e2e/_captures/finance_import/impb_*.json`)
   - [x] Opus review (auth, IDOR, races, dedupe, purge): no HIGH, M1-M3 fixed, L8-L10 deferred (SOP); CI green; merged
-  - [x] nginx `6m` for the upload route — API #288 (merged 2026-12-18); live once applied on the server
+  - [x] nginx `6m` for the upload route — API #288 (merged 2026-12-18). Live server instead has `16m` per API host (2026-12-18), so 5–16 MB statements reach the app's own size error
   - [ ] Sheet choice: upload skips a header-less first sheet; `PUT /imports/{id}/sheet` (FE #318 walk finding 1) — branch `fix/finance-import-sheet-switch`
 - [x] **API IMP-C** folded into IMP-B (above) on lead 32's scope, 2026-12-18
 - [x] **FE IMP-1 + IMP-2** — merged FE #318 (`1e2afd1d`, 2026-12-18); walk 49/50 (FE `docs/checklist/finance-import-fe-walk.md`)

@@ -96,7 +96,7 @@ sha checked), lock order, `skip_locked` sweep, `ON CONFLICT` predicate.
 - Opus L8: undo racing a category edit can raise `StaleDataError` (500) on the edit; map to 409.
 - Opus L9: 5.3 matching is greedy in sheet order, not globally optimal (founder can tick rows back in).
 - Opus L10: `charges_cover` is one query per Paystack-named credit; load the day sums once.
-- **nginx body size (done in API #288, 2026-12-18; live once applied on the server).** `deploy/nginx/conf.d/10-hardening.conf:17` sets a global
+- **nginx body size (API #288, 2026-12-18; live on the server since 2026-12-18 as `16m` per API host, not the repo's per-route `6m`; see the nginx SOP's "What is actually live").** `deploy/nginx/conf.d/10-hardening.conf:17` sets a global
   `client_max_body_size 1m`; only `/api/v1/onboarding/logo` raises it (3m). So today the edge returns its JSON 413
   `PAYLOAD_TOO_LARGE` for any statement between 1 and 5 MB, and the app's 5 MB rule never runs. The cap does bound the
   multipart spooling the Opus review asked about. Proposal, in both `sites-available/api.cofoundaz.com.conf` and
