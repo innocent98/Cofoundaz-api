@@ -35,6 +35,7 @@ EXPECTED_SELF_MANAGED = {
     "ai.cofounder.reply",
     "marketplace.timers",
     "scheduled.documents.trash_purge",
+    "scheduled.finance.import_housekeeping",
     "scheduled.sales.outreach_bounces",
     "scheduled.sales.outreach_send",
     "documents.signature_finalize",
@@ -205,6 +206,7 @@ SWEEPS = [
     "scheduled.readiness.qa_retention",
     "scheduled.analytics.purge",
     "scheduled.documents.trash_purge",
+    "scheduled.finance.import_housekeeping",
     "marketplace.timers",
 ]
 

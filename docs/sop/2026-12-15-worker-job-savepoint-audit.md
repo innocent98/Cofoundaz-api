@@ -34,6 +34,7 @@ shipped twice because every test called the service directly, never the runner.
 | `scheduled.sales.outreach_send` | `handlers/sales_outreach.py` | 5-min bucket | `reserve_step`/`deliver`: commit before each SMTP send | `tests/worker/test_sales_outreach_scheduler.py` |
 | `scheduled.sales.outreach_bounces` | `handlers/sales_outreach.py` | 5-min bucket | `poll_bounces`: commit per message | same |
 | `scheduled.documents.trash_purge` | `handlers/scheduled.py` → `documents/trash.py:run_purge` | daily | commits per batch | `tests/worker/test_documents_trash_purge.py` + guard sweep |
+| `scheduled.finance.import_housekeeping` | `handlers/scheduled.py` → `finance/sheet_import/batches.py:run_housekeeping` | hourly | commits the row changes, then deletes stored files | `tests/api/test_finance_imports.py` + guard sweep (added 2026-12-18, IMP-B) |
 | `documents.signature_finalize` | `handlers/documents_sign.py` | on demand | claims/unclaims and commits before emails | `tests/worker/test_documents_sign_finalize.py` |
 | `ai.cofounder.reply` | `handlers/ai.py` → `ai_cofounder/orchestrator.py` | on demand | commits decision, debit and reply separately | `tests/worker/test_cofounder_reply_handler.py` |
 
@@ -70,7 +71,7 @@ transaction: they `flush()` and let the runner commit.
   - `test_static_guard_sees_the_known_self_managed_jobs`: sensitivity check, the same walk must flag
     the marketplace and sales jobs.
   - `test_sweep_runs_through_the_runner_without_closing_the_savepoint`: the no-payload global
-    sweeps (`qa_retention`, `analytics.purge`, `trash_purge`, `marketplace.timers`) run through
+    sweeps (`qa_retention`, `analytics.purge`, `trash_purge`, `import_housekeeping`, `marketplace.timers`) run through
     `runner.run_once` and must succeed.
 
 ## Verification

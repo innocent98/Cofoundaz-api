@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "IMPORT_PREVIEW_STALE",
+    "message": "The preview changed since you last saw it. Review it again, then confirm.",
+    "field_errors": []
+  }
+}

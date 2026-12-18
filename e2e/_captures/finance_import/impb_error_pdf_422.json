@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "IMPORT_FILE_TYPE",
+    "message": "PDF statements can't be imported yet. Download the statement from your bank as Excel or CSV instead.",
+    "field_errors": []
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "IMPORT_ALREADY_CONFIRMED",
+    "message": "This import has already been confirmed.",
+    "field_errors": []
+  }
+}

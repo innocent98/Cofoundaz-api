@@ -16,6 +16,7 @@ def test_direction_source_values():
         "flutterwave",
         "invoice",
         "expense",
+        "spreadsheet",
     }
 
 

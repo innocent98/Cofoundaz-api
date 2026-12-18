@@ -1,0 +1,239 @@
+{
+  "data": {
+    "batch": {
+      "id": "ec191bc8-c238-4787-8c7d-34bb6eed83ca",
+      "status": "draft",
+      "filename": "access-statement.csv",
+      "file_kind": "csv",
+      "size_bytes": 527,
+      "file_retained": true,
+      "sheets": [],
+      "sheet": null,
+      "header_row": 4,
+      "account_label": "Access current",
+      "profile": null,
+      "summary": null,
+      "date_from": null,
+      "date_to": null,
+      "created_by": {
+        "id": "132141d0-9256-42ba-a773-52e4b9b3ed01",
+        "name": "Ada Founder"
+      },
+      "created_at": "2026-12-18T10:49:52.286072+00:00",
+      "draft_expires_at": "2026-12-19T10:49:52.286072+00:00",
+      "imported_at": null,
+      "undo_until": null,
+      "undone_at": null,
+      "undone_by": null
+    },
+    "raw_head": [
+      {
+        "row": 1,
+        "cells": [
+          "ACCESS BANK STATEMENT"
+        ]
+      },
+      {
+        "row": 2,
+        "cells": [
+          "Account",
+          "placeholder-0000000000"
+        ]
+      },
+      {
+        "row": 4,
+        "cells": [
+          "Date",
+          "Narration",
+          "Reference",
+          "Amount",
+          "Balance"
+        ]
+      },
+      {
+        "row": 5,
+        "cells": [
+          "12/12/2026",
+          "Opening balance",
+          "",
+          "",
+          "1000000.00"
+        ]
+      },
+      {
+        "row": 6,
+        "cells": [
+          "13/12/2026",
+          "POS LUNCH SPOT",
+          "R-001",
+          "-5000.00",
+          "995000.00"
+        ]
+      },
+      {
+        "row": 7,
+        "cells": [
+          "13/12/2026",
+          "POS LUNCH SPOT",
+          "R-002",
+          "-5000.00",
+          "990000.00"
+        ]
+      },
+      {
+        "row": 8,
+        "cells": [
+          "14/12/2026",
+          "TRANSFER FROM CLIENT A",
+          "R-003",
+          "250000.00",
+          "1240000.00"
+        ]
+      },
+      {
+        "row": 9,
+        "cells": [
+          "15/12/2026",
+          "HOSTING INVOICE 42",
+          "R-004",
+          "-48500.00",
+          "1191500.00"
+        ]
+      },
+      {
+        "row": 10,
+        "cells": [
+          "16/12/2026",
+          "CASH DEPOSIT",
+          "R-005",
+          "90000.00",
+          "1281500.00"
+        ]
+      },
+      {
+        "row": 11,
+        "cells": [
+          "16/12/2026",
+          "Bad amount row",
+          "R-006",
+          "12.345"
+        ]
+      },
+      {
+        "row": 12,
+        "cells": [
+          "17/12/2026",
+          "USD CARD",
+          "R-007",
+          "$100"
+        ]
+      },
+      {
+        "row": 13,
+        "cells": [
+          "17/12/2026",
+          "Closing balance",
+          "",
+          "",
+          "1281500.00"
+        ]
+      }
+    ],
+    "header": [
+      "Date",
+      "Narration",
+      "Reference",
+      "Amount",
+      "Balance"
+    ],
+    "suggested_mapping": {
+      "sheet": null,
+      "header_row": 4,
+      "date_column": 0,
+      "description_column": 1,
+      "amount_mode": "signed",
+      "amount_column": 3,
+      "in_column": null,
+      "out_column": null,
+      "type_column": null,
+      "reference_column": 2,
+      "category_column": null,
+      "positive_is": "in",
+      "date_order": null,
+      "balance_column": 4
+    },
+    "mapping": {
+      "sheet": null,
+      "in_column": null,
+      "date_order": null,
+      "header_row": 4,
+      "out_column": null,
+      "amount_mode": "signed",
+      "date_column": 0,
+      "positive_is": "in",
+      "type_column": null,
+      "account_label": "Access current",
+      "amount_column": 3,
+      "category_column": null,
+      "reference_column": 2,
+      "description_column": 1
+    },
+    "same_file_imported": null,
+    "date_order": {
+      "order": "dmy",
+      "decided": true,
+      "mixed": false
+    },
+    "totals": {
+      "rows": 9,
+      "empty_rows": 0,
+      "to_import": 4,
+      "money_in_minor": 25000000,
+      "money_out_minor": 5850000,
+      "paystack_payouts": 0,
+      "date_from": "2026-12-13",
+      "date_to": "2026-12-15",
+      "by_status": {
+        "ok": 4,
+        "already_imported": 0,
+        "possible_duplicate": 0,
+        "matches_existing": 1,
+        "skipped": 2,
+        "error": 2
+      }
+    },
+    "rows": [
+      {
+        "row": 10,
+        "status": "matches_existing",
+        "include": false,
+        "can_toggle": true,
+        "reason": {
+          "code": "manual",
+          "text": "Matches a transaction you added by hand",
+          "transaction_id": "ecd4cff2-f428-4cfa-a06c-d20955d93580"
+        },
+        "warnings": [],
+        "parsed": {
+          "date": "2026-12-16",
+          "description": "CASH DEPOSIT (Ref: R-005)",
+          "reference": "R-005",
+          "amount_minor": 9000000,
+          "direction": "in",
+          "category": null,
+          "paystack_payout": false
+        },
+        "raw": [
+          "16/12/2026",
+          "CASH DEPOSIT",
+          "R-005",
+          "90000.00",
+          "1281500.00"
+        ]
+      }
+    ],
+    "next_cursor": null,
+    "preview_token": "PLACEHOLDER-sha256-preview-token-not-a-secret0000000000000000000"
+  },
+  "meta": null
+}

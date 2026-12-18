@@ -54,6 +54,7 @@ SCHED_SALES_BOUNCES = "scheduled.sales.outreach_bounces"
 OUTREACH_BUCKET_SECONDS = 300  # sequence sends and the bounce poll run every 5 minutes
 SCHED_INVOICE_OVERDUE = "scheduled.finance.invoice_overdue"
 SCHED_DOCUMENT_TRASH_PURGE = "scheduled.documents.trash_purge"
+SCHED_FINANCE_IMPORT_HOUSEKEEPING = "scheduled.finance.import_housekeeping"
 SCHED_QA_RETENTION = "scheduled.readiness.qa_retention"
 SCHED_ANALYTICS_PURGE = "scheduled.analytics.purge"
 SCHED_NOTIF_DIGEST = "scheduled.notifications.digest"
@@ -137,6 +138,22 @@ def _due_missions(db: Session, now: datetime) -> list[Due]:
         Due("mission.generate", str(sid), period, SCHED_MISSION, sid, {"startup_id": str(sid)})
         for sid in _active_startup_ids(db)
         if str(sid) not in claimed and now_t >= delivery.get(sid, default)
+    ]
+
+
+def _due_finance_import_housekeeping(db: Session, now: datetime) -> list[Due]:  # noqa: ARG001
+    """Hourly, for every workspace at once: spreadsheet-import drafts expire after 24 hours and a
+    stored file is deleted when the 30-day undo window ends (D-FIN-IMP-12)."""
+    hour = _local(now).replace(minute=0, second=0, microsecond=0)
+    return [
+        Due(
+            "finance.import_housekeeping",
+            "all",
+            hour.isoformat(),
+            SCHED_FINANCE_IMPORT_HOUSEKEEPING,
+            None,
+            {},
+        )
     ]
 
 
@@ -847,6 +864,7 @@ def scheduler_tick(db: Session, *, now: datetime) -> int:
         *_due_invoice_overdue(db, now),
         *_due_sales_outreach(db, now),
         *_due_trash_purge(db, now),
+        *_due_finance_import_housekeeping(db, now),
         *_due_qa_retention(db, now),
         *_due_analytics_purge(db, now),
         *_due_marketplace_timers(db, now),

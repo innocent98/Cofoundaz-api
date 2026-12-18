@@ -1,0 +1,150 @@
+{
+  "data": {
+    "batch": {
+      "id": "952cfecb-9593-482f-baef-1b212daddedb",
+      "status": "draft",
+      "filename": "access-other-export.csv",
+      "file_kind": "csv",
+      "size_bytes": 93,
+      "file_retained": true,
+      "sheets": [],
+      "sheet": null,
+      "header_row": 1,
+      "account_label": "Access current",
+      "profile": {
+        "id": "b9ef62d0-b2b0-4b94-949f-7a5c6e517890",
+        "label": "Access current"
+      },
+      "summary": null,
+      "date_from": null,
+      "date_to": null,
+      "created_by": {
+        "id": "132141d0-9256-42ba-a773-52e4b9b3ed01",
+        "name": "Ada Founder"
+      },
+      "created_at": "2026-12-18T10:49:52.696240+00:00",
+      "draft_expires_at": "2026-12-19T10:49:52.696240+00:00",
+      "imported_at": null,
+      "undo_until": null,
+      "undone_at": null,
+      "undone_by": null
+    },
+    "raw_head": [
+      {
+        "row": 1,
+        "cells": [
+          "Date",
+          "Narration",
+          "Reference",
+          "Amount",
+          "Balance"
+        ]
+      },
+      {
+        "row": 2,
+        "cells": [
+          "14/12/2026",
+          "TRF CLIENT A LTD",
+          "X-9",
+          "250000.00",
+          "1240000.00"
+        ]
+      }
+    ],
+    "header": [
+      "Date",
+      "Narration",
+      "Reference",
+      "Amount",
+      "Balance"
+    ],
+    "suggested_mapping": {
+      "sheet": null,
+      "header_row": 1,
+      "date_column": 0,
+      "description_column": 1,
+      "amount_mode": "signed",
+      "amount_column": 3,
+      "in_column": null,
+      "out_column": null,
+      "type_column": null,
+      "reference_column": 2,
+      "category_column": null,
+      "positive_is": "in",
+      "date_order": null,
+      "balance_column": 4
+    },
+    "mapping": {
+      "header_row": 1,
+      "date_column": 0,
+      "description_column": 1,
+      "amount_mode": "signed",
+      "amount_column": 3,
+      "positive_is": "in",
+      "in_column": null,
+      "out_column": null,
+      "type_column": null,
+      "reference_column": null,
+      "category_column": null,
+      "date_order": null,
+      "account_label": "Access current",
+      "sheet": null
+    },
+    "same_file_imported": null,
+    "date_order": {
+      "order": "dmy",
+      "decided": true,
+      "mixed": false
+    },
+    "totals": {
+      "rows": 1,
+      "empty_rows": 0,
+      "to_import": 1,
+      "money_in_minor": 25000000,
+      "money_out_minor": 0,
+      "paystack_payouts": 0,
+      "date_from": "2026-12-14",
+      "date_to": "2026-12-14",
+      "by_status": {
+        "ok": 0,
+        "already_imported": 0,
+        "possible_duplicate": 1,
+        "matches_existing": 0,
+        "skipped": 0,
+        "error": 0
+      }
+    },
+    "rows": [
+      {
+        "row": 2,
+        "status": "possible_duplicate",
+        "include": true,
+        "can_toggle": true,
+        "reason": {
+          "code": "possible_duplicate",
+          "text": "An earlier import has the same amount on this day"
+        },
+        "warnings": [],
+        "parsed": {
+          "date": "2026-12-14",
+          "description": "TRF CLIENT A LTD",
+          "reference": null,
+          "amount_minor": 25000000,
+          "direction": "in",
+          "category": null,
+          "paystack_payout": false
+        },
+        "raw": [
+          "14/12/2026",
+          "TRF CLIENT A LTD",
+          "X-9",
+          "250000.00",
+          "1240000.00"
+        ]
+      }
+    ],
+    "next_cursor": null,
+    "preview_token": "PLACEHOLDER-sha256-preview-token-not-a-secret0000000000000000000"
+  },
+  "meta": null
+}

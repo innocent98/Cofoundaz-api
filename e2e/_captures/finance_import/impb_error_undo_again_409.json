@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "IMPORT_NOT_UNDOABLE",
+    "message": "Only an imported batch can be undone.",
+    "field_errors": []
+  }
+}

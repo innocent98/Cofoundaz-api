@@ -115,6 +115,8 @@ _IMPORTED_SOURCES = frozenset(
         TransactionSource.accounting,
         TransactionSource.paystack,
         TransactionSource.flutterwave,
+        # Uploaded statements leave the ledger only through a whole-batch undo.
+        TransactionSource.spreadsheet,
     }
 )
 

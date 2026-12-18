@@ -26,6 +26,7 @@ from app.worker.scheduler import (
     SCHED_COMPLIANCE,
     SCHED_DOCUMENT_TRASH_PURGE,
     SCHED_DUE_SOON,
+    SCHED_FINANCE_IMPORT_HOUSEKEEPING,
     SCHED_HEALTH_NIGHTLY,
     SCHED_INVOICE_OVERDUE,
     SCHED_IP_RENEWAL,
@@ -222,6 +223,15 @@ def handle_documents_trash_purge(db: Session, job: Job) -> None:  # noqa: ARG001
     run_purge(db, now=datetime.now(UTC))
 
 
+def handle_finance_import_housekeeping(db: Session, job: Job) -> None:  # noqa: ARG001
+    """Expire stale import drafts and delete stored statements past their undo window.
+    Self-managed: the stored objects go only after the row changes have committed."""
+    from app.services.finance.sheet_import.batches import run_housekeeping
+
+    result = run_housekeeping(db, now=datetime.now(UTC))
+    logging.getLogger(__name__).info("finance import housekeeping: %s", result)
+
+
 def handle_qa_retention(db: Session, job: Job) -> None:  # noqa: ARG001
     """Clear Mock Q&A transcripts older than 90 days and close forgotten open sessions."""
     from app.services.readiness.qa import purge_expired
@@ -244,6 +254,11 @@ register_handler(SCHED_SALES_STALL, handle_sales_stall)
 register_handler(SCHED_INVOICE_OVERDUE, handle_invoice_overdue)
 register_handler(
     SCHED_DOCUMENT_TRASH_PURGE, handle_documents_trash_purge, manages_transactions=True
+)
+register_handler(
+    SCHED_FINANCE_IMPORT_HOUSEKEEPING,
+    handle_finance_import_housekeeping,
+    manages_transactions=True,
 )
 
 

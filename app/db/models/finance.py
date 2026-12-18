@@ -51,9 +51,24 @@ class Transaction(UUIDMixin, TimestampMixin, Base):
         ForeignKey("finance_connections.id", ondelete="SET NULL"),
         nullable=True,
     )
+    # The upload a `spreadsheet` row came from; a batch undo removes exactly these rows.
+    import_batch_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("finance_import_batches.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     __table_args__ = (
         Index("ix_transactions_startup_date", "startup_id", "date"),
+        # Re-uploading the same statement adds nothing (design section 5.1).
+        Index(
+            "uq_transactions_startup_sheet_ref",
+            "startup_id",
+            "external_ref",
+            unique=True,
+            postgresql_where=text("source = 'spreadsheet'"),
+        ),
         # Idempotent provider import: one row per (connection, provider reference).
         Index(
             "uq_transactions_connection_ref",
