@@ -3058,6 +3058,10 @@ the end. SOP: `docs/sop/2026-09-03-cicd-branching-restructure.md`._
 - [ ] _Deferred:_ every existing "never touched a real VPS" item under **Deployment &
       Infrastructure** and **Edge** above applies identically here — this restructure changes
       *how* the gate is enforced, not whether the underlying deploy has ever run for real
+- [x] **Retry the image pull on deploy** (2026-12-18, `ci/deploy-pull-retry`): `docker pull` in
+      `.github/actions/deploy-stack/action.yml` tries 4 times (10/20/30 s waits) after two deploys failed that
+      day on "connection reset by peer" from ghcr.io. FE `deploy/web-deploy.sh` gets the same in its own PR.
+      See `docs/sop/2026-12-18-deploy-pull-retry.md`
 
 ---
 
