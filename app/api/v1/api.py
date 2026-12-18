@@ -5,6 +5,7 @@ from app.api.v1.endpoints import (
     admin_marketplace,
     admin_marketplace_listings,
     admin_marketplace_orders,
+    admin_tools,
     ai,
     analytics,
     analytics_exports,
@@ -55,6 +56,7 @@ from app.api.v1.endpoints import (
     super_admin,
     support,
     team,
+    tools,
     validation,
     verify,
     workspace,
@@ -143,6 +145,10 @@ api_router.include_router(
     tags=["admin-marketplace"],
     include_in_schema=False,
 )
+api_router.include_router(
+    admin_tools.router, prefix="/admin/tools", tags=["admin-tools"], include_in_schema=False
+)
+api_router.include_router(tools.router, prefix="/tools", tags=["tools"])
 api_router.include_router(provider.router, prefix="/provider", tags=["provider"])
 api_router.include_router(provider_listings.router, prefix="/provider", tags=["provider"])
 api_router.include_router(provider_bookings.router, prefix="/provider", tags=["provider"])
