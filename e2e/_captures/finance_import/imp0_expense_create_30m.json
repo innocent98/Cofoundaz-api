@@ -1,6 +1,6 @@
 {
   "data": {
-    "id": "9b7bd223-8f5b-418b-9ece-a0d95716f0e5",
+    "id": "b2b7046a-6bc1-458c-9958-6b73a8bf04c1",
     "vendor": "Office fit-out",
     "category": "Office",
     "expense_date": "2026-12-17",
@@ -10,10 +10,10 @@
     "notes": null,
     "has_receipt": false,
     "receipt_url": null,
-    "transaction_id": "8a79b8aa-495d-4a27-a8bc-d0d6a5586b5c",
-    "created_by": "9068eb47-95da-4c52-9c9f-ba8035479dc4",
-    "created_at": "2026-12-17T13:38:51.885820Z",
-    "updated_at": "2026-12-17T13:38:51.885820Z"
+    "transaction_id": "39602ae6-4fef-41bc-8d36-d3062ce45794",
+    "created_by": "b8e27889-1ad8-4866-8b5d-f3f36e085fcd",
+    "created_at": "2026-12-17T15:05:06.190406Z",
+    "updated_at": "2026-12-17T15:05:06.190406Z"
   },
   "meta": null
 }
