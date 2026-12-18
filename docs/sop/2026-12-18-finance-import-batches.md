@@ -96,8 +96,7 @@ sha checked), lock order, `skip_locked` sweep, `ON CONFLICT` predicate.
 - Opus L8: undo racing a category edit can raise `StaleDataError` (500) on the edit; map to 409.
 - Opus L9: 5.3 matching is greedy in sheet order, not globally optimal (founder can tick rows back in).
 - Opus L10: `charges_cover` is one query per Paystack-named credit; load the day sums once.
-- **nginx body size (proposed, not applied).** `deploy/nginx/conf.d/10-hardening.conf:17` sets a global
-  **Done 2026-12-18:** the `6m` block below is now in both vhosts (follow-up PR to API #286; see `docs/sop/2026-12-18-nginx-upload-limits.md`). It is live once Adebayo applies the nginx files on the server.
+- **nginx body size (done in API #288, 2026-12-18; live once applied on the server).** `deploy/nginx/conf.d/10-hardening.conf:17` sets a global
   `client_max_body_size 1m`; only `/api/v1/onboarding/logo` raises it (3m). So today the edge returns its JSON 413
   `PAYLOAD_TOO_LARGE` for any statement between 1 and 5 MB, and the app's 5 MB rule never runs. The cap does bound the
   multipart spooling the Opus review asked about. Proposal, in both `sites-available/api.cofoundaz.com.conf` and
@@ -114,6 +113,30 @@ sha checked), lock order, `skip_locked` sweep, `ON CONFLICT` predicate.
   }
   ```
 
-  Exact match keeps `GET /imports` and every other route at 1m. Needs the lead's OK and a deploy.
+  Exact match keeps `GET /imports` and every other route at 1m. Shipped in API #288 (merged 2026-12-18); see
+  `docs/sop/2026-12-18-nginx-upload-limits.md` for the server apply steps.
 - Running-balance check (a mapped Balance column is recognised and ignored in v1).
-- FE IMP-1 / IMP-2 (Integrations section, flow page, undo dialog, ledger chip and source filter).
+- FE: built in FE #318 (merged 2026-12-18). Still open there: a ledger "Spreadsheet" source filter and an
+  "Imported" chip with the file name.
+
+## Sheet choice (2026-12-18, after the FE #318 walk)
+
+The walk found a dead end: a workbook whose first sheet is a cover or notes page opened on that sheet, and
+`PUT /mapping` could only move to another sheet with a full mapping for it, which the founder can't give without
+seeing that sheet. Two changes (`app/services/finance/sheet_import/batches.py`):
+
+| Change | Detail |
+|---|---|
+| Upload picks a sheet with a header | `_grid_with_header`: the first sheet, unless it has no header row and a later **visible** sheet does; a later sheet that can't be read is skipped, never fails the upload; no header anywhere keeps the first sheet |
+| `PUT /imports/{id}/sheet` | `{"sheet": name}` only (`ImportSheetIn`); `set_sheet` re-reads, re-detects the header, applies a matching remembered layout, clears mapping, account label and ticks; 422 `IMPORT_MAPPING_INVALID` for an unknown sheet or a CSV; same locks, roles and 60/minute limit as `PUT /mapping` |
+
+Rejected: letting `PUT /mapping` accept a sheet with no columns (one route, two meanings), and reading every sheet
+on upload to offer a preview of each (cost grows with the sheet count for no gain).
+
+Verification: 5 new API tests + the roles test (`tests/api/test_finance_imports.py`, 293 passed with the sheet
+service tests); the live journey (`e2e/test_finance_import.py`) uploads a notes-first workbook, switches to Notes and
+back, and gets the unknown-sheet 422. Captures: `impb_upload_notes_first_sheet_201.json`, `impb_sheet_put_notes.json`,
+`impb_sheet_put_statement.json`, `impb_error_sheet_unknown_422.json`. FE guide section 3.2a. The guide's
+too-many-rows row now says it can fail at upload (over 5,030 non-empty rows) as well as on mapping.
+
+FE follow-up: the Columns step can call `PUT /sheet` instead of telling the founder to move the sheet to the front.

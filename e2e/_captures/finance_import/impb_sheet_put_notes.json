@@ -1,0 +1,65 @@
+{
+  "data": {
+    "batch": {
+      "id": "c00d1f42-2b31-41ea-8773-25d9c09e3f2c",
+      "status": "draft",
+      "filename": "notes-first.xlsx",
+      "file_kind": "xlsx",
+      "size_bytes": 2861,
+      "file_retained": true,
+      "sheets": [
+        {
+          "name": "Notes",
+          "index": 0,
+          "hidden": false
+        },
+        {
+          "name": "Statement",
+          "index": 1,
+          "hidden": false
+        }
+      ],
+      "sheet": "Notes",
+      "header_row": null,
+      "account_label": null,
+      "profile": null,
+      "summary": null,
+      "date_from": null,
+      "date_to": null,
+      "created_by": {
+        "id": "bdf82500-957f-4eb3-ad0d-ea49ca7d407b",
+        "name": "Ada Founder"
+      },
+      "created_at": "2026-12-18T15:27:21.885637+00:00",
+      "draft_expires_at": "2026-12-19T15:27:21.885637+00:00",
+      "imported_at": null,
+      "undo_until": null,
+      "undone_at": null,
+      "undone_by": null
+    },
+    "raw_head": [
+      {
+        "row": 1,
+        "cells": [
+          "Exported from online banking"
+        ]
+      },
+      {
+        "row": 2,
+        "cells": [
+          "Keep this file private"
+        ]
+      }
+    ],
+    "header": null,
+    "suggested_mapping": null,
+    "mapping": null,
+    "same_file_imported": null,
+    "date_order": null,
+    "totals": null,
+    "rows": [],
+    "next_cursor": null,
+    "preview_token": null
+  },
+  "meta": null
+}

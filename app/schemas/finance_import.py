@@ -28,6 +28,12 @@ class ImportMappingIn(BaseModel):
     account_label: str | None = Field(default=None, max_length=80)
 
 
+class ImportSheetIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sheet: str = Field(min_length=1, max_length=100)
+
+
 class ImportRowsIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

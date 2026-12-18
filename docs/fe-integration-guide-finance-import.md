@@ -266,7 +266,27 @@ suggested, nothing is mapped yet (`mapping: null`), so the FE opens the **Column
 - `suggested_mapping.balance_column` is shown for information only; do not send it back (the mapping body refuses
   unknown keys).
 - `sheets` is `[]` and `sheet` is `null` for a CSV. For an XLSX, `sheets` lists every sheet and `sheet` is the one
-  read (capture `impb_upload_xlsx_201.json`):
+  read. **Which sheet is read (2026-12-18):** the first sheet, unless it has no header row (a cover or notes page)
+  and a later visible sheet has one; then that sheet. Capture `impb_upload_notes_first_sheet_201.json`, trimmed: a
+  `Notes` sheet first, and the upload opened `Statement`:
+
+```json
+{
+  "data": {
+    "batch": {
+      "sheets": [
+        {"name": "Notes", "index": 0, "hidden": false},
+        {"name": "Statement", "index": 1, "hidden": false}
+      ],
+      "sheet": "Statement",
+      "header_row": 4
+    }
+  }
+}
+```
+
+  To show another sheet, use `PUT /imports/{id}/sheet` (3.2a), not the mapping. The single-sheet capture
+  `impb_upload_xlsx_201.json`:
 
 ```json
 {
@@ -587,6 +607,99 @@ counts under `matches_existing`. Use `totals.to_import`, `money_in_minor`, `mone
 `date_order.decided: false` means no date in the column told day from month: show "Dates read as day/month (17/12 is
 17 December)" with the switch (send `date_order` in the mapping). `mixed: true` means the column has both; those rows
 are errors.
+
+### 3.2a `PUT /imports/{id}/sheet`: show another sheet (no mapping needed)
+
+Added 2026-12-18 (FE #318 walk finding 1). An XLSX only. Body `{"sheet": "<name from batch.sheets>"}` (1-100
+characters, no other keys). The API reads that sheet, finds its header row again, applies a remembered layout if one
+matches (as on upload), and **clears the mapping, the account label and the row ticks**, because they belonged to the
+other sheet. The response has the same shape as the upload (3.1). Roles: founder, team member, accountant (403
+otherwise). Rate limit 60/minute.
+
+Switching to a sheet with no header row: capture `impb_sheet_put_notes.json`, trimmed (`same_file_imported`,
+`date_order`, `next_cursor` and the rest of `batch` left out):
+
+```json
+{
+  "data": {
+    "batch": {
+      "id": "c00d1f42-2b31-41ea-8773-25d9c09e3f2c",
+      "status": "draft",
+      "sheets": [
+        {"name": "Notes", "index": 0, "hidden": false},
+        {"name": "Statement", "index": 1, "hidden": false}
+      ],
+      "sheet": "Notes",
+      "header_row": null
+    },
+    "raw_head": [
+      {"row": 1, "cells": ["Exported from online banking"]},
+      {"row": 2, "cells": ["Keep this file private"]}
+    ],
+    "header": null,
+    "suggested_mapping": null,
+    "mapping": null,
+    "preview_token": null,
+    "totals": null,
+    "rows": []
+  }
+}
+```
+
+`header_row: null` and `suggested_mapping: null` mean the Columns step asks the founder to click the header row in
+`raw_head` (then `PUT /mapping` with that `header_row` and this `sheet`). Switching back: capture
+`impb_sheet_put_statement.json`, trimmed:
+
+```json
+{
+  "data": {
+    "batch": {"sheet": "Statement", "header_row": 4},
+    "header": ["Trans. Date", "Reference", "Narration", "Value Date", "Debit", "Credit", "Balance"],
+    "suggested_mapping": {
+      "sheet": "Statement",
+      "header_row": 4,
+      "date_column": 0,
+      "description_column": 2,
+      "amount_mode": "split",
+      "amount_column": null,
+      "in_column": 5,
+      "out_column": 4,
+      "type_column": null,
+      "reference_column": 1,
+      "category_column": null,
+      "positive_is": "in",
+      "date_order": null,
+      "balance_column": 6
+    },
+    "mapping": null,
+    "preview_token": null
+  }
+}
+```
+
+Errors: an unknown sheet (capture `impb_error_sheet_unknown_422.json`, verbatim):
+
+```json
+{
+  "error": {
+    "code": "IMPORT_MAPPING_INVALID",
+    "message": "That sheet is not in this workbook.",
+    "field_errors": [
+      {
+        "field": "sheet",
+        "message": "That sheet is not in this workbook."
+      }
+    ]
+  }
+}
+```
+
+A CSV batch gets the same code with "Only Excel workbooks have sheets to choose from." on `field: "sheet"` (**not
+live**: unit test `test_switch_sheet_refuses_an_unknown_sheet_and_a_csv`). A confirmed, expired or other workspace's
+batch answers as for `PUT /mapping` (409 / 404).
+
+**Trap:** a sheet switch clears the mapping, so `preview_token` is `null` until the founder sets the columns again.
+The FE must not keep an old token across a switch.
 
 ### 3.3 `GET /imports/{id}/preview?status=&cursor=`: more rows
 
@@ -1023,7 +1136,7 @@ Every body below is a capture (`e2e/_captures/finance_import/<file>`), except wh
 | `.xls` or password-protected workbook | 422 | `{"error": {"code": "IMPORT_FILE_TYPE", "message": "This is an old Excel file (.xls) or a password-protected workbook. Open it in Excel, remove any password, save it as .xlsx or CSV, and upload it again.", "field_errors": []}}` |
 | PDF | 422 | `{"error": {"code": "IMPORT_FILE_TYPE", "message": "PDF statements can't be imported yet. Download the statement from your bank as Excel or CSV instead.", "field_errors": []}}` |
 | over 5 MB | 422 | `{"error": {"code": "IMPORT_FILE_TOO_LARGE", "message": "The file must be 5 MB or smaller. Split it into smaller files (for example one per quarter) and upload each.", "field_errors": []}}` |
-| over 5,000 data rows (on mapping) | 422 | `{"error": {"code": "IMPORT_TOO_MANY_ROWS", "message": "This file has 5,001 rows; the most we can import at once is 5,000. Split it into smaller files (for example one per quarter) and upload each.", "field_errors": [], "rows": 5001, "max_rows": 5000}}` |
+| over 5,000 data rows: **at upload** when the file has more than 5,030 non-empty rows (5,000 + 30 rows of room above the header), otherwise **on mapping** when the rows under the chosen header pass 5,000 (the capture is the mapping case; the upload case was seen in the FE #318 walk and unit tests) | 422 | `{"error": {"code": "IMPORT_TOO_MANY_ROWS", "message": "This file has 5,001 rows; the most we can import at once is 5,000. Split it into smaller files (for example one per quarter) and upload each.", "field_errors": [], "rows": 5001, "max_rows": 5000}}` |
 | bad mapping | 422 | `{"error": {"code": "IMPORT_MAPPING_INVALID", "message": "Each column can only be used once.", "field_errors": [{"field": "description_column", "message": "Each column can only be used once."}]}}` |
 | confirm with a stale token | 409 | `{"error": {"code": "IMPORT_PREVIEW_STALE", "message": "The preview changed since you last saw it. Review it again, then confirm.", "field_errors": []}}` |
 | confirm, map, tick or preview a confirmed batch | 409 | `{"error": {"code": "IMPORT_ALREADY_CONFIRMED", "message": "This import has already been confirmed.", "field_errors": []}}` |
@@ -1035,7 +1148,7 @@ Every body below is a capture (`e2e/_captures/finance_import/<file>`), except wh
 | **not live:** another confirm or undo of this workspace is running | 409 | `IMPORT_BUSY`, "Another import is being confirmed or undone. Try again in a moment." (a race; `tests/api/test_finance_imports.py::test_busy_when_another_confirm_or_undo_holds_the_workspace`) |
 | **not live:** undo after 30 days | 409 | `IMPORT_UNDO_EXPIRED`, "The 30 days to undo this import are over; it is permanent." (needs 30 days; unit test) |
 | **not live:** the virus scanner blocked the file | 422 | `IMPORT_FILE_BLOCKED`, "This file didn't pass our safety check, so it wasn't imported." (the scanner is still a no-op placeholder; unit test) |
-| **not live, edge (nginx):** body over 1 MB on today's deploy config | 413 | `{"error":{"code":"PAYLOAD_TOO_LARGE","message":"Request body is too large.","field_errors":[]}}` (from `deploy/nginx/snippets/json-errors.conf`, not captured). The global edge cap is 1 MB, so until the import location below 5 MB is raised (proposed in the SOP), a 1-5 MB statement gets this instead of reaching the app. Handle both 413 and `IMPORT_TOO_LARGE` |
+| **not live, edge (nginx):** body over 1 MB until the API #286/#288 nginx files are applied on the server (then over 6 MB on this route) | 413 | `{"error":{"code":"PAYLOAD_TOO_LARGE","message":"Request body is too large.","field_errors":[]}}` (from `deploy/nginx/snippets/json-errors.conf`, not captured). The global edge cap is 1 MB, so until the import location below 5 MB is raised (proposed in the SOP), a 1-5 MB statement gets this instead of reaching the app. Handle both 413 and `IMPORT_TOO_LARGE` |
 | Finance role missing (mentor, investor) | 403 | the standard role error (unit test; not captured here) |
 
 `IMPORT_TOO_MANY_ROWS` puts `rows` and `max_rows` **at the top level of `error`**, beside `code`, not inside
@@ -1058,6 +1171,8 @@ Every body below is a capture (`e2e/_captures/finance_import/<file>`), except wh
 8. **Drafts expire after 24 hours** (`draft_expires_at`); the file is then deleted.
 9. **Ledger:** `source: "spreadsheet"` rows are read-only except the category (3.10); add "Imported" and a
    "Spreadsheet" source filter.
+10. **Sheets:** offer every sheet in `batch.sheets` (hidden ones marked) and switch with `PUT /sheet` (3.2a). Say
+   that switching starts the columns again. When `header_row` is `null`, ask the founder to click the header row.
 
 ## Verification table
 
@@ -1081,6 +1196,8 @@ Every body below is a capture (`e2e/_captures/finance_import/<file>`), except wh
 | `possible_duplicate` | yes | `impb_preview_possible_duplicate.json` |
 | Discard, layouts list, another workspace 404 | yes | `impb_discard_draft.json`, `impb_import_profiles.json`, `impb_error_other_workspace_404.json` |
 | `.xls`, PDF, over 5 MB, over 5,000 rows, bad mapping | yes | `impb_error_*_422.json` |
+| Upload skips a notes first sheet; `PUT /sheet` there and back; unknown sheet 422 | yes | `impb_upload_notes_first_sheet_201.json`, `impb_sheet_put_notes.json`, `impb_sheet_put_statement.json`, `impb_error_sheet_unknown_422.json` |
+| `PUT /sheet` on a CSV; mapping and ticks cleared in the DB | no, unit tests | `tests/api/test_finance_imports.py::test_switch_sheet_*` |
 | Undo, undo twice | yes | `impb_undo_200.json`, `impb_error_undo_again_409.json` |
 | `IMPORT_BUSY`, `IMPORT_UNDO_EXPIRED`, `IMPORT_FILE_BLOCKED`, 403 roles | no, unit tests | `tests/api/test_finance_imports.py` |
 | Draft expiry (24 h) and file purge (30 days) | no, unit tests (timers) | `tests/api/test_finance_imports.py` |

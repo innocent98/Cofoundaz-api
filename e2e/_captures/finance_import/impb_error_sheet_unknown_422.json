@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "IMPORT_MAPPING_INVALID",
+    "message": "That sheet is not in this workbook.",
+    "field_errors": [
+      {
+        "field": "sheet",
+        "message": "That sheet is not in this workbook."
+      }
+    ]
+  }
+}
