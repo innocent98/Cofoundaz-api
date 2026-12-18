@@ -21,7 +21,7 @@ T = "/api/v1/tools"
 A = "/api/v1/admin/tools"
 S = "/api/v1/super-admin"
 REASON = "Founders asked for an issue tracker"
-SEEDED = ["Luran AI", "Beyric Note Taker", "GitHub", "Paystack", "Flutterwave"]
+SEEDED = ["Luran AI", "Note Taker", "GitHub", "Paystack", "Flutterwave"]
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 
 
@@ -188,7 +188,7 @@ def test_tools_journey(
     assert {t["connect_route"] for t in r.json()["data"]["tools"]} == {"/finance/integrations"}
     capture("tools", "list_category_payments", r)
     r = http.get(T, headers=founder, params={"q": "zoom"})
-    assert _names(r) == ["Beyric Note Taker"]
+    assert _names(r) == ["Note Taker"]
     capture("tools", "list_search_zoom", r)
     r = http.get(T, headers=founder, params={"q": "no-such-tool-anywhere"})
     assert r.json()["data"]["tools"] == []

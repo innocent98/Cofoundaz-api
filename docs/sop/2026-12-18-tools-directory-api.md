@@ -62,7 +62,7 @@ Seed rows (staff can change all of them):
 | Tool | Category | Price | Featured / maker | Connect |
 |---|---|---|---|---|
 | Luran AI | customer_support | paid (Adebayo to confirm) | yes, "by Beyric" | no |
-| Beyric Note Taker | meetings_notes | paid (Adebayo to confirm) | yes, "by Beyric" | no |
+| Note Taker (seeded as "Beyric Note Taker"; renamed by `0120`) | meetings_notes | paid (Adebayo to confirm) | yes, "by Beyric" | no |
 | GitHub | code_development | free_plan | no | no |
 | Paystack | payments | paid | no | `/finance/integrations` |
 | Flutterwave | payments | paid | no | `/finance/integrations` |
@@ -94,7 +94,13 @@ Seed rows (staff can change all of them):
 ## Follow-ups
 
 - FE slice A (FE repo): `/tools`, sidebar item, Admin › Tools, remove the Marketplace mock.
-- Adebayo to confirm the price labels for Luran AI and Beyric Note Taker (seeded `paid`).
+- Adebayo to confirm the price labels for Luran AI and Note Taker (seeded `paid`).
 - No way to remove a logo once set (replace only); add `DELETE /admin/tools/{id}/logo` if staff ask.
 - The old logo file is not deleted from storage when replaced (same as the workspace logo).
 - Link checking for stale URLs (design §7) is a later slice.
+
+## Rename: "Note Taker" (2026-12-18)
+
+Adebayo asked to rename "Beyric Note Taker" to **"Note Taker"**. Migration `0120_tools_note_taker_name` (`alembic/versions/0120_tools_note_taker_name.py`) renames the seeded row (slug `beyric-note-taker`, kept as an identifier) with bound parameters. It only renames while the row still has the seeded name and no other tool is called "Note Taker", so a name staff already chose in Admin › Tools is kept. The downgrade reverses it. The maker line stays "by Beyric" (D-TOOL-4). Tests: `tests/test_tools_note_taker_name_migration.py` (round trip, staff name kept); the e2e journey `e2e/test_tools.py` expects the new name; the list captures were refreshed.
+
+**Why a migration, not an Admin edit:** the seed comes from `0119`, so only a migration renames it on every environment, fresh databases included.

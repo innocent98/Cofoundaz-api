@@ -2,9 +2,9 @@
   "data": {
     "tools": [
       {
-        "id": "638e72e8-f6b9-49f0-bcb0-c771438b5a1f",
+        "id": "5620d36a-4928-481f-8241-e9deeb907594",
         "slug": "beyric-note-taker",
-        "name": "Beyric Note Taker",
+        "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
         "description": null,
         "category": "meetings_notes",
