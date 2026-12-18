@@ -3689,7 +3689,8 @@ follow the established async-upgrade pattern (templated fallback written synchro
 
 ### Tools directory API A follow-ups
 
-- [ ] Adebayo to confirm the seeded price labels for Luran AI and Beyric Note Taker (seeded `paid`)
+- [x] Rename "Beyric Note Taker" to "Note Taker" (Adebayo, 2026-12-18): migration `0120_tools_note_taker_name`
+- [ ] Adebayo to confirm the seeded price labels for Luran AI and Note Taker (seeded `paid`)
 - [ ] `DELETE /admin/tools/{id}/logo` (logos can only be replaced today); old logo file is not deleted on replace
 - [ ] Link checking for stale tool URLs (design §7)
 

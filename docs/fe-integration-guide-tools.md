@@ -18,8 +18,10 @@ Paystack and Flutterwave also get a **Connect** button that opens `/finance/inte
 - Every signed-in user sees the same list, in every role (founder, team member, mentor, investor, accountant, legal
   advisor, business consultant) and with no workspace at all. **No `X-Workspace-Id` header is needed.**
 - The API never redirects. The FE opens the stored `url` itself, in a new tab, with `rel="noopener noreferrer"`.
-- Seeded at launch (migration `0119_tools`, staff can change all of it): Luran AI and Beyric Note Taker (Featured,
+- Seeded at launch (migration `0119_tools`, staff can change all of it): Luran AI and Note Taker (Featured,
   "by Beyric"), GitHub, Paystack and Flutterwave (both with Connect).
+
+**Renamed 2026-12-18 (migration `0120_tools_note_taker_name`):** the seeded "Beyric Note Taker" is now **"Note Taker"**. Its slug stays `beyric-note-taker` and its maker line stays "by Beyric". The list captures were refreshed after the rename.
 
 ## 2. Founder side
 
@@ -38,7 +40,7 @@ then name**. At most 200 tools; there is no pagination. Hidden tools never appea
   "data": {
     "tools": [
       {
-        "id": "77e0aeec-54b4-45d0-a319-1e89ec0211b5",
+        "id": "ae0fcfd8-bc4a-4370-8160-c0794d520c0a",
         "slug": "luran-ai",
         "name": "Luran AI",
         "one_liner": "AI customer support agent that answers your customers on WhatsApp and web chat.",
@@ -54,9 +56,9 @@ then name**. At most 200 tools; there is no pagination. Hidden tools never appea
         "earns_commission": false
       },
       {
-        "id": "638e72e8-f6b9-49f0-bcb0-c771438b5a1f",
+        "id": "5620d36a-4928-481f-8241-e9deeb907594",
         "slug": "beyric-note-taker",
-        "name": "Beyric Note Taker",
+        "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
         "description": null,
         "category": "meetings_notes",
@@ -91,7 +93,7 @@ The 14 category keys, in order: `accounting_finance`, `payments`, `banking`, `co
 
 Other captures: `list_investor.json` (an investor gets the identical list), `list_category_payments.json`
 (`?category=payments` → Paystack, Flutterwave, both `"connect_route": "/finance/integrations"`),
-`list_search_zoom.json` (`?q=zoom` → Beyric Note Taker only). No match (`list_search_empty.json`, categories trimmed): show the empty state and keep the chips.
+`list_search_zoom.json` (`?q=zoom` → Note Taker only). No match (`list_search_empty.json`, categories trimmed): show the empty state and keep the chips.
 
 ```json
 {
