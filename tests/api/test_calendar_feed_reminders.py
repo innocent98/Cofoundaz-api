@@ -27,6 +27,13 @@ def _feed(client, startup, user, d0=None, d1=None, **extra):
     return client.get(f"{BASE}/feed", params=params, headers=h(user, startup))
 
 
+def _drain(db):
+    """Run the worker until the queue is empty. One scheduler tick enqueues every due sweep
+    (more than WORKER_BATCH_SIZE), so a single run_once can leave the reminder jobs unclaimed."""
+    while runner.run_once(db):
+        pass
+
+
 def test_feed_merges_every_layer(client, db, cal):
     from app.db.models.enums import ChannelKey, ContentStatus
 
@@ -286,13 +293,13 @@ def test_meeting_reminder_fires_once_at_15_minutes_to_the_right_people(client, d
         attendees=[{"email": str(users[TM].email)}],
     )
     assert scheduler.scheduler_tick(db, now=now) >= 1
-    runner.run_once(db)
+    _drain(db)
     rows = db.query(Notification).filter_by(type="calendar.meeting.reminder").all()
     assert {r.user_id for r in rows} == {users[F].id, users[TM].id}
     assert rows[0].title == "Meeting starting in 15 minutes: Investor sync"
     # A second tick in the same window claims nothing new.
     before = scheduler.scheduler_tick(db, now=now + timedelta(minutes=1))
-    runner.run_once(db)
+    _drain(db)
     assert db.query(Notification).filter_by(type="calendar.meeting.reminder").count() == 2
     assert before >= 0 and m["id"]
 
@@ -307,7 +314,7 @@ def test_meeting_reminder_is_emailed_even_on_a_digest(client, db, cal):
     )
     _meeting_at(client, startup, users[F], now + timedelta(minutes=14))
     scheduler.scheduler_tick(db, now=now)
-    runner.run_once(db)
+    _drain(db)
     assert db.query(Job).filter_by(type="email.notification").count() == 1
 
 
@@ -324,7 +331,7 @@ def test_deadline_reminder_stays_in_app(client, db, cal):
         },
     )
     scheduler.scheduler_tick(db, now=now)
-    runner.run_once(db)
+    _drain(db)
     assert db.query(Notification).filter_by(type="calendar.reminder").count() >= 1
     assert db.query(Job).filter_by(type="email.notification").count() == 0
 
@@ -335,7 +342,7 @@ def test_no_reminder_too_early_or_after_the_start(client, db, cal):
     _meeting_at(client, startup, users[F], now + timedelta(minutes=120))
     _meeting_at(client, startup, users[F], now - timedelta(minutes=5), title="Started")
     scheduler.scheduler_tick(db, now=now)
-    runner.run_once(db)
+    _drain(db)
     assert db.query(Notification).filter_by(type="calendar.meeting.reminder").count() == 0
 
 
@@ -349,7 +356,7 @@ def test_edited_offsets_are_honoured(client, db, cal):
     )
     _meeting_at(client, startup, users[F], now + timedelta(minutes=59))
     scheduler.scheduler_tick(db, now=now)
-    runner.run_once(db)
+    _drain(db)
     assert (
         db.query(Notification).filter_by(type="calendar.meeting.reminder").one().title
         == "Meeting starting in 1 hour: Investor sync"
@@ -376,7 +383,7 @@ def test_milestone_and_deadline_reminders_go_to_founders_and_team(client, db, ca
         json={"title": "Just a task", "type": "task", "event_date": str(tomorrow)},
     )
     scheduler.scheduler_tick(db, now=now)
-    runner.run_once(db)
+    _drain(db)
     titles = {r.title for r in db.query(Notification).filter_by(type="calendar.reminder")}
     assert titles == {"Milestone deadline tomorrow: Beta", "Deadline tomorrow: File VAT"}
     who = {r.user_id for r in db.query(Notification).filter_by(type="calendar.reminder")}
@@ -398,7 +405,7 @@ def test_private_event_reminders_do_not_leak_to_the_team(client, db, cal):
         },
     )
     scheduler.scheduler_tick(db, now=now)
-    runner.run_once(db)
+    _drain(db)
     assert {r.user_id for r in db.query(Notification).filter_by(type="calendar.reminder")} == {
         users[F].id
     }
@@ -419,7 +426,7 @@ def test_calendar_syncs_are_scheduled_per_interval(client, db, cal):
 
     startup, users, _ = cal
     connect_google(client, db, users[F], startup)
-    runner.run_once(db)
+    _drain(db)
     now = datetime.now(UTC)
     first = scheduler.scheduler_tick(db, now=now)
     again = scheduler.scheduler_tick(db, now=now)
