@@ -386,40 +386,59 @@ def test_spreadsheet_import_journey(base_url, make_verified_user, capture_json):
         capture(G, "impb_preview_possible_duplicate", possible)
 
         # An Excel statement with title rows and split debit / credit columns.
-        book = build_xlsx(
+        gtb_rows = [
+            ["GUARANTY TRUST BANK"],
+            ["Account", "placeholder-0000000000"],
+            [],
             [
-                (
-                    "Statement",
-                    [
-                        ["GUARANTY TRUST BANK"],
-                        ["Account", "placeholder-0000000000"],
-                        [],
-                        [
-                            "Trans. Date",
-                            "Reference",
-                            "Narration",
-                            "Value Date",
-                            "Debit",
-                            "Credit",
-                            "Balance",
-                        ],
-                        [_day(3), "S1", "POS SUPERMART", _day(3), "12,500.00", "", "987,500.00"],
-                        [
-                            _day(2),
-                            "S2",
-                            "INFLOW FROM CLIENT B",
-                            _day(2),
-                            "",
-                            "75,000.00",
-                            "1,062,500.00",
-                        ],
-                    ],
-                )
-            ]
-        )
+                "Trans. Date",
+                "Reference",
+                "Narration",
+                "Value Date",
+                "Debit",
+                "Credit",
+                "Balance",
+            ],
+            [_day(3), "S1", "POS SUPERMART", _day(3), "12,500.00", "", "987,500.00"],
+            [
+                _day(2),
+                "S2",
+                "INFLOW FROM CLIENT B",
+                _day(2),
+                "",
+                "75,000.00",
+                "1,062,500.00",
+            ],
+        ]
+        book = build_xlsx([("Statement", gtb_rows)])
         xlsx = _upload(c, f, "gtb-statement.xlsx", book, "application/octet-stream")
         assert xlsx.status_code == 201, xlsx.text
         capture(G, "impb_upload_xlsx_201", xlsx)
+
+        # A workbook whose first sheet is a notes page: upload opens the first sheet that has a
+        # header row. Any sheet can be shown without choosing its columns first (PUT /sheet).
+        notes = ["Exported from online banking"], ["Keep this file private"]
+        two = build_xlsx([("Notes", list(notes)), ("Statement", gtb_rows)])
+        skip = _upload(c, f, "notes-first.xlsx", two, "application/octet-stream")
+        assert skip.status_code == 201, skip.text
+        assert skip.json()["data"]["batch"]["sheet"] == "Statement"
+        capture(G, "impb_upload_notes_first_sheet_201", skip)
+        two_id = skip.json()["data"]["batch"]["id"]
+        to_notes = c.put(
+            f"/api/v1/finance/imports/{two_id}/sheet", headers=f, json={"sheet": "Notes"}
+        )
+        assert to_notes.status_code == 200, to_notes.text
+        assert to_notes.json()["data"]["mapping"] is None
+        capture(G, "impb_sheet_put_notes", to_notes)
+        back = c.put(
+            f"/api/v1/finance/imports/{two_id}/sheet", headers=f, json={"sheet": "Statement"}
+        )
+        assert back.status_code == 200, back.text
+        capture(G, "impb_sheet_put_statement", back)
+        nope = c.put(f"/api/v1/finance/imports/{two_id}/sheet", headers=f, json={"sheet": "Nope"})
+        assert nope.status_code == 422, nope.text
+        capture(G, "impb_error_sheet_unknown_422", nope)
+        assert c.delete(f"/api/v1/finance/imports/{two_id}", headers=f).status_code in (200, 204)
 
         # 8. Remembered layouts.
         profiles = c.get("/api/v1/finance/import-profiles", headers=f)

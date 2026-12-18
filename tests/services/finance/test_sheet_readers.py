@@ -557,3 +557,57 @@ def test_a_kept_cell_or_string_cannot_hold_many_children():
     sst = f"<sst {_NS}><si>{runs}</si></sst>".encode()
     grid = read_xlsx(replace_part(one_sheet([["a"]]), "xl/sharedStrings.xml", sst))
     assert grid.rows[0].texts()[0].startswith("w0 w1 ")
+
+
+def _notes_then_statements(n: int) -> bytes:
+    sheets = [SheetSpec("Notes", [["Exported from online banking"]])]
+    sheets += [SheetSpec(f"S{i}", [["Date", "Amount"], ["01/11/2026", "5"]]) for i in range(n)]
+    return build_xlsx(Book(sheets))
+
+
+def test_prefer_picks_a_later_sheet_in_one_parse(monkeypatch):
+    content = _notes_then_statements(3)
+    opened: list[str] = []
+    real_open = zipfile.ZipFile.open
+
+    def spy(self, name, *a, **kw):
+        opened.append(name.filename if isinstance(name, zipfile.ZipInfo) else name)
+        return real_open(self, name, *a, **kw)
+
+    monkeypatch.setattr(zipfile.ZipFile, "open", spy)
+    grid = read_xlsx(content, prefer=lambda g: g.sheet == "S1")
+    assert grid.sheet == "S1"
+    # Shared strings and the workbook are read once: no per-sheet re-parse (security review #289).
+    assert opened.count("xl/workbook.xml") == 1
+    assert opened.count("xl/sharedStrings.xml") <= 1
+    assert "xl/worksheets/sheet4.xml" not in opened  # stops at the first accepted sheet
+
+
+def test_prefer_falls_back_to_the_usual_sheet_and_ignores_a_named_sheet():
+    content = _notes_then_statements(2)
+    assert read_xlsx(content, prefer=lambda g: False).sheet == "Notes"
+    assert read_xlsx(content, sheet="S1", prefer=lambda g: g.sheet == "S0").sheet == "S1"
+
+
+def test_prefer_shares_one_decompression_budget(monkeypatch):
+    content = _notes_then_statements(5)
+    budgets: list[object] = []
+    real = xlsx_read._Budget
+
+    def counting():
+        budgets.append(real())
+        return budgets[-1]
+
+    monkeypatch.setattr(xlsx_read, "_Budget", counting)
+    seen: list[str] = []
+    grid = read_xlsx(content, prefer=lambda g: seen.append(g.sheet) or False)
+    assert grid.sheet == "Notes"
+    assert seen == ["Notes", "S0", "S1", "S2", "S3", "S4"]  # every visible sheet tried...
+    assert len(budgets) == 1  # ...under one budget, in one parse
+
+
+def test_prefer_search_stops_at_a_damaged_later_sheet():
+    content = _notes_then_statements(2)
+    content = replace_part(content, "xl/worksheets/sheet2.xml", b"<not xml")
+    grid = read_xlsx(content, prefer=lambda g: g.sheet == "S1")
+    assert grid.sheet == "Notes"  # the search ends; the upload is not failed

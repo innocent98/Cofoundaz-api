@@ -460,6 +460,20 @@ def _initial_mapping(
     return mapping_to_json(mapping), profile
 
 
+def _grid_with_header(kind: str, content: bytes) -> tuple[Grid, int | None]:
+    """The first sheet, unless it has no header row (a cover or notes sheet) and a later visible
+    sheet does: then that sheet. A workbook with no header anywhere stays on its first sheet,
+    where the founder picks the header row by hand (FE #318 walk, finding 1)."""
+    if kind != "xlsx":
+        grid = read_csv(content)
+        return grid, detect_header(grid, today=_now().date())
+    today = _now().date()
+    # One parse under one decompression budget: later sheets are tried inside read_xlsx, never
+    # by reading the file again per sheet (security review of #289).
+    grid = read_xlsx(content, prefer=lambda g: detect_header(g, today=today) is not None)
+    return grid, detect_header(grid, today=today)
+
+
 def create_batch(
     db: Session,
     *,
@@ -479,8 +493,7 @@ def create_batch(
             "This file didn't pass our safety check, so it wasn't imported.",
             422,
         )
-    grid = read_grid(kind, content)
-    header_row = detect_header(grid, today=_now().date())
+    grid, header_row = _grid_with_header(kind, content)
     mapping, profile = _initial_mapping(db, startup_id, grid, header_row)
     batch = FinanceImportBatch(
         id=uuid.uuid4(),
@@ -541,6 +554,32 @@ def set_mapping(
     batch.account_label = label
     # Row numbers mean other things under another mapping: the founder's ticks start again.
     batch.overrides = {}
+    db.flush()
+    return batch, grid
+
+
+def set_sheet(
+    db: Session, *, startup_id: uuid.UUID, batch_id: uuid.UUID, sheet: str
+) -> tuple[FinanceImportBatch, Grid]:
+    """Read another sheet of the workbook without a mapping for it. The header row is detected
+    again and a remembered layout applied as on upload; the old mapping and ticks belong to the
+    other sheet, so they are cleared."""
+    content, batch = _content_then_lock(db, startup_id=startup_id, batch_id=batch_id)
+    if batch.file_kind != "xlsx":
+        raise mapping_invalid("sheet", "Only Excel workbooks have sheets to choose from.")
+    if sheet not in {s["name"] for s in batch.sheets or []}:
+        raise mapping_invalid("sheet", "That sheet is not in this workbook.")
+    grid = read_grid(batch.file_kind, content, sheet)
+    header_row = detect_header(grid, today=_now().date())
+    mapping, profile = _initial_mapping(db, startup_id, grid, header_row)
+    batch.sheet_name = grid.sheet
+    batch.header_row = header_row
+    batch.mapping = mapping
+    batch.account_label = (mapping or {}).get("account_label")
+    batch.profile_id = profile.id if profile else None
+    batch.overrides = {}
+    if profile is not None:
+        profile.last_used_at = _now()
     db.flush()
     return batch, grid
 

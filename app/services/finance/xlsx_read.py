@@ -36,7 +36,7 @@ import io
 import posixpath
 import re
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 # stdlib XML on purpose (design section 7: no new package; defusedxml is not installed). Safe
@@ -46,6 +46,7 @@ from dataclasses import dataclass, field
 # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
 from xml.etree.ElementTree import Element, ParseError, iterparse  # nosec B405
 
+from app.core.errors import AppError
 from app.services.finance.sheet_import.cells import (
     CELL_ERROR,
     FORMULA_NO_VALUE,
@@ -465,8 +466,72 @@ def _sheet_rows(data: bytes, shared: list[str], date_styles: set[int]) -> tuple[
     return reader.rows, reader.width
 
 
-def read_xlsx(content: bytes, sheet: str | None = None) -> Grid:
-    """One sheet of an .xlsx as a Grid: the named one, or the first visible non-empty sheet."""
+@dataclass
+class _Sheets:
+    """The open workbook's sheets, read lazily, each part at most once, under one budget."""
+
+    zf: zipfile.ZipFile
+    names: dict[str, zipfile.ZipInfo]
+    budget: _Budget
+    book: _Workbook
+    shared: list[str]
+    date_styles: set[int]
+    read: dict[str, tuple[list[Row], int]] = field(default_factory=dict)
+
+    def grid(self, info: SheetInfo, path: str) -> Grid:
+        if path not in self.names:
+            raise unreadable("a sheet is missing from the workbook.")
+        if path not in self.read:
+            part = _read_part(self.zf, self.names[path], self.budget)
+            self.read[path] = _sheet_rows(part, self.shared, self.date_styles)
+        rows, width = self.read[path]
+        return Grid(
+            kind="xlsx",
+            rows=rows,
+            sheets=[i for i, _p in self.book.sheets],
+            sheet=info.name,
+            date1904=self.book.date1904,
+            width=width,
+        )
+
+
+def _pick(
+    sheets: _Sheets, candidates: list[tuple[SheetInfo, str]], prefer: Callable[[Grid], bool] | None
+) -> Grid:
+    """The first non-empty candidate, or with `prefer` the first visible non-empty one it accepts
+    (else the first non-empty). A damaged sheet or a spent budget met while only searching for
+    `prefer` ends the search instead of failing the read."""
+    first: Grid | None = None
+    usual: Grid | None = None
+    for info, path in candidates:
+        try:
+            g = sheets.grid(info, path)
+        except AppError:
+            if usual is None:
+                raise
+            break
+        first = first or g
+        if not g.rows:
+            continue
+        usual = usual or g
+        if prefer is None:
+            break
+        if not info.hidden and prefer(g):
+            return g
+    chosen = usual or first
+    if chosen is None:  # unreachable: the workbook has at least one sheet
+        raise unreadable("it has no worksheets.")
+    return chosen
+
+
+def read_xlsx(
+    content: bytes, sheet: str | None = None, prefer: Callable[[Grid], bool] | None = None
+) -> Grid:
+    """One sheet of an .xlsx as a Grid: the named one, or the first visible non-empty sheet.
+
+    With `prefer` (and no `sheet`): the first visible non-empty sheet `prefer` accepts, else the
+    usual one. Every sheet is read in this one parse, under one decompression budget, so trying
+    later sheets never costs more than reading the file once (security review of API #289)."""
     try:
         zf = zipfile.ZipFile(io.BytesIO(content))
     except (zipfile.BadZipFile, OSError, ValueError) as exc:
@@ -477,37 +542,11 @@ def read_xlsx(content: bytes, sheet: str | None = None) -> Grid:
         book = _workbook(zf, names, budget)
         shared = _shared_strings(zf, names.get(book.shared_path), budget)
         date_styles = _date_styles(zf, names.get(book.styles_path), budget)
-        infos = [info for info, _path in book.sheets]
-
+        sheets = _Sheets(zf, names, budget, book, shared, date_styles)
         if sheet is not None:
             chosen = [(i, p) for i, p in book.sheets if i.name == sheet]
             if not chosen:
                 raise mapping_invalid("sheet", "That sheet is not in this workbook.")
-            candidates = chosen
-        else:
-            candidates = [(i, p) for i, p in book.sheets if not i.hidden] or book.sheets
-
-        first: tuple[SheetInfo, list[Row], int] | None = None
-        read: dict[str, tuple[list[Row], int]] = {}  # each distinct part is read once
-        for info, path in candidates:
-            if path not in names:
-                raise unreadable("a sheet is missing from the workbook.")
-            if path not in read:
-                read[path] = _sheet_rows(_read_part(zf, names[path], budget), shared, date_styles)
-            rows, width = read[path]
-            if first is None:
-                first = (info, rows, width)
-            if rows:
-                first = (info, rows, width)
-                break
-        if first is None:  # unreachable: the workbook has at least one sheet
-            raise unreadable("it has no worksheets.")
-        info, rows, width = first
-        return Grid(
-            kind="xlsx",
-            rows=rows,
-            sheets=infos,
-            sheet=info.name,
-            date1904=book.date1904,
-            width=width,
-        )
+            return _pick(sheets, chosen, None)
+        candidates = [(i, p) for i, p in book.sheets if not i.hidden] or book.sheets
+        return _pick(sheets, candidates, prefer)

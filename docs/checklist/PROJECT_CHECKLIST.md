@@ -3557,8 +3557,8 @@ within 30 days. FE guide `docs/fe-integration-guide-finance-import.md`. One PR p
   - [x] skip rules (empty, repeated header, summary, continuation lines), header detection, mapping suggestion, fingerprint
   - [x] hostile and bank-shaped fixtures built in tests (221 tests)
   - [x] lead Opus review (no HIGH; M1 flat-memory walk, M2 sheet cap, L1 no truncation, L2 ₦10bn cap fixed; 2026-12-17)
-- [ ] **API IMP-B: batches, preview, confirm, undo, purge** (migration `0118_finance_imports`) — branch
-  `feature/finance-import-b`, PR open (2026-12-18); SOP `docs/sop/2026-12-18-finance-import-batches.md`. Lead 32 folded
+- [x] **API IMP-B: batches, preview, confirm, undo, purge** (migration `0118_finance_imports`) — merged #285
+  (`6f5e812f`, 2026-12-18); SOP `docs/sop/2026-12-18-finance-import-batches.md`. Lead 32 folded
   IMP-C's undo, housekeeping and profiles into this slice.
   - [x] batches + profiles tables, `spreadsheet` source, `import_batch_id`, `uq_transactions_startup_sheet_ref`
   - [x] upload (sniff, scan, private storage, 5 MB, 5,000 rows), mapping, preview, rows, confirm, list, get, discard
@@ -3567,9 +3567,12 @@ within 30 days. FE guide `docs/fe-integration-guide-finance-import.md`. One PR p
   - [x] undo within 30 days; draft expiry 24 h; file purge after the undo window (hourly job); profiles list/delete
   - [x] parsing runs in the threadpool (all routes are `def`); ledger XLSX export keeps narrations as text
   - [x] live journey + FE guide section 3 (captures `e2e/_captures/finance_import/impb_*.json`)
-  - [ ] Opus review (auth, IDOR, races, dedupe, purge) and fixes; CI green; merged
+  - [x] Opus review (auth, IDOR, races, dedupe, purge): no HIGH, M1-M3 fixed, L8-L10 deferred (SOP); CI green; merged
+  - [x] nginx `6m` for the upload route — API #288 (merged 2026-12-18); live once applied on the server
+  - [ ] Sheet choice: upload skips a header-less first sheet; `PUT /imports/{id}/sheet` (FE #318 walk finding 1) — branch `fix/finance-import-sheet-switch`
 - [x] **API IMP-C** folded into IMP-B (above) on lead 32's scope, 2026-12-18
-- [ ] **FE IMP-1** (after IMP-B merged) and **FE IMP-2** (after IMP-C)
+- [x] **FE IMP-1 + IMP-2** — merged FE #318 (`1e2afd1d`, 2026-12-18); walk 49/50 (FE `docs/checklist/finance-import-fe-walk.md`)
+  - [ ] FE: use `PUT /sheet` on the Columns step; ledger "Spreadsheet" filter and "Imported" chip
 
 ## ⬜ Upcoming (from PRD — mapped as we reach each)
 

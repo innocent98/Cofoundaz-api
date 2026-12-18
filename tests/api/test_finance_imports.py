@@ -22,7 +22,15 @@ from app.services.finance.sheet_import import batches as svc
 from app.services.finance.sheet_import import preview as preview_mod
 from tests.api.test_invoices import _payload as invoice_payload
 from tests.factories import create_membership, create_startup, create_user
-from tests.services.finance.sheet_helpers import GTB_HEADER, GTB_TITLE, csv_bytes, one_sheet
+from tests.services.finance.sheet_helpers import (
+    GTB_HEADER,
+    GTB_TITLE,
+    Book,
+    SheetSpec,
+    build_xlsx,
+    csv_bytes,
+    one_sheet,
+)
 
 BASE = "/api/v1/finance"
 TODAY = date.today()
@@ -668,6 +676,9 @@ def test_other_roles_are_forbidden(client, db, role):
     assert client.get(f"{BASE}/imports/{bid}", headers=h).status_code == 403
     assert client.post(f"{BASE}/imports/{bid}/undo", headers=h).status_code == 403
     assert client.get(f"{BASE}/import-profiles", headers=h).status_code == 403
+    assert (
+        client.put(f"{BASE}/imports/{bid}/sheet", json={"sheet": "x"}, headers=h).status_code == 403
+    )
 
 
 def test_another_workspaces_batch_and_layout_are_404(client, db):
@@ -829,3 +840,99 @@ def test_an_undone_batch_says_so(client, db):
     resp = client.get(f"{BASE}/imports/{data['batch']['id']}/preview", headers=h)
     assert resp.status_code == 409
     assert "undone" in resp.json()["error"]["message"]
+
+
+# ---- sheets: a cover or notes sheet first (FE #318 walk finding 1) ----------------------------
+
+NOTES = SheetSpec("Notes", [["Exported from online banking"], ["Keep this file private"]])
+
+
+def _gtb_rows() -> list[list[object]]:
+    return [*GTB_TITLE, GTB_HEADER, [_d(4), "R1", "POS SHOP", _d(4), "1,250.00", "", "10.00"]]
+
+
+def _upload_xlsx(client, h, content: bytes):
+    return client.post(
+        f"{BASE}/imports",
+        files={"file": ("book.xlsx", content, "application/octet-stream")},
+        headers=h,
+    )
+
+
+def test_upload_skips_a_first_sheet_with_no_header_row(client, db):
+    _u, _s, h = _member(db)
+    content = build_xlsx(Book([NOTES, SheetSpec("Statement", _gtb_rows())]))
+    up = _upload_xlsx(client, h, content)
+    assert up.status_code == 201, up.text
+    data = up.json()["data"]
+    assert data["batch"]["sheet"] == "Statement"
+    assert data["suggested_mapping"]["sheet"] == "Statement"
+    assert data["suggested_mapping"]["amount_mode"] == "split"
+
+
+def test_upload_keeps_the_first_sheet_when_it_has_a_header_row(client, db):
+    _u, _s, h = _member(db)
+    content = build_xlsx(Book([SheetSpec("Statement", _gtb_rows()), NOTES]))
+    data = _upload_xlsx(client, h, content).json()["data"]
+    assert data["batch"]["sheet"] == "Statement"
+
+
+def test_switch_sheet_without_a_mapping_and_back(client, db):
+    _u, _s, h = _member(db)
+    content = build_xlsx(Book([NOTES, SheetSpec("Statement", _gtb_rows())]))
+    data = _upload_xlsx(client, h, content).json()["data"]
+    bid = data["batch"]["id"]
+
+    to_notes = client.put(f"{BASE}/imports/{bid}/sheet", json={"sheet": "Notes"}, headers=h)
+    assert to_notes.status_code == 200, to_notes.text
+    notes = to_notes.json()["data"]
+    assert notes["batch"]["sheet"] == "Notes"
+    assert notes["mapping"] is None
+    assert notes["suggested_mapping"] is None
+    assert notes["preview_token"] is None
+    assert [r["cells"][0] for r in notes["raw_head"]] == [
+        "Exported from online banking",
+        "Keep this file private",
+    ]
+
+    back = client.put(f"{BASE}/imports/{bid}/sheet", json={"sheet": "Statement"}, headers=h)
+    assert back.status_code == 200, back.text
+    statement = back.json()["data"]
+    assert statement["batch"]["sheet"] == "Statement"
+    assert statement["suggested_mapping"]["sheet"] == "Statement"
+    suggested = statement["suggested_mapping"]
+    mapping = {k: suggested[k] for k in svc._MAPPING_KEYS if k in suggested}
+    put = client.put(f"{BASE}/imports/{bid}/mapping", json=mapping, headers=h)
+    assert put.status_code == 200, put.text
+    assert _confirm(client, h, put.json()["data"]).status_code == 200
+
+
+def test_switch_sheet_clears_the_mapping_and_ticks(client, db):
+    _u, _s, h = _member(db)
+    content = build_xlsx(Book([SheetSpec("Statement", _gtb_rows()), NOTES]))
+    data = _upload_xlsx(client, h, content).json()["data"]
+    bid = data["batch"]["id"]
+    suggested = data["suggested_mapping"]
+    mapping = {k: suggested[k] for k in svc._MAPPING_KEYS if k in suggested}
+    assert client.put(f"{BASE}/imports/{bid}/mapping", json=mapping, headers=h).status_code == 200
+    out = client.put(f"{BASE}/imports/{bid}/sheet", json={"sheet": "Notes"}, headers=h)
+    batch = db.get(FinanceImportBatch, uuid.UUID(bid))
+    db.refresh(batch)
+    assert out.status_code == 200
+    assert batch.mapping is None
+    assert batch.overrides == {}
+    assert batch.header_row is None
+
+
+def test_switch_sheet_refuses_an_unknown_sheet_and_a_csv(client, db):
+    _u, _s, h = _member(db)
+    content = build_xlsx(Book([NOTES, SheetSpec("Statement", _gtb_rows())]))
+    bid = _upload_xlsx(client, h, content).json()["data"]["batch"]["id"]
+    bad = client.put(f"{BASE}/imports/{bid}/sheet", json={"sheet": "Nope"}, headers=h)
+    assert bad.status_code == 422
+    assert bad.json()["error"]["code"] == "IMPORT_MAPPING_INVALID"
+
+    csv_bid = _upload(client, h, _statement(f"{_d(2)},A,-1000")).json()["data"]["batch"]["id"]
+    on_csv = client.put(f"{BASE}/imports/{csv_bid}/sheet", json={"sheet": "Sheet1"}, headers=h)
+    assert on_csv.status_code == 422
+    assert on_csv.json()["error"]["code"] == "IMPORT_MAPPING_INVALID"

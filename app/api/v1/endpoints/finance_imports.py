@@ -21,7 +21,7 @@ from app.db.models.membership import Membership
 from app.db.models.user import User
 from app.db.session import get_db
 from app.db.tenancy import require_role
-from app.schemas.finance_import import ImportConfirmIn, ImportMappingIn, ImportRowsIn
+from app.schemas.finance_import import ImportConfirmIn, ImportMappingIn, ImportRowsIn, ImportSheetIn
 from app.services.finance.sheet_import import batches as svc
 from app.services.finance.sheet_import.cells import MAX_FILE_BYTES
 
@@ -128,6 +128,26 @@ def set_import_mapping(
         startup_id=membership.startup_id,
         batch_id=batch_id,
         data=payload.model_dump(),
+    )
+    body = svc.view(db, batch, grid)
+    db.commit()
+    return success_response(body)
+
+
+@router.put("/imports/{batch_id}/sheet")
+@limiter.shared_limit("60/minute", scope="finance-import-sheet")
+def set_import_sheet(
+    request: Request,
+    batch_id: uuid.UUID,
+    payload: ImportSheetIn,
+    membership: Membership = Depends(_finance),  # noqa: B008
+    user: User = Depends(get_verified_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> dict[str, Any]:
+    """Show another sheet of the workbook (no mapping needed): its first rows, detected header
+    row and suggested columns, or a remembered layout. Clears the mapping and row ticks."""
+    batch, grid = svc.set_sheet(
+        db, startup_id=membership.startup_id, batch_id=batch_id, sheet=payload.sheet
     )
     body = svc.view(db, batch, grid)
     db.commit()
