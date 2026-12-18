@@ -282,6 +282,48 @@ else
     ok "2.5 MB logo upload passes the edge and is the app's decision (got ${code})"
 fi
 
+# --- every upload route: just under its limit passes, just over is 413 ------ #
+# One line per route in the vhosts' upload blocks; keep this table in step with
+# docs/sop/2026-12-18-nginx-upload-limits.md. Sizes are MiB because nginx's
+# `16m` means 16 * 1024 * 1024 bytes. Both hosts, because the blocks are
+# written twice and a typo in one is exactly what this is here to catch.
+UPLOAD_ROUTES=(
+    "/api/v1/auth/me/avatar 3"
+    "/api/v1/workspace/logo 3"
+    "/api/v1/sales/leads/import/preview 3"
+    "/api/v1/marketing/media 6"
+    "/api/v1/legal/compliance-items/00000000-0000-0000-0000-000000000001/proof 11"
+    "/api/v1/finance/expenses/00000000-0000-0000-0000-000000000001/receipt 11"
+    "/api/v1/legal/advisor-requests/00000000-0000-0000-0000-000000000001/reviewed-draft 16"
+    "/api/v1/documents/files 16"
+    "/api/v1/provider/files 16"
+    "/api/v1/marketplace/files 16"
+)
+for entry in "${UPLOAD_ROUTES[@]}"; do
+    path="${entry% *}"; mib="${entry##* }"
+    under="${WORK}/under-${mib}.bin"; over="${WORK}/over-${mib}.bin"
+    [ -f "${under}" ] || head -c $(( mib * 1048576 - 300000 )) /dev/zero > "${under}"
+    [ -f "${over}" ]  || head -c $(( mib * 1048576 + 300000 )) /dev/zero > "${over}"
+    for host in prod stg; do
+        if [ "${host}" = prod ]; then C=("${PC[@]}"); B="${PB}"; else C=("${SC[@]}"); B="${SB}"; fi
+        code=$("${C[@]}" -o /dev/null -w '%{http_code}' -X POST --data-binary "@${under}" \
+               -H 'Content-Type: multipart/form-data; boundary=x' "${B}${path}")
+        if [ "${code}" = "413" ]; then
+            bad "${host} ${path}: body just under ${mib}m refused by nginx (413)"
+        else
+            ok "${host} ${path}: body just under ${mib}m reaches the app (got ${code})"
+        fi
+        code=$("${C[@]}" -o /dev/null -w '%{http_code}' -X POST --data-binary "@${over}" \
+               -H 'Content-Type: multipart/form-data; boundary=x' "${B}${path}")
+        expect "${host} ${path}: body just over ${mib}m refused at the edge" "413" "${code}"
+    done
+done
+
+# A non-upload route on staging still has the 1 MB global default.
+code=$("${SC[@]}" -o /dev/null -w '%{http_code}' -X POST --data-binary "@${big}" \
+       -H 'Content-Type: application/json' "${SB}/api/v1/documents/folders")
+expect "staging: 1.5 MB body to a non-upload route is still 413" "413" "${code}"
+
 # --- unknown Host / bare IP ------------------------------------------------- #
 if curl -sS -k --resolve "unknown.invalid:${HTTPS_PORT}:127.0.0.1" \
         -o /dev/null "https://unknown.invalid:${HTTPS_PORT}/" 2>/dev/null; then

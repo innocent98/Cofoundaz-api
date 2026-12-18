@@ -2918,6 +2918,14 @@ the real application. **No VPS, no DNS, no certificate, no real handshake.** See
       'none'` CSP for the API, a separate relaxed CSP for the docs pages
 - [x] `client_max_body_size` — `1m` globally, `3m` on `= /api/v1/onboarding/logo`, sized so a
       2–3 MB upload reaches the app and gets its actionable 422 instead of nginx's HTML 413
+- [ ] **Per-route upload limits for every file route** (2026-12-18, `fix/nginx-upload-limits`, PR open, not
+      applied to the VPS) — lead 32 found every upload over 1 MB 413'd at the edge on live staging (Documents
+      15 MB included). 10 more `location` blocks in both vhosts, each just above its app cap (`3m`/`6m`/`11m`/`16m`),
+      global `1m` kept; avatar keeps the auth zone. `verify-local.sh`: `nginx -t` clean, 41 new per-route checks pass
+      on both hosts. See `docs/sop/2026-12-18-nginx-upload-limits.md`
+  - [ ] Adebayo applies on the VPS (`sudo nginx -t`, `sudo systemctl reload nginx`) and the 2 MB curl re-check
+        returns 401, not 413
+  - [ ] Add `/api/v1/finance/imports` (`6m`) once API #285 (IMP-B) merges
 - [x] Edge rate limiting as a coarse backstop ~15× above the app's per-user budget, in separate
       zones per environment; staging's auth zone deliberately looser so the CD gate cannot 429
       itself
