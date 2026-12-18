@@ -28,7 +28,7 @@ slice (`/tools`, Admin › Tools, removing the Marketplace mock) comes next, in 
 | Slug | optional on create; derived from the name, `-2`, `-3` on a clash | Staff shouldn't have to invent one |
 | URL | `https://` only, no credentials, no IP that isn't globally routable, no `localhost` / `.local` / `.internal` / `.lan` / `.home` / `.corp` / `.test`, a dotted host; no DNS lookup | Design §5 "public host"; staff-only input, and the API never redirects (the FE opens it), so no SSRF surface |
 | Connect | `connect_route` must be in `CONNECT_ROUTES` = (`/finance/integrations`,) | D-TOOL-7: chosen from a list, never free text |
-| Maker | free text ≤60, but may not contain "cofoundaz" | D-TOOL-4 correction: never "built by Cofoundaz"; seeds say "by Beyric" |
+| Maker | free text ≤60, but may not contain "cofoundaz" | D-TOOL-4 correction: never "built by Cofoundaz"; seeds said "by Beyric" until `0121` removed it |
 | Field errors | `PydanticCustomError`, so the FE gets the message as written (no "Value error, " prefix) | Same as `PATCH /workspace` |
 | Clicks | `POST /tools/{id}/click` → 204; 60/min per user (slowapi, keyed on the user); hidden or unknown tool 404; `connect` on a tool without Connect 422; optional `X-Workspace-Id` recorded only when the caller is a member | Design §5; the FE fires and forgets |
 | Counts | one grouped query, `count(CASE WHEN at >= now-7d)` etc.; Visit and Connect together; never per user | Design §4: counts only |
@@ -61,8 +61,8 @@ Seed rows (staff can change all of them):
 
 | Tool | Category | Price | Featured / maker | Connect |
 |---|---|---|---|---|
-| Luran AI | customer_support | paid (Adebayo to confirm) | yes, "by Beyric" | no |
-| Note Taker (seeded as "Beyric Note Taker"; renamed by `0120`) | meetings_notes | paid (Adebayo to confirm) | yes, "by Beyric" | no |
+| Luran AI | customer_support | paid (Adebayo to confirm) | yes (maker line removed by `0121`) | no |
+| Note Taker (seeded as "Beyric Note Taker"; renamed by `0120`) | meetings_notes | paid (Adebayo to confirm) | yes (maker line removed by `0121`) | no |
 | GitHub | code_development | free_plan | no | no |
 | Paystack | payments | paid | no | `/finance/integrations` |
 | Flutterwave | payments | paid | no | `/finance/integrations` |
@@ -104,3 +104,9 @@ Seed rows (staff can change all of them):
 Adebayo asked to rename "Beyric Note Taker" to **"Note Taker"**. Migration `0120_tools_note_taker_name` (`alembic/versions/0120_tools_note_taker_name.py`) renames the seeded row (slug `beyric-note-taker`, kept as an identifier) with bound parameters. It only renames while the row still has the seeded name and no other tool is called "Note Taker", so a name staff already chose in Admin › Tools is kept. The downgrade reverses it. The maker line stays "by Beyric" (D-TOOL-4). Tests: `tests/test_tools_note_taker_name_migration.py` (round trip, staff name kept); the e2e journey `e2e/test_tools.py` expects the new name; the list captures were refreshed.
 
 **Why a migration, not an Admin edit:** the seed comes from `0119`, so only a migration renames it on every environment, fresh databases included.
+
+## Maker line removed (2026-12-18)
+
+Adebayo asked to remove "by Beyric" from Luran AI and Note Taker, "just like every other tool". Migration `0121_tools_drop_maker_line` (`alembic/versions/0121_tools_drop_maker_line.py`) sets `maker` to null on those two seeded rows, only while they still say "by Beyric", so a maker line staff typed later is kept. The downgrade puts "by Beyric" back where the line is still empty. Both tools stay Featured (pinned first). The `maker` field, its "no Cofoundaz" validation and the Admin form field are unchanged. The FE already hides the line when `maker` is null, so no FE change was needed.
+
+Tests: `tests/test_tools_drop_maker_line_migration.py` (round trip, staff maker kept); `tests/test_tools_migration.py` and the e2e journey now expect `maker` null on both; the list captures were refreshed. The 0120 test now checks the history rather than "is the head", so later migrations don't break it.

@@ -11,17 +11,19 @@ placeholders. Gaps that could not be exercised live are marked **Not live-verifi
 ## 1. What the feature is
 
 **Tools** is one page listing tools a startup needs: logo, name, one-liner, category, a price label and a **Visit**
-link. Listing is free. Tools made by people on our team are **Featured** at the top with a maker line ("by Beyric").
+link. Listing is free. Tools made by people on our team are **Featured** at the top. Since migration `0121` (2026-12-18) none of the seeded tools carries a maker line; staff can still set one.
 Paystack and Flutterwave also get a **Connect** button that opens `/finance/integrations`. Staff keep the list in
 **Admin › Tools**.
 
 - Every signed-in user sees the same list, in every role (founder, team member, mentor, investor, accountant, legal
   advisor, business consultant) and with no workspace at all. **No `X-Workspace-Id` header is needed.**
 - The API never redirects. The FE opens the stored `url` itself, in a new tab, with `rel="noopener noreferrer"`.
-- Seeded at launch (migration `0119_tools`, staff can change all of it): Luran AI and Note Taker (Featured,
-  "by Beyric"), GitHub, Paystack and Flutterwave (both with Connect).
+- Seeded at launch (migration `0119_tools`, staff can change all of it): Luran AI and Note Taker (Featured),
+  GitHub, Paystack and Flutterwave (both with Connect).
 
-**Renamed 2026-12-18 (migration `0120_tools_note_taker_name`):** the seeded "Beyric Note Taker" is now **"Note Taker"**. Its slug stays `beyric-note-taker` and its maker line stays "by Beyric". The list captures were refreshed after the rename.
+**Renamed 2026-12-18 (migration `0120_tools_note_taker_name`):** the seeded "Beyric Note Taker" is now **"Note Taker"**. Its slug stays `beyric-note-taker`.
+
+**Maker line removed 2026-12-18 (migration `0121_tools_drop_maker_line`):** Luran AI and Note Taker no longer carry "by Beyric"; `maker` is `null` on both, like every other seeded tool. Both stay `featured: true`. The list captures were refreshed after this change.
 
 ## 2. Founder side
 
@@ -40,7 +42,7 @@ then name**. At most 200 tools; there is no pagination. Hidden tools never appea
   "data": {
     "tools": [
       {
-        "id": "ae0fcfd8-bc4a-4370-8160-c0794d520c0a",
+        "id": "731e7bd1-6c46-4b10-8fc8-afd94435a0b5",
         "slug": "luran-ai",
         "name": "Luran AI",
         "one_liner": "AI customer support agent that answers your customers on WhatsApp and web chat.",
@@ -51,12 +53,12 @@ then name**. At most 200 tools; there is no pagination. Hidden tools never appea
         "url": "https://www.luranai.com",
         "logo_url": null,
         "featured": true,
-        "maker": "by Beyric",
+        "maker": null,
         "connect_route": null,
         "earns_commission": false
       },
       {
-        "id": "5620d36a-4928-481f-8241-e9deeb907594",
+        "id": "f227f623-297b-46cc-8da0-3b4cd8f4c792",
         "slug": "beyric-note-taker",
         "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
@@ -67,7 +69,7 @@ then name**. At most 200 tools; there is no pagination. Hidden tools never appea
         "url": "https://notes.beyrictech.com",
         "logo_url": null,
         "featured": true,
-        "maker": "by Beyric",
+        "maker": null,
         "connect_route": null,
         "earns_commission": false
       }
@@ -146,7 +148,7 @@ Signed out, 401 (`list_signed_out_401.json`):
 |---|---|
 | `price` | `free` → **Free**, `free_plan` → **Free plan**, `paid` → **Paid** |
 | `featured` | `true` → the **Featured** pin and the Featured row |
-| `maker` | when not null, show it verbatim as the maker line (it already reads "by Beyric"). Never write "Built by Cofoundaz" anywhere (D-TOOL-4) |
+| `maker` | when not null, show it verbatim as the maker line. No seeded tool has one since `0121`; staff may still set one. Never write "Built by Cofoundaz" anywhere (D-TOOL-4) |
 | `connect_route` | when not null, show **Connect**, which navigates in-app to that route. Today it can only be `/finance/integrations` |
 | `earns_commission` | `true` → "Cofoundaz may earn a commission" on the card (D-TOOL-6) |
 | `logo_url` | `null` → a placeholder (initials). See the logo note in section 3 |

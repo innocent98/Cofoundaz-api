@@ -2,7 +2,7 @@
   "data": {
     "tools": [
       {
-        "id": "ae0fcfd8-bc4a-4370-8160-c0794d520c0a",
+        "id": "731e7bd1-6c46-4b10-8fc8-afd94435a0b5",
         "slug": "luran-ai",
         "name": "Luran AI",
         "one_liner": "AI customer support agent that answers your customers on WhatsApp and web chat.",
@@ -13,12 +13,12 @@
         "url": "https://www.luranai.com",
         "logo_url": null,
         "featured": true,
-        "maker": "by Beyric",
+        "maker": null,
         "connect_route": null,
         "earns_commission": false
       },
       {
-        "id": "5620d36a-4928-481f-8241-e9deeb907594",
+        "id": "f227f623-297b-46cc-8da0-3b4cd8f4c792",
         "slug": "beyric-note-taker",
         "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
@@ -29,12 +29,12 @@
         "url": "https://notes.beyrictech.com",
         "logo_url": null,
         "featured": true,
-        "maker": "by Beyric",
+        "maker": null,
         "connect_route": null,
         "earns_commission": false
       },
       {
-        "id": "c4f07e60-e784-41c6-91a2-802795d5d925",
+        "id": "359dab11-fb29-41d7-a5a2-4ec13d60a2e9",
         "slug": "github",
         "name": "GitHub",
         "one_liner": "Host your code, review changes and run your builds in one place.",
@@ -50,7 +50,7 @@
         "earns_commission": false
       },
       {
-        "id": "5c0e5c31-a53d-437a-8f18-b61689094979",
+        "id": "a56fe471-76e7-4b3c-bd66-6af3c18c604e",
         "slug": "paystack",
         "name": "Paystack",
         "one_liner": "Accept card, bank transfer and USSD payments, priced per transaction.",
@@ -66,7 +66,7 @@
         "earns_commission": false
       },
       {
-        "id": "19a82eb8-4ed9-4c94-b1b8-d090c0c94e8c",
+        "id": "20392f3d-dfd6-4837-b71a-8d293d6811a2",
         "slug": "flutterwave",
         "name": "Flutterwave",
         "one_liner": "Accept and send payments across Africa, priced per transaction.",

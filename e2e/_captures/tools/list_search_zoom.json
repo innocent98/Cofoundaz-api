@@ -2,7 +2,7 @@
   "data": {
     "tools": [
       {
-        "id": "5620d36a-4928-481f-8241-e9deeb907594",
+        "id": "f227f623-297b-46cc-8da0-3b4cd8f4c792",
         "slug": "beyric-note-taker",
         "name": "Note Taker",
         "one_liner": "Joins your Google Meet and Zoom calls and writes clear notes.",
@@ -13,7 +13,7 @@
         "url": "https://notes.beyrictech.com",
         "logo_url": null,
         "featured": true,
-        "maker": "by Beyric",
+        "maker": null,
         "connect_route": null,
         "earns_commission": false
       }

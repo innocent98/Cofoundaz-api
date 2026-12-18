@@ -175,7 +175,7 @@ def test_tools_journey(
     assert r.status_code == 200, r.text
     assert _names(r)[:5] == SEEDED
     luran = r.json()["data"]["tools"][0]
-    assert luran["featured"] is True and luran["maker"] == "by Beyric"
+    assert luran["featured"] is True and luran["maker"] is None
     assert "cofoundaz" not in r.text.lower()  # D-TOOL-4: nothing claims Cofoundaz built a tool
     capture("tools", "list_founder", r)
     for role, auth in members.items():

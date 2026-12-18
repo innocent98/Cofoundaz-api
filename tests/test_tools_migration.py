@@ -39,8 +39,9 @@ def test_upgrade_seeds_and_downgrade_removes_everything():
         ).all()
     seeded = {r.slug: r for r in rows}
     assert {"luran-ai", "beyric-note-taker", "github", "paystack", "flutterwave"} <= set(seeded)
-    assert seeded["luran-ai"].featured and seeded["luran-ai"].maker == "by Beyric"
-    assert seeded["beyric-note-taker"].maker == "by Beyric"
+    # Both stay Featured; 0121 dropped their "by Beyric" maker line (Adebayo, 2026-12-18).
+    assert seeded["luran-ai"].featured and seeded["beyric-note-taker"].featured
+    assert seeded["luran-ai"].maker is None and seeded["beyric-note-taker"].maker is None
     assert seeded["paystack"].connect_route == "/finance/integrations"
     assert seeded["flutterwave"].connect_route == "/finance/integrations"
     assert seeded["github"].connect_route is None and not seeded["github"].featured
