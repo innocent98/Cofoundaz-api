@@ -464,22 +464,14 @@ def _grid_with_header(kind: str, content: bytes) -> tuple[Grid, int | None]:
     """The first sheet, unless it has no header row (a cover or notes sheet) and a later visible
     sheet does: then that sheet. A workbook with no header anywhere stays on its first sheet,
     where the founder picks the header row by hand (FE #318 walk, finding 1)."""
+    if kind != "xlsx":
+        grid = read_csv(content)
+        return grid, detect_header(grid, today=_now().date())
     today = _now().date()
-    grid = read_grid(kind, content)
-    header_row = detect_header(grid, today=today)
-    if header_row is not None or kind != "xlsx":
-        return grid, header_row
-    for info in grid.sheets:
-        if info.hidden or info.name == grid.sheet:
-            continue
-        try:
-            other = read_grid(kind, content, info.name)
-        except AppError:  # pragma: no cover - a broken later sheet must not fail the upload
-            continue
-        other_header = detect_header(other, today=today)
-        if other_header is not None:
-            return other, other_header
-    return grid, header_row
+    # One parse under one decompression budget: later sheets are tried inside read_xlsx, never
+    # by reading the file again per sheet (security review of #289).
+    grid = read_xlsx(content, prefer=lambda g: detect_header(g, today=today) is not None)
+    return grid, detect_header(grid, today=today)
 
 
 def create_batch(

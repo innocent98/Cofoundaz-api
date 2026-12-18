@@ -127,7 +127,7 @@ seeing that sheet. Two changes (`app/services/finance/sheet_import/batches.py`):
 
 | Change | Detail |
 |---|---|
-| Upload picks a sheet with a header | `_grid_with_header`: the first sheet, unless it has no header row and a later **visible** sheet does; a later sheet that can't be read is skipped, never fails the upload; no header anywhere keeps the first sheet |
+| Upload picks a sheet with a header | `_grid_with_header`: the first sheet, unless it has no header row and a later **visible** sheet does; all sheets are tried inside one `read_xlsx` parse (`prefer=`), under **one decompression budget**, so a 50-sheet workbook costs no more than reading the file once (security review of #289); a damaged later sheet or a spent budget ends the search and keeps the first sheet, never fails the upload; no header anywhere keeps the first sheet |
 | `PUT /imports/{id}/sheet` | `{"sheet": name}` only (`ImportSheetIn`); `set_sheet` re-reads, re-detects the header, applies a matching remembered layout, clears mapping, account label and ticks; 422 `IMPORT_MAPPING_INVALID` for an unknown sheet or a CSV; same locks, roles and 60/minute limit as `PUT /mapping` |
 
 Rejected: letting `PUT /mapping` accept a sheet with no columns (one route, two meanings), and reading every sheet
