@@ -917,8 +917,10 @@ jobs:
     # docs-only PR (and a skipped required check blocks merging, which is why a gate exists).
     # Green when every job that ran succeeded or was skipped; red if any failed or was
     # cancelled. If branch protection is ever enabled, require this check by name.
+    # test-shard is listed on its own: when a shard fails, `test` (which needs it) is SKIPPED, and
+    # a skipped job counts as fine here, so without it a failing unit test left this gate green.
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    needs: [changes, lint, test, migrations, e2e, security, quality, dependency-review, build]
+    needs: [changes, lint, test-shard, test, migrations, e2e, security, quality, dependency-review, build]
     runs-on: ubuntu-latest
     steps:
       - name: Every job that ran must have passed
